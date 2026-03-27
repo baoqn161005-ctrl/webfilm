@@ -10,10 +10,11 @@
 using System;
 using System.Reflection;
 
+[assembly: Microsoft.Extensions.Configuration.UserSecrets.UserSecretsIdAttribute("cee791e8-3608-42ee-a255-aa6c3946cb0d")]
 [assembly: System.Reflection.AssemblyCompanyAttribute("webfilm")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+5ad2489c70c200464d16a3f8632b30c062671a0c")]
 [assembly: System.Reflection.AssemblyProductAttribute("webfilm")]
 [assembly: System.Reflection.AssemblyTitleAttribute("webfilm")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -372,22 +372,6 @@
     }
 
 
-        // 1. Hỏi ý kiến "ông giáo" trước khi xuống tay
-        if (confirm("Ông giáo có chắc chắn muốn tiễn biệt bộ phim '" + title + "' khỏi hệ thống không?")) {
-            
-            // 2. Gửi lệnh xóa ngầm đến Server
-            $.post('/Admin/DeleteMovie/' + id, function (response) {
-                if (response.success) {
-                    // 3. Xóa thành công thì load lại cái bảng cho nóng
-                    alert(response.message);
-                    loadAction('/Admin/ManageMovies'); 
-                } else {
-                    alert("Lỗi rồi ông giáo ơi: " + response.message);
-                }
-            }).fail(function() {
-                alert("Không thể kết nối với Server để xóa!");
-            });
-        }
     // Hàm riêng cho phân trang
     function loadPage(page) {
         var search = $("#searchInput").val() || "";

@@ -157,6 +157,36 @@
         }
     </div>
 </div>
+
+@{
+    int currentPage = (int)(ViewBag.CurrentPage ?? 1);
+    int totalPages = (int)(ViewBag.TotalPages ?? 1);
+    int totalItems = (int)(ViewBag.TotalItems ?? Model.Count());
+}
+@if (totalPages > 1)
+{
+    <div class="container">
+        <nav class="mt-3 d-flex justify-content-center">
+            <ul class="pagination pagination-dark">
+                <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Category"
+                       asp-route-page="@(currentPage - 1)">« Trước</a>
+                </li>
+                @for (int p = 1; p <= totalPages; p++)
+                {
+                    <li class="page-item @(p == currentPage ? "active" : "")">
+                        <a class="page-link" asp-action="Category" asp-route-page="@p">@p</a>
+                    </li>
+                }
+                <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="Category"
+                       asp-route-page="@(currentPage + 1)">Sau »</a>
+                </li>
+            </ul>
+        </nav>
+        <p class="text-center text-muted small">Trang @currentPage / @totalPages (Tổng @totalItems phim)</p>
+    </div>
+}
 <style>
     /* Tổng thể trang danh mục */
     .category-page-wrapper {
@@ -371,6 +401,28 @@
     .empty-state h3 {
         color: #ddd;
         font-weight: 600;
+    }
+
+    /* Pagination dark theme */
+    .pagination-dark .page-link {
+        background: #222;
+        color: #ccc;
+        border-color: #333;
+        padding: 8px 14px;
+    }
+    .pagination-dark .page-link:hover {
+        background: #333;
+        color: #ffc107;
+    }
+    .pagination-dark .page-item.active .page-link {
+        background: #ffc107;
+        color: #000;
+        border-color: #ffc107;
+        font-weight: bold;
+    }
+    .pagination-dark .page-item.disabled .page-link {
+        background: #1a1a1a;
+        color: #555;
     }
 
     /* Responsive cho mobile */

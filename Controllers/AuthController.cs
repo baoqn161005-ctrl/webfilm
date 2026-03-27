@@ -124,10 +124,10 @@ public class AuthController : Controller
 
         await _context.SaveChangesAsync();
 
-        //Tạo đường dẫn
-        string myIp = "10.21.6.41"; // Thay bằng IP của ông giáo
-        string port = "5265"; // Cổng web đang chạy
-        var callbackUrl = $"http://{myIp}:{port}/Auth/VerifyMagicLink?token={token}&email={email}";
+        //Tạo đường dẫn tự động theo domain hiện tại
+        var callbackUrl = Url.Action("VerifyMagicLink", "Auth", 
+            new { token = token, email = email }, 
+            protocol: Request.Scheme);
 
         // GỬI MAIL THẬT ĐÂY RỒI!
         string mailBody = $@"

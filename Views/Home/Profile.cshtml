@@ -1,0 +1,78 @@
+@model webfilm.Models.User
+@{
+    ViewData["Title"] = "Hồ sơ của tôi";
+    int bookmarkCount = (int)(ViewBag.BookmarkCount ?? 0);
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="profile-card rounded-4 shadow-lg p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="avatar-wrapper mx-auto mb-3">
+                        @if (!string.IsNullOrEmpty(Model.Avatar) && Model.Avatar != "/images/default-avatar.png")
+                        {
+                            <img src="@Model.Avatar" alt="Avatar" class="rounded-circle" width="100" height="100" style="object-fit:cover; border: 3px solid #ff9800;">
+                        }
+                        else
+                        {
+                            <div class="default-avatar rounded-circle mx-auto d-flex align-items-center justify-content-center"
+                                 style="width:100px; height:100px; background: linear-gradient(135deg, #e50914, #ff9800); font-size: 2.5rem; color: white; font-weight: bold;">
+                                @(Model.FullName?.Substring(0, 1).ToUpper() ?? "U")
+                            </div>
+                        }
+                    </div>
+                    <h3 class="text-white fw-bold mb-1">@Model.FullName</h3>
+                    <p class="text-secondary mb-0">@Model.Email</p>
+                    <span class="badge bg-secondary mt-2">@Model.Role</span>
+                </div>
+
+                <div class="profile-stats d-flex justify-content-center gap-4 mb-4">
+                    <div class="stat-item text-center">
+                        <div class="text-warning fw-bold fs-4">@bookmarkCount</div>
+                        <small class="text-secondary">Phim đã lưu</small>
+                    </div>
+                    <div class="stat-item text-center">
+                        <div class="text-info fw-bold fs-4">@Model.Provider</div>
+                        <small class="text-secondary">Phương thức</small>
+                    </div>
+                    <div class="stat-item text-center">
+                        <div class="text-success fw-bold fs-4">@Model.CreatedAt.ToString("dd/MM/yyyy")</div>
+                        <small class="text-secondary">Ngày tham gia</small>
+                    </div>
+                </div>
+
+                <hr class="border-secondary">
+
+                <form asp-action="UpdateProfile" method="post">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary">Tên hiển thị</label>
+                        <input type="text" name="fullName" class="form-control bg-dark text-white border-secondary" value="@Model.FullName">
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100 fw-bold">CẬP NHẬT</button>
+                </form>
+
+                <div class="mt-4 text-center">
+                    <a asp-action="MyBookmarks" class="btn btn-outline-light btn-sm me-2">
+                        <i class="bi bi-bookmark-fill text-warning"></i> Xem phim đã lưu
+                    </a>
+                    <a asp-controller="Auth" asp-action="Logout" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-card {
+        background: #1a1a1a;
+        border: 1px solid #2a2a2a;
+    }
+    .stat-item {
+        padding: 10px 20px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 10px;
+    }
+</style>

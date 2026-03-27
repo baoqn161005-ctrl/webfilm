@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using webfilm.Models;
+using webfilm.Controllers;
 using System.IO;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Linq;
@@ -21,8 +22,6 @@ public class MoviesController : Controller
     public async Task<IActionResult> Index(string[] genres, int[] years, string[] types, string searchString, string[] countries, int page = 1)
     {
         int pageSize = 20; // Số phim hiển thị trên mỗi trang
-
-        int totalMovies = await _context.Movies.CountAsync();
 
         // 1. Nạp danh sách Thể loại cho thanh lọc (Bắt buộc phải có để hiện dropdown)
         ViewBag.AllGenres = await _context.Genres.ToListAsync();
@@ -46,10 +45,10 @@ public class MoviesController : Controller
             moviesQuery = moviesQuery.Where(m => countries.Contains(m.Country));
         }
 
-        // 3. Lọc theo Tên phim (Search Bar) - Nếu ông có thêm ô tìm kiếm
+        // 3. Lọc theo Tên phim (Search Bar)
         if (!string.IsNullOrEmpty(searchString))
         {
-            moviesQuery = moviesQuery.Where(m => m.Genres.Any(g => genres.Contains(g.Slug)));
+            moviesQuery = moviesQuery.Where(m => m.Title.Contains(searchString));
         }
 
         // 4. Lọc theo Năm (Years)
@@ -67,7 +66,8 @@ public class MoviesController : Controller
             if (types.Contains("phim-hoat-hinh")) moviesQuery = moviesQuery.Where(m => m.IsAnimation == true);
         }
 
-        // 6. Lưu lại các giá trị đã chọn vào ViewBag để "nhớ" trạng thái Checkbox trên giao diện
+        // 6. Đếm sau khi lọc
+        int totalMovies = await moviesQuery.CountAsync();
         ViewBag.SelectedGenres = genres?.ToList();
         ViewBag.SelectedYears = years?.ToList();
         ViewBag.SelectedTypes = types?.ToList();
@@ -165,6 +165,12 @@ public class MoviesController : Controller
                         var genre = await _context.Genres.FindAsync(id);
                         if (genre != null) movie.Genres.Add(genre);
                     }
+                }
+
+                // Auto-generate slug từ title
+                if (string.IsNullOrEmpty(movie.Slug))
+                {
+                    movie.Slug = HomeController.GenerateSlug(movie.Title);
                 }
 
                 // 3. LƯU VÀO DATABASE

@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using webfilm.Models;
 
+[Authorize(Roles = "Admin")]
 public class EpisodesController : Controller
 {
     private readonly WebFilmDbContext _context;

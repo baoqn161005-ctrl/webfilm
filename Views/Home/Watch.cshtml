@@ -1,9 +1,9 @@
 @model webfilm.Models.Movie
 @{
     ViewData["Title"] = "Đang xem: " + Model.Title;
-    // Giả sử ông đang lấy tập 1 mặc định, sau này mình sẽ truyền số tập qua URL
-    var currentEpisode = ViewContext.HttpContext.Request.Query["ep"].ToString();
-    if (string.IsNullOrEmpty(currentEpisode)) currentEpisode = "1";
+    var currentEp = ViewBag.CurrentEpisode as webfilm.Models.Episode;
+    int epNum = (int)(ViewBag.CurrentEpNum ?? 1);
+    var episodes = ViewBag.Episodes as List<webfilm.Models.Episode> ?? new List<webfilm.Models.Episode>();
 }
 
 <div class="container py-4">
@@ -25,23 +25,32 @@
                     </a>
                 </li>
                 <li class="breadcrumb-item active text-white-50">
-                    @(Model.IsSeries == true ? $"Tập {currentEpisode}" : "Full HD")
+                    @(Model.IsSeries == true ? $"Tập {epNum}" : "Full HD")
                 </li>
             </ol>
         </nav>
 
         <div class="video-wrapper shadow-2xl rounded-3 overflow-hidden bg-black mb-4">
             <div class="video-container">
-                @if (!string.IsNullOrEmpty(Model.TrailerUrl))
+                @{
+                    // Ưu tiên Episode.VideoUrl, fallback TrailerUrl
+                    string videoSrc = currentEp?.VideoUrl ?? Model.TrailerUrl ?? "";
+                }
+                @if (!string.IsNullOrEmpty(videoSrc))
                 {
-                    if (Model.TrailerUrl.Contains("<iframe"))
+                    @* Sanitize: chỉ cho phép embed từ YouTube/Vimeo *@
+                    var iframeMatch = System.Text.RegularExpressions.Regex.Match(videoSrc, @"src=[""']([^""']+)[""']");
+                    var embedUrl = iframeMatch.Success ? iframeMatch.Groups[1].Value : videoSrc;
+
+                    if (embedUrl.Contains("youtube.com") || embedUrl.Contains("youtu.be") || embedUrl.Contains("vimeo.com") || embedUrl.Contains("/embed/"))
                     {
-                        @Html.Raw(Model.TrailerUrl)
+                        <iframe src="@embedUrl" class="w-100 h-100" frameborder="0" allowfullscreen
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
                     }
-                    else
+                    else if (embedUrl.StartsWith("http") || embedUrl.StartsWith("/"))
                     {
                         <video controls autoplay class="w-100 h-100">
-                            <source src="@Model.TrailerUrl" type="video/mp4">
+                            <source src="@embedUrl" type="video/mp4">
                         </video>
                     }
                 }
@@ -57,10 +66,12 @@
 
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1 class="h4 fw-bold text-white m-0">
-                @Model.Title - @(Model.IsSeries == true ? $"Tập {currentEpisode}" : "Full HD")
+                @Model.Title - @(Model.IsSeries == true ? $"Tập {epNum}" : "Full HD")
             </h1>
-            <div class="video-actions">
-                <button class="btn btn-sm btn-dark text-secondary me-2"><i class="bi bi-lightbulb"></i> Tắt đèn</button>
+            <div class="video-actions d-flex gap-2">
+                <button class="btn btn-sm btn-dark text-secondary" id="btnBookmark" onclick="toggleBookmark(@Model.Id)">
+                    <i class="bi bi-bookmark"></i> Lưu phim
+                </button>
                 <button class="btn btn-sm btn-dark text-secondary"><i class="bi bi-flag"></i> Báo lỗi</button>
             </div>
         </div>
@@ -75,10 +86,10 @@
             <div class="episode-list">
                 @if (Model.IsSeries == true)
                 {
-                    @for (int i = 1; i <= Model.TotalEpisodes; i++)
+                    @for (int i = 1; i <= (Model.TotalEpisodes ?? episodes.Count); i++)
                     {
                         <a asp-action="Watch" asp-route-id="@Model.Id" asp-route-ep="@i" 
-                           class="ep-item @(currentEpisode == i.ToString() ? "active" : "")">
+                           class="ep-item @(epNum == i ? "active" : "")">
                             Tập @i
                         </a>
                     }
@@ -93,68 +104,47 @@
     </div>
 </div>
 
+@section Scripts {
+    <script>
+        function toggleBookmark(movieId) {
+            fetch('/Home/ToggleBookmark', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'movieId=' + movieId
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    var btn = document.getElementById('btnBookmark');
+                    if (data.bookmarked) {
+                        btn.innerHTML = '<i class="bi bi-bookmark-fill text-warning"></i> Đã lưu';
+                    } else {
+                        btn.innerHTML = '<i class="bi bi-bookmark"></i> Lưu phim';
+                    }
+                } else {
+                    alert(data.message || 'Vui lòng đăng nhập để lưu phim');
+                }
+            });
+        }
+        // Check bookmark status on load
+        fetch('/Home/IsBookmarked?movieId=@Model.Id')
+            .then(r => r.json())
+            .then(data => {
+                if (data.bookmarked) {
+                    document.getElementById('btnBookmark').innerHTML = '<i class="bi bi-bookmark-fill text-warning"></i> Đã lưu';
+                }
+            });
+    </script>
+}
+
 <style>
-    /* Hộp bọc ngoài cùng để thẳng hàng với trang Details */
-    .main-content-wrapper {
-        max-width: 950px;
-        width: 100%;
-    }
-
-    /* Khung Video 16:9 hoặc Cinema 42% */
-    .video-container {
-        position: relative;
-        padding-bottom: 45%; /* Độ dẹt vừa phải cho cả phim lẻ và bộ */
-        height: 0;
-        background: #000;
-    }
-
-    .video-container iframe, .video-container video {
-        position: absolute;
-        top: 0; left: 0;
-        width: 100%; height: 100%;
-        border: none;
-    }
-
-    /* Danh sách tập phim */
-    .episodes-container {
-        background: #161616;
-        border: 1px solid #2a2a2a;
-    }
-
-    .episode-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-    }
-
-    .ep-item {
-        background: #222;
-        color: #ccc;
-        text-decoration: none;
-        padding: 8px 15px;
-        min-width: 70px;
-        text-align: center;
-        border-radius: 4px;
-        font-size: 0.85rem;
-        transition: 0.3s;
-        border: 1px solid transparent;
-    }
-
-    .ep-item:hover {
-        background: #333;
-        color: #fff;
-    }
-
-    .ep-item.active {
-        background: #e50914;
-        color: #fff;
-        font-weight: bold;
-        box-shadow: 0 0 10px rgba(229, 9, 20, 0.4);
-    }
-
-    /* Breadcrumb xẹt chéo */
-    .breadcrumb-item + .breadcrumb-item::before {
-        color: #444;
-        content: "/";
-    }
+    .main-content-wrapper { max-width: 950px; width: 100%; }
+    .video-container { position: relative; padding-bottom: 45%; height: 0; background: #000; }
+    .video-container iframe, .video-container video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+    .episodes-container { background: #161616; border: 1px solid #2a2a2a; }
+    .episode-list { display: flex; flex-wrap: wrap; gap: 10px; }
+    .ep-item { background: #222; color: #ccc; text-decoration: none; padding: 8px 15px; min-width: 70px; text-align: center; border-radius: 4px; font-size: 0.85rem; transition: 0.3s; border: 1px solid transparent; }
+    .ep-item:hover { background: #333; color: #fff; }
+    .ep-item.active { background: #e50914; color: #fff; font-weight: bold; box-shadow: 0 0 10px rgba(229, 9, 20, 0.4); }
+    .breadcrumb-item + .breadcrumb-item::before { color: #444; content: "/"; }
 </style>

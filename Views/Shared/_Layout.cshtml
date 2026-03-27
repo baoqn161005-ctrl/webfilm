@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
@@ -394,7 +394,7 @@
 
                     <div class="col-auto d-flex align-items-center" style="gap: 10px;">
                         <div class="d-none d-md-block">
-                            <a href="#" class="btn-bookmark text-decoration-none">
+                            <a asp-controller="Home" asp-action="MyBookmarks" class="btn-bookmark text-decoration-none">
                                 <i class="bi bi-bookmark-fill text-warning"></i> <span class="text-white">Bookmark</span>
                             </a>
                         </div>
@@ -432,7 +432,7 @@
                                         }
 
                                         <li>
-                                            <a class="dropdown-item py-2" href="#">
+                                            <a class="dropdown-item py-2" asp-controller="Home" asp-action="Profile">
                                                 <i class="bi bi-person-circle me-2"></i> Hồ sơ của tôi
                                             </a>
                                         </li>

@@ -1,4 +1,4 @@
-﻿@model IEnumerable<webfilm.Models.Movie>
+@model IEnumerable<webfilm.Models.Movie>
 @{
     bool isFiltering = (bool)(ViewData["IsFilterng"] ?? false);
 }
@@ -65,18 +65,23 @@
         <div class="col-lg-3 mt-4 mt-lg-0">
             <h4 class="section-title-sidebar mb-3">HOT TRONG TUẦN</h4>
             <div class="sidebar-list bg-dark rounded-3 p-2 shadow">
-                @for (int i = 1; i <= 10; i++)
+                @if (ViewBag.HotMovies != null)
                 {
-                    <a href="#"
-                        class="sidebar-item d-flex align-items-center text-decoration-none py-2 border-bottom border-secondary border-opacity-25">
-                            <span class="rank-number me-2">@i</span>
-                            <img src="https://image.tmdb.org/t/p/w92/vpnVM9BJyAgQHvn0sPvST6P4Xm7.jpg" class="rounded me-2"
-                                 width="40">
-                            <div class="sidebar-info overflow-hidden">
-                                <div class="text-white small text-truncate">Tên phim hot thứ @i</div>
-                                <small class="text-muted">1.2M lượt xem</small>
-                            </div>
-                    </a>
+                    int rank = 1;
+                    @foreach (var hot in (List<webfilm.Models.Movie>)ViewBag.HotMovies)
+                    {
+                        <a asp-action="Details" asp-route-id="@hot.Id"
+                            class="sidebar-item d-flex align-items-center text-decoration-none py-2 border-bottom border-secondary border-opacity-25">
+                                <span class="rank-number me-2">@rank</span>
+                                <img src="@(hot.PosterUrl ?? "/images/no-poster.jpg")" class="rounded me-2"
+                                     width="40" height="55" style="object-fit:cover;">
+                                <div class="sidebar-info overflow-hidden">
+                                    <div class="text-white small text-truncate">@hot.Title</div>
+                                    <small class="text-muted">@((hot.ViewCount ?? 0).ToString("N0")) lượt xem</small>
+                                </div>
+                        </a>
+                        rank++;
+                    }
                 }
             </div>
         </div>
@@ -105,21 +110,33 @@
         <div class="col-lg-3 mt-4 mt-lg-0">
             <h4 class="section-title-sidebar mb-3">ĐÁNH GIÁ CAO</h4>
             <div class="sidebar-list bg-dark rounded-3 p-2 shadow border-top border-danger border-3">
-                @for (int i = 1; i <= 10; i++)
-                {
-                    <a href="#"
-                        class="sidebar-item d-flex align-items-center text-decoration-none py-2 border-bottom border-secondary border-opacity-25">
-                        <span class="star-rank me-2 text-warning"><i class="bi bi-star-fill small"></i></span>
-                        <div class="sidebar-info overflow-hidden">
-                            <div class="text-white small text-truncate">Phim đỉnh cao số @i</div>
-                            <div class="d-flex align-items-center">
-                                <small class="text-warning me-2">9.5</small>
-                                <div class="progress w-50" style="height: 4px;">
-                                    <div class="progress-bar bg-warning" style="width: 95%"></div>
+                @{
+                    var topRated = ViewBag.TopRatedMovies as List<webfilm.Models.Movie>;
+                    if (topRated != null && topRated.Any())
+                    {
+                        foreach (var m in topRated)
+                        {
+                            decimal rating = m.AverageRating ?? 0;
+                            int pct = (int)(rating * 10);
+                            <a asp-action="Details" asp-route-id="@m.Id"
+                                class="sidebar-item d-flex align-items-center text-decoration-none py-2 border-bottom border-secondary border-opacity-25">
+                                <span class="star-rank me-2 text-warning"><i class="bi bi-star-fill small"></i></span>
+                                <div class="sidebar-info overflow-hidden">
+                                    <div class="text-white small text-truncate">@m.Title</div>
+                                    <div class="d-flex align-items-center">
+                                        <small class="text-warning me-2">@rating.ToString("0.0")</small>
+                                        <div class="progress w-50" style="height: 4px;">
+                                            <div class="progress-bar bg-warning" style="width: @(pct)%"></div>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
-                    </a>
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted small text-center py-3">Chưa có đánh giá</p>
+                    }
                 }
             </div>
         </div>
