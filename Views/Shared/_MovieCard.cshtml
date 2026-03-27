@@ -1,0 +1,40 @@
+@model webfilm.Models.Movie
+
+<div class="movie-card">
+    <a asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id" class="movie-card-link">
+        <div class="movie-poster">
+            @if (!string.IsNullOrEmpty(Model.PosterUrl))
+            {
+                <img src="@Model.PosterUrl" alt="@Model.Title" loading="lazy">
+            }
+            else
+            {
+                <img src="/images/no-poster.jpg" alt="No Poster">
+            }
+
+            @* Badge hiển thị trạng thái phim (Tập mới, Full, HD...) *@
+            @if (!string.IsNullOrEmpty(Model.CurrentStatus))
+            {
+                <div class="badge-top">@Model.CurrentStatus</div>
+            }
+
+            @* Badge hiển thị loại phim *@
+            <div class="badge-bottom">
+                @(Model.IsAnimation ? "Phim Hoạt Hình" : (Model.IsSeries ? "Phim Bộ" : "Phim Lẻ"))
+            </div>
+
+            <div class="movie-title-bar">
+                <span class="text-truncate">@Model.Title</span>
+                @if (Model.Year > 0)
+                {
+                    <small class="text-warning">(@Model.Year)</small>
+                }
+            </div>
+
+            @* Hiệu ứng Play khi Hover *@
+            <div class="play-icon">
+                <i class="bi bi-play-circle-fill"></i>
+            </div>
+        </div>
+    </a>
+</div>

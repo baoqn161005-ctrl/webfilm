@@ -1,0 +1,686 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - PhimMoi Pro</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/WEBFILM.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+
+    <style>
+            /* Reset & Nền */
+            body {
+                    background-color: #121212;
+                    color: #ccc;
+                    margin: 0;
+                }
+
+            .motchill-header {
+                    background-color: #222;
+                    border-top: 3px solid #e50914;
+                }
+            /* Logo */
+            .motchill-logo {
+                    text-decoration: none;
+                    display: inline-block;
+                    line-height: 1;
+                }
+
+            .logo-sub {
+                    font-size: 10px;
+                    letter-spacing: 5px;
+                    color: #888;
+                    border-top: 1px solid #444;
+                    margin-top: 5px;
+                    text-align: center;
+                }
+
+            /* Thanh Search */
+            /* Container bọc ngoài cùng để căn giữa */
+            .header-search-container {
+                width: 400px;
+                display: flex;
+                justify-content: center;
+                /* Căn giữa theo chiều ngang */
+                padding: 0 20px;
+            }
+            .search-suggestions-box {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: #1a1a1a;
+                border: 1px solid #333;
+                z-index: 1000;
+                border-radius: 0 0 8px 8px;
+                box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+            }
+            .suggestion-item {
+                display: flex;
+                align-items: center;
+                padding: 8px;
+                color: white;
+                text-decoration: none;
+                border-bottom: 1px solid #222;
+            }
+
+            .suggestion-item:hover {
+                background: #333;
+            }
+            .suggestion-item img {
+                width: 40px;
+                height: 55px;
+                object-fit: cover;
+                border-radius: 4px;
+                margin-right: 12px;
+            }
+            .suggestion-info .s-title {
+                display: block;
+                font-size: 14px;
+                font-weight: bold;
+            }
+
+            .suggestion-info .s-year {
+                font-size: 12px;
+                color: #888;
+            }
+
+            /* Form search chính */
+            .search-form-header {
+                display: flex;
+                width: 100%;
+                max-width: 500px;
+                /* Độ dài vừa phải */
+                background: rgba(255, 255, 255, 0.1);
+                /* Nền mờ cực sang */
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                border-radius: 50px;
+                /* Bo tròn kiểu viên thuốc */
+                overflow: hidden;
+                transition: 0.3s;
+            }
+            /* Hiệu ứng khi bấm vào ô search */
+            .search-form-header:focus-within {
+                border-color: #ff9800;
+                background: rgba(255, 255, 255, 0.15);
+                box-shadow: 0 0 10px rgba(255, 152, 0, 0.2);
+            }
+
+            /* Ô nhập liệu */
+            .search-input-header {
+                flex: 1;
+                background: transparent;
+                border: none;
+                padding: 8px 20px;
+                color: white;
+                outline: none;
+                font-size: 14px;
+            }
+
+            .search-input-header::placeholder {
+                color: #aaa;
+            }
+            /* Nút tìm kiếm */
+            .search-btn-header {
+                background: transparent;
+                border: none;
+                color: #ff9800;
+                /* Màu cam thương hiệu */
+                padding: 0 15px;
+                cursor: pointer;
+                font-size: 18px;
+                transition: 0.3s;
+            }
+
+            .search-btn-header:hover {
+                color: white;
+                transform: scale(1.1);
+            }
+            /* Bookmark */
+            .btn-bookmark {
+                background: #333;
+                    color: white;
+                    text-decoration: none;
+                padding: 8px 15px;
+                    border-radius: 4px;
+                    display: inline-flex;
+                    align-items: center;
+                height: 40px;
+                    /* Bằng chiều cao với ô search để thẳng hàng */
+            }
+            .header-top .btn-bookmark {
+                background: rgba(255,255,255,0.1);
+                padding: 8px 15px;
+                border-radius: 5px;
+                font-size: 14px;
+                transition: 0.3s;
+            }
+            .header-top .btn-bookmark:hover {
+                background: rgba(255,255,255,0.2);
+            }
+
+            /* Auth dropdown */
+            .auth-section .dropdown-toggle::after {
+                display: none; /* Ẩn cái mũi tên tam giác nếu muốn gọn */
+            }
+
+            .auth-section img {
+                object-fit: cover;
+            }
+
+            /* Tùy chỉnh Modal */
+            #loginModal .modal-content {
+                border-radius: 15px;
+                background: #141414; /* Màu nền tối sâu */
+            }
+
+            #loginModal .btn-lg {
+                font-size: 16px;
+                border-radius: 8px;
+                transition: transform 0.2s;
+            }
+
+            #loginModal .btn-lg:hover {
+                transform: scale(1.02); /* Hiệu ứng phóng to nhẹ khi di chuột */
+            }
+
+            /* Nút thoát ở Header */
+            .auth-section .btn-outline-light {
+                border-color: rgba(255,255,255,0.3);
+                font-size: 13px;
+            }
+
+            .auth-section .btn-outline-light:hover {
+                background: #ffffff;
+                border-color: #e50914;
+            }
+
+            /* Flex & Responsive */
+            .flex-nowrap {
+                flex-wrap: nowrap !important;
+            }
+            .flex-grow-1 {
+                flex-grow: 1 !important;
+            }
+
+            @@media (max-width: 576px) {
+                .search-note {
+                    display: none;
+                }
+                .motchill-logo span {
+                    font-size: 1.2rem !important;
+                }
+            }
+            .col-auto {
+                padding-left: 5px !important;
+                padding-right: 5px !important;
+            }
+
+            /* Menu tầng 2 */
+            .header-nav {
+                    background-color: #1a1a1a;
+                    border-bottom: 1px solid #333;
+                }
+
+            .header-nav .nav {
+                    display: flex;
+                    flex-wrap: nowrap;
+                    justify-content: center;
+                    padding: 0;
+                    margin: 0;
+                    list-style: none;
+                }
+            .header-nav .nav-item {
+                display: block;
+            }
+            .header-nav .nav-link {
+                color: #fff;
+                text-transform: uppercase;
+                /* Chữ hoa cho giống Motchill */
+                font-size: 13px;
+                font-weight: bold;
+                padding: 12px 20px !important;
+                /* Tăng padding ngang (20px) để các mục thưa đều ra */
+                transition: 0.3s;
+                white-space: nowrap;
+            }
+
+            .header-nav .nav-link:hover,
+                .header-nav .nav-link.active {
+                    color: #ff9800;
+                    background: rgba(255, 255, 255, 0.05);
+                }
+            .motchill-dropdown {
+                    position: relative;
+                }
+
+            .motchill-dropdown .dropdown-menu {
+                    background-color: #222;
+                    border: 1px solid #444;
+                    border-top: 2px solid #ff9800;
+                    margin-top: 0;
+                }
+            .motchill-dropdown .dropdown-item {
+                    color: #ccc;
+                    padding: 8px 15px;
+                    font-size: 13px;
+                    transition: 0.2s;
+                }
+
+            .motchill-dropdown .dropdown-item:hover {
+                    background-color: #333;
+                    color: #ff9800;
+                }
+            @@media (min-width: 992px) {
+                .motchill-dropdown:hover .dropdown-menu {
+                    display: block;
+                    visibility: visible;
+                    opacity: 1;
+                    transform: translateY(0);
+                    transition: all 0.3s ease;
+                }
+
+                .motchill-dropdown .dropdown-menu {
+                display: block;
+                visibility: hidden;
+                opacity: 0;
+                transform: translateY(10px);
+                }
+            }
+
+            .dropdown-toggle::after {
+                vertical-align: middle; /* Cho cái mũi tên tam giác nó cân đối */
+                color: #ccc;
+            }
+            .dropdown-item:hover {
+                background-color: #f8f9fa; /* Hiệu ứng hover cho đẹp */
+            }
+
+                /* Footer */
+            .motchill-footer {
+                background-color: #1a1a1a;
+                color: #f6f5f5;
+                margin-top: 50px;
+                border-top: 1px solid #333;
+                }
+            /* Chỉnh màu chữ small trong footer */
+            .motchill-footer .text-muted {
+                color: #fff !important;
+            }
+
+            .card .text-muted {
+                color: #ccc !important;
+            }
+
+            .footer-title {
+                color: #e11e1e;
+                text-transform: uppercase;
+                font-size: 14px;
+                font-weight: bold;
+                margin-bottom: 20px;
+                position: relative;
+                padding-bottom: 10px;
+            }
+            .footer-title::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 40px;
+            height: 2px;
+            background-color: #ff9800;
+                /* Gạch chân màu cam */
+        }
+        /* Liên kết trong Footer */
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: #ff9800;
+            padding-left: 5px;
+                /* Hiệu ứng đẩy nhẹ khi hover */
+        }
+
+        /* Icons mạng xã hội */
+        .social-icons a {
+            font-size: 20px;
+            color: #eee9e9;
+            transition: 0.3s;
+        }
+        .social-icons a:hover {
+            color: #ff9800;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="motchill-header">
+        <div class="header-top py-3">
+            <div class="container">
+                <div class="row align-items-center justify-content-center flex-nowrap py-3" style="gap: 15px;">
+
+                    <div class="col-auto">
+                        <a class="navbar-brand motchill-logo m-0" asp-controller="Home" asp-action="Index">
+                            <div class="logo-main">
+                                <span class="text-white fw-bold fs-2">PHIM</span><span class="text-danger fw-bold fs-2">PRO</span>
+                            </div>
+                            <div class="logo-sub">PHIM ONLINE</div>
+                        </a>
+                    </div>
+
+                    <div class="col-auto">
+                        <div class="search-container-header" style="position: relative;">
+                            <form asp-controller="Home" asp-action="Index" method="get" class="search-form-header" id="mainSearchForm">
+                                <input type="text" name="searchString" id="searchInput" class="search-input-header" placeholder="Tìm tên phim, diễn viên..." autocomplete="off">
+                                <button type="submit" class="search-btn-header">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </form>
+                            <div id="searchSuggestions" class="search-suggestions-box d-none"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-auto d-flex align-items-center" style="gap: 10px;">
+                        <div class="d-none d-md-block">
+                            <a href="#" class="btn-bookmark text-decoration-none">
+                                <i class="bi bi-bookmark-fill text-warning"></i> <span class="text-white">Bookmark</span>
+                            </a>
+                        </div>
+
+                        <div class="auth-section ms-4 d-flex align-items-center" style="gap: 15px;">
+                            @if (!User.Identity.IsAuthenticated)
+                            {
+                                <button type="button" class="btn btn-danger btn-sm px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#loginModal">
+                                    <i class="bi bi-person-circle me-1"></i> Đăng nhập
+                                </button>
+                            }
+                            else
+                            {
+                                <div class="dropdown">
+                                    <a class="text-white fw-bold dropdown-toggle text-decoration-none d-flex align-items-center gap-2" 
+                                    href="#" role="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bi bi-person-fill text-danger fs-5"></i>
+                                        <span>@User.Identity.Name</span>
+                                    </a>
+
+                                    <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userMenu">
+                                        <li class="px-3 py-2 border-bottom">
+                                            <small class="text-muted d-block">Tài khoản</small>
+                                            <strong>@User.Identity.Name</strong>
+                                        </li>
+
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <li>
+                                                <a class="dropdown-item py-2" asp-controller="Admin" asp-action="Index">
+                                                    <i class="bi bi-speedometer2 me-2 text-primary"></i> Quản trị Panel
+                                                </a>
+                                            </li>
+                                            <li><hr class="dropdown-divider"></li>
+                                        }
+
+                                        <li>
+                                            <a class="dropdown-item py-2" href="#">
+                                                <i class="bi bi-person-circle me-2"></i> Hồ sơ của tôi
+                                            </a>
+                                        </li>
+
+                                        <li><hr class="dropdown-divider"></li>
+                                        
+                                        <li>
+                                            <a class="dropdown-item text-danger py-2" asp-controller="Auth" asp-action="Logout">
+                                                <i class="bi bi-box-arrow-right me-2"></i> Thoát
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <nav class="header-nav">
+            <div class="container">
+                <ul class="nav justify-content-center w-100">
+                    <li class="nav-item">
+                        <a class="nav-link active" asp-controller="Home" asp-action="Index">
+                            Trang chủ
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown motchill-dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="genreDropdown" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                            Thể loại
+                        </a>
+                        <ul class="dropdown-menu shadow-lg" aria-labelledby="genreDropdown">
+                            <div class="d-flex flex-wrap" style="width: 400px; padding: 10px;">
+                                @await Component.InvokeAsync("GenreMenu")
+                            </div>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item dropdown motchill-dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="countryDropdown" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                            Quốc gia
+                        </a>
+                        <ul class="dropdown-menu shadow-lg" aria-labelledby="countryDropdown">
+                            <div class="d-flex flex-wrap" style="width: 400px; padding: 10px;">
+                                @{
+                                    // Khai báo danh sách quốc gia cố định
+                                    string[] countriesList = { "Trung Quốc", "Hàn Quốc", "Âu Mỹ", "Nhật Bản", "Thái Lan",
+                                "Việt Nam", "Đài Loan", "Ấn Độ" };
+                                }
+
+                                @foreach (var c in countriesList)
+                                {
+                                    <div class="col-6">
+                                        <a class="dropdown-item"                  asp-controller="Home"              asp-action="Category"
+                                               asp-route-countries="@c">
+                                            @c
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        </ul>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Category">Phim mới</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Home" asp-action="Category" asp-route-types="phim-le">Phim
+                            lẻ</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Category" asp-route-types="phim-bo">Phim
+                                bộ</a>
+                            </li>
+                            <li class="nav-item">
+                                @* Giả sử ông sẽ thêm lọc thuyết minh vào logic sau này *@
+                                <a class="nav-link" asp-controller="Home" asp-action="Category"
+                                   asp-route-types="phim-hoat-hinh">Phim hoạt hình</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Category"
+                                   asp-route-types="phim-chieu-rap">Phim chiếu rạp</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Home" asp-action="Category" asp-route-types="tv-show">Tv
+                                    show</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </nav>
+                </header>
+
+                <div class="container-fluid p-0">
+                    <main role="main">
+                        @RenderBody()
+                    </main>
+                </div>
+
+                <footer class="motchill-footer">
+                    <div class="container">
+                        <div class="row py-5">
+                            <div class="col-lg-4 col-md-12 mb-4 mb-lg-0">
+                                <a class="navbar-brand motchill-logo mb-3 d-inline-block" asp-controller="Home" asp-action="Index">
+                                    <span class="text-white fw-bold fs-3">PHIM</span>
+                                    <span class="text-danger fw-bold fs-3">PRO</span>
+                                </a>
+                                <p class="text-muted small pe-lg-5">
+                                    PhimPro - Trang xem phim trực tuyến miễn phí, chất lượng cao với phụ đề tiếng Việt.
+                                    Chúng tôi cập nhật những bộ phim mới nhất, hay nhất mỗi ngày.
+                                </p>
+                                <div class="social-icons mt-3">
+                                    <a href="#" class="me-3"><i class="bi bi-facebook"></i></a>
+                                    <a href="#" class="me-3"><i class="bi bi-youtube"></i></a>
+                                    <a href="#"><i class="bi bi-instagram"></i></a>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-4 col-md-6 mb-4 mb-md-0">
+                                <h5 class="footer-title">Phim Mới</h5>
+                                <ul class="list-unstyled footer-links">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <li><a href="#">Phim Lẻ</a></li>
+                                            <li><a href="#">Phim Bộ</a></li>
+                                            <li><a href="#">Phim Chiếu Rạp</a></li>
+                                        </div>
+                                        <div class="col-6">
+                                            <li><a href="#">Phim Hành Động</a></li>
+                                            <li><a href="#">Phim Kinh Dị</a></li>
+                                            <li><a href="#">Phim Hoạt Hình</a></li>
+                                        </div>
+                                    </div>
+                                </ul>
+                            </div>
+
+                            <div class="col-lg-4 col-md-6">
+                                <h5 class="footer-title">Thông tin</h5>
+                                <ul class="list-unstyled footer-links">
+                                    <li><a href="#">Điều khoản sử dụng</a></li>
+                                    <li><a href="#">Chính sách riêng tư</a></li>
+                                    <li><a href="#">Khiếu nại bản quyền</a></li>
+                                    <li><a href="#">Liên hệ quảng cáo</a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="footer-bottom border-top border-secondary py-3 text-center">
+                            <p class="mb-0 text-muted small">&copy; 2026 PhimPro - All Rights Reserved. Designed by me.</p>
+                        </div>
+                    </div>
+                </footer>
+
+                <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+                @await RenderSectionAsync("Scripts", required: false)
+
+                <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content bg-dark text-white border-secondary shadow-lg">
+                            <div class="modal-header border-secondary">
+                                <h5 class="modal-title w-100 text-center fw-bold fs-4" id="loginModalLabel">ĐĂNG NHẬP</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body p-4">
+                                <p class="text-center text-warning mb-4">Vui lòng chọn phương thức đăng nhập để tiếp tục trải nghiệm phim tốt nhất.</p>
+                                
+                                <form asp-controller="Auth" asp-action="SendMagicLink" method="post" id="emailLoginForm">
+                                    <div class="mb-3">
+                                        <label class="form-label small custom-text-label">Đăng nhập nhanh bằng Email</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-secondary border-secondary text-white"><i class="bi bi-envelope"></i></span>
+                                            <input type="email" name="email" class="form-control bg-dark text-white border-secondary" 
+                                                placeholder="Nhập email của bạn..." required>
+                                        </div>
+                                        <div class="form-text small text-warning mt-2 italic"> Chúng tôi sẽ gửi một liên kết đăng nhập vào email này.</div>
+                                    </div>
+                                    <button type="submit" class="btn btn-danger w-100 fw-bold py-2 mb-3">XÁC NHẬN</button>
+                                </form>
+                                <div class="position-relative my-4">
+                                    <hr class="border-secondary">
+                                    <span class="position-absolute top-50 start-50 translate-middle bg-dark px-3 small custom-text-or   ">HOẶC</span>
+                                </div>
+                                <div class="d-grid gap-3">
+                                    <a asp-controller="Auth" asp-action="ExternalLogin" asp-route-provider="Google" 
+                                    class="btn btn-light btn-lg d-flex align-items-center justify-content-center gap-2 fw-bold py-2 shadow-sm">
+                                        <i class="bi bi-google text-danger fs-4"></i> Tiếp tục với Google
+                                    </a>
+
+                                    <a asp-controller="Auth" asp-action="ExternalLogin" asp-route-provider="Facebook" 
+                                    class="btn btn-primary btn-lg d-flex align-items-center justify-content-center gap-2 fw-bold py-2 shadow-sm" style="background-color: #1877F2;">
+                                        <i class="bi bi-facebook fs-4"></i> Tiếp tục với Facebook
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="modal-footer border-0 text-center d-block pb-4">
+                                <small class="text-muted">Bằng cách đăng nhập, bạn đồng ý với Điều khoản dịch vụ của PhimPro.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+</body>
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                const searchInput = document.getElementById('searchInput');
+                const suggestionBox = document.getElementById('searchSuggestions');
+
+                searchInput.addEventListener('input', function () {
+                const term = this.value.trim();
+
+                if (term.length < 2) {
+                suggestionBox.classList.add('d-none');
+                return;
+                }
+
+                fetch(`/Home/Suggest?term=${encodeURIComponent(term)}`)
+                .then(response => response.json())
+                .then(data => {
+                if (data.length > 0) {
+                let html = '';
+                data.forEach(movie => {
+                html += `
+                <a href="/movies/details/${movie.slug}" class="suggestion-item">
+                <img src="${movie.poster}" alt="${movie.title}">
+                <div class="suggestion-info">
+                <span class="s-title">${movie.title}</span>
+                <span class="s-year">${movie.year}</span>
+                </div>
+                </a>`;
+                });
+                suggestionBox.innerHTML = html;
+                suggestionBox.classList.remove('d-none');
+                } else {
+                suggestionBox.classList.add('d-none');
+                }
+                });
+                });
+
+                // Đóng bảng kết quả khi click ra ngoài
+                document.addEventListener('click', function (e) {
+                if (!searchInput.contains(e.target) && !suggestionBox.contains(e.target)) {
+                suggestionBox.classList.add('d-none');
+                }
+                });
+                });
+            </script>
+
+</html>

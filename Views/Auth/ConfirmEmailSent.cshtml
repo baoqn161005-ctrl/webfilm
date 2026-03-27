@@ -1,0 +1,71 @@
+@{
+    ViewData["Title"] = "Kiểm tra Email";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-body p-5 text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-envelope-check-fill text-success" style="font-size: 4rem;"></i>
+                    </div>
+                    <h2 class="fw-bold mb-3">Kiểm tra hòm thư!</h2>
+                    <p class="text-muted mb-4">
+                        Chúng tôi đã gửi một "đường dẫn thần kỳ" đến email của ông giáo. 
+                        Vui lòng kiểm tra hộp thư đến (hoặc cả hòm thư rác) để đăng nhập.
+                    </p>
+
+                    <hr class="my-4">
+                    <a href="/" class="btn btn-outline-secondary w-100">Quay về trang chủ</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+    .card {
+        border: none;
+        transition: transform 0.3s;
+    }
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/6.0.1/signalr.min.js"></script>
+
+<script>
+    // BƯỚC 1: Khai báo biến connection (Phải làm đầu tiên)
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/loginHub")
+        .withAutomaticReconnect()
+        .build();
+
+    // BƯỚC 2: Đăng ký sự kiện "Nghe" (Làm trước khi Start)
+    connection.on("LoginSuccess", function (token) {
+        console.log("Đã nhận tín hiệu từ điện thoại! Đang bay về trang chủ...");
+        const email = "@ViewBag.Email";
+        window.location.href = `/Auth/FinalLogin?token=${token}&email=${email}`;
+    });
+
+    // BƯỚC 3: Bắt đầu kết nối
+    connection.start()
+        .then(function () {
+            console.log("Kết nối SignalR thành công!");
+            
+            // Lấy email từ ViewBag (Nhớ kiểm tra dấu ngoặc kép)
+            const userEmail = "@ViewBag.Email";
+            
+            if (userEmail && userEmail !== "") {
+                console.log("Đang vào phòng chờ cho: " + userEmail);
+                connection.invoke("WaitLogin", userEmail); 
+            } else {
+                console.error("Lỗi: ViewBag.Email bị rỗng rồi ông giáo ơi!");
+            }
+        })
+        .catch(function (err) {
+            return console.error("Không thể kết nối SignalR: " + err.toString());
+        });
+</script>

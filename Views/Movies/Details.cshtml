@@ -1,0 +1,104 @@
+@model webfilm.Models.Movie
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+
+<div class="movie-details-container">
+    <div class="player-section mb-4">
+        @if (!string.IsNullOrEmpty(Model.VideoUrl))
+        {
+            <div class="video-wrapper">
+                @if (Model.VideoUrl.Contains("<iframe") || Model.VideoUrl.Contains("youtube.com") || Model.VideoUrl.Contains("embed"))
+                {
+                    @Html.Raw(Model.VideoUrl)
+                }
+                else if (Model.VideoUrl.EndsWith(".mp4") || Model.VideoUrl.EndsWith(".m3u8"))
+                {
+                    <video controls autoplay class="w-100 h-100">
+                        <source src="@Model.VideoUrl" type="video/mp4">
+                        Trình duyệt của bạn không hỗ trợ phát video.
+                    </video>
+                }
+                else
+                {
+                    <div class="alert alert-warning text-center">Đang cập nhật nguồn phát...</div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="row info-section">
+        <div class="col-md-3">
+            <div class="main-poster">
+                <img src="@Model.PosterUrl" class="img-fluid rounded shadow" alt="@Model.Title">
+            </div>
+        </div>
+        <div class="col-md-9 text-white">
+            <h1 class="movie-title">@Model.Title</h1>
+            <div class="movie-meta mb-3">
+                <span class="badge bg-danger me-2">Full HD</span>
+                <span class="text-secondary">Năm: @Model.CreatedAt?.Year</span>
+                <span class="ms-3 text-warning"><i class="bi bi-star-fill"></i> 8.5</span>
+            </div>
+            
+            @if (Model.IsSeries == true)
+            {
+                <div class="episodes-list mb-4">
+                    <h5 class="text-uppercase border-start border-danger ps-2 mb-3">Danh sách tập</h5>
+                    <div class="d-flex flex-wrap gap-2">
+                        @for (int i = 1; i <= 10; i++)
+                        {
+                            <button class="btn btn-sm btn-outline-secondary">Tập @i</button>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="description-box">
+                <h5 class="text-uppercase border-start border-danger ps-2 mb-3">Nội dung phim</h5>
+                <p class="text-secondary" style="line-height: 1.8;">
+                    @Model.Description
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .movie-details-container {
+        padding-top: 20px;
+        background: #0a0a0a;
+    }
+
+    /* Ép Video về tỷ lệ 16:9 chuẩn rạp phim */
+    .video-wrapper {
+        position: relative;
+        padding-bottom: 56.25%; /* 16:9 */
+        height: 0;
+        background: black;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 0 30px rgba(0,0,0,0.5);
+    }
+
+    .video-wrapper iframe, .video-wrapper video {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        border: none;
+    }
+
+    .movie-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #ff9800;
+        text-transform: uppercase;
+    }
+
+    .description-box {
+        background: rgba(255,255,255,0.05);
+        padding: 20px;
+        border-radius: 10px;
+    }
+</style>

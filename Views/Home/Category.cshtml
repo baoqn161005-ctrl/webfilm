@@ -1,0 +1,385 @@
+@model IEnumerable<webfilm.Models.Movie>
+
+
+<div class="category-page-wrapper py-5">
+    <div class="container">
+        <div class="category-header mb-5">
+            <h2 class="category-title">
+                <span class="title-icon"></span> @ViewBag.CategoryName
+            </h2>
+            <p class="movie-count">Tổng cộng <span>@Model.Count()</span> bộ phim được tìm thấy</p>
+        </div>
+
+        <div class="filter-section py-4 mb-5">
+            <div class="container">
+                <form asp-action="Category" asp-controller="Home" method="get" id="filterForm" class="filter-wrapper shadow-lg">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-6 col-md-3 col-lg-2">
+                            <div class="custom-dropdown">
+                                <button class="btn-filter-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside">
+                                    Loại phim <i class="bi bi-chevron-down ms-auto"></i>
+                                </button>
+                                <div class="dropdown-menu p-3 bg-dark border-secondary" style="width: 200px;">
+                                    @{
+                                        // Ép kiểu an toàn để tránh lỗi Null ban đầu
+                                        var selectedTypes = (ViewBag.SelectedTypes as List<string>) ?? new List<string>();
+                                    }
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" name="types" value="phim-bo" id="typeBo"
+                                            @(selectedTypes.Contains("phim-bo") ? "checked" : "")>
+                                        <label class="form-check-label text-white" for="typeBo">Phim bộ</label>
+                                    </div>
+                                    <div class="form-check mb-2">
+                                        <input class="form-check-input" type="checkbox" name="types" value="phim-le" id="typeLe"
+                                            @(selectedTypes.Contains("phim-le") ? "checked" : "")>
+                                        <label class="form-check-label text-white" for="typeLe">Phim lẻ</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="types" value="phim-chieu-rap" id="typeRap"
+                                            @(selectedTypes.Contains("phim-chieu-rap") ? "checked" : "")>
+                                        <label class="form-check-label text-white" for="typeRap">Phim chiếu rạp</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="types" value="phim-hoat-hinh" id="typeHinh"
+                                            @(selectedTypes.Contains("phim-hoat-hinh") ? "checked" : "")>
+                                        <label class="form-check-label text-white" for="typeHinh">Phim hoạt hình</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-6 col-md-3 col-lg-2">
+                            <div class="custom-dropdown">
+                                <button class="btn-filter-toggle" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside">
+                                    Thể loại <i class="bi bi-chevron-down ms-auto"></i>
+                                </button>
+                                <div class="dropdown-menu p-3" style="width: 250px;">
+                                    <div class="row row-cols-2">
+                                        @foreach (var g in (ViewBag.AllGenres as IEnumerable<webfilm.Models.Genre>) ?? new List<webfilm.Models.Genre>()) {
+                                            <div class="col">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="genres" value="@g.Slug" id="g-@g.Id">
+                                                    <label class="form-check-label" for="g-@g.Id">@g.Name</label>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-6 col-md-3 col-lg-2">
+                            <div class="custom-dropdown">
+                                <button class="btn-filter-toggle w-100" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside">
+                                    Quốc gia <i class="bi bi-chevron-down ms-auto"></i>
+                                </button>
+                                <div class="dropdown-menu filter-dropdown-menu p-3">
+                                    @{ 
+                                        string[] cts = { "Trung Quốc", "Hàn Quốc", "Âu Mỹ", "Việt Nam", "Nhật Bản", "Thái Lan" };
+                                        var selectedCountries = (ViewBag.SelectedCountries as List<string>) ?? new List<string>();
+                                    }
+                                    <div class="row row-cols-1">
+                                        @foreach (var c in cts)
+                                        {
+                                            <div class="col">
+                                                <label class="filter-checkbox mb-2">
+                                                    <input type="checkbox" name="countries" value="@c" 
+                                                        @(selectedCountries.Contains(c) ? "checked" : "")>
+                                                    <span class="checkmark"></span> @c
+                                                </label>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-6 col-md-3 col-lg-2">
+                            <div class="custom-dropdown">
+                                <button class="btn-filter-toggle w-100" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside">
+                                    Năm sản xuất <i class="bi bi-chevron-down ms-auto"></i>
+                                </button>
+                                <div class="dropdown-menu filter-dropdown-menu p-3" style="min-width: 180px;">
+                                    <div class="filter-scroll-container" style="max-height: 250px; overflow-y: auto;">
+                                        @{
+                                            var selectedYears = (ViewBag.SelectedYears as List<int>) ?? new List<int>();
+                                        }
+                                        
+                                        @for (int y = 2026; y >= 2010; y--)
+                                        {
+                                            <div class="form-check mb-2">
+                                                <label class="filter-checkbox">
+                                                    <input type="checkbox" name="years" value="@y" 
+                                                        @(selectedYears.Contains(y) ? "checked" : "")>
+                                                    <span class="checkmark"></span> @y
+                                                </label>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-2 d-flex gap-2">
+                            <button type="submit" class="btn-apply-filter w-100">LỌC</button>
+                            <a href="/Home/Category" class="btn-reset-filter"><i class="bi bi-arrow-clockwise"></i></a>
+                        </div>
+
+                        <div class="col-md-1">
+                            <a href="/Home/Category" class="btn btn-link text-secondary p-0">Xóa lọc</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        @if (Model.Any())
+        {
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-4">
+                @foreach (var item in Model)
+                {
+                    <div class="col">
+                        <div class="movie-card-wrapper">
+                            @await Html.PartialAsync("_MovieCard", item)
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="bi bi-patch-question"></i>
+                <h3>Hệ thống đang cập nhật...</h3>
+                <p>Hiện tại chưa có phim nào trong mục này, ông quay lại sau nhé!</p>
+                <a href="/" class="btn btn-warning mt-3">Về Trang Chủ</a>
+            </div>
+        }
+    </div>
+</div>
+<style>
+    /* Tổng thể trang danh mục */
+    .category-page-wrapper {
+        background-color: #0b0b0b; /* Nền tối chuẩn web phim */
+        min-height: 80vh;
+    }
+
+    /* Tiêu đề danh mục */
+    .category-header {
+        border-left: 5px solid #ffc107; /* Vạch vàng đặc trưng */
+        padding-left: 20px;
+    }
+
+    .category-title {
+        color: #ffffff;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 5px;
+        font-size: 1.8rem;
+    }
+
+    .movie-count {
+        color: #bdb8b8;
+        font-size: 1rem;
+        font-style: italic;
+    }
+    .movie-count span {
+        color: #ffc107;
+        font-weight: 600;
+    }
+
+    .filter-section {
+    position: relative; 
+    z-index: 1050; /* Cao hơn các card phim (thường là 1-10) */
+    }
+
+    .filter-wrapper {
+        background: rgba(31, 31, 31, 0.8);
+        backdrop-filter: blur(10px); /* Hiệu ứng kính mờ */
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 20px;
+        position: relative;
+        z-index: 1051;
+    }
+
+    .filter-label {
+    color: #ffc107;
+    font-weight: bold;
+    font-size: 14px;
+    text-transform: uppercase;
+    }
+
+    /* Nút Dropdown và Select */
+    .btn-filter-toggle, .form-select-custom {
+        width: 100%;
+        background: #2a2a2a;
+        border: 1px solid #3d3d3d;
+        color: #ccc;
+        padding: 10px 15px;
+        border-radius: 8px;
+        font-size: 14px;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .btn-filter-toggle:hover, .form-select-custom:hover {
+    border-color: #ffc107;
+    color: #fff;
+    }
+
+        /* Tùy biến Menu Dropdown */
+    .filter-dropdown-menu {
+        background: #1f1f1f;
+        border: 1px solid #3d3d3d;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        border-radius: 10px;
+        min-width: 250px;
+        z-index: 9999 !important;
+        position: relative;
+    }
+
+    /* Tùy biến Checkbox (Nhìn pro hơn) */
+    .filter-checkbox {
+        display: block;
+        position: relative;
+        padding-left: 30px;
+        margin-bottom: 0;
+        cursor: pointer;
+        font-size: 14px;
+        color: #bbb;
+        user-select: none;
+        transition: 0.2s;
+    }
+
+    .filter-checkbox:hover { color: #fff; }
+
+    .filter-checkbox input { position: absolute; opacity: 0; cursor: pointer; height: 0; width: 0; }
+
+    .checkmark {
+        position: absolute;
+        top: 2px; left: 0;
+        height: 18px; width: 18px;
+        background-color: #333;
+        border: 1px solid #555;
+        border-radius: 4px;
+    }
+
+    .filter-checkbox input:checked ~ .checkmark { background-color: #ffc107; border-color: #ffc107; }
+
+    .checkmark:after {
+        content: "";
+        position: absolute;
+        display: none;
+        left: 6px; top: 2px;
+        width: 5px; height: 10px;
+        border: solid black;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+    }
+
+    .filter-checkbox input:checked ~ .checkmark:after { display: block; }
+
+    /* Nút bấm Submit và Reset */
+    .btn-apply-filter {
+        background: #ffc107;
+        color: #000;
+        border: none;
+        border-radius: 8px;
+        font-weight: 800;
+        padding: 10px;
+        transition: 0.3s;
+    }
+
+    .btn-apply-filter:hover {
+        background: #e5ac00;
+        transform: scale(1.05);
+    }
+
+    .btn-reset-filter {
+        background: #333;
+        color: #fff;
+        width: 45px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        text-decoration: none;
+        border: 1px solid #444;
+    }
+
+    .btn-reset-filter:hover { background: #444; color: #ffc107; }
+
+    .filter-bar {
+    border: 1px solid #333;
+    }
+    .filter-bar .dropdown-toggle::after {
+        float: right;
+        margin-top: 10px;
+    }
+    .filter-bar .dropdown-menu {
+        background: #222;
+        color: white;
+        border: 1px solid #444;
+    }
+    .filter-bar .form-check-label {
+        font-size: 14px;
+        cursor: pointer;
+    }
+    .filter-bar .form-check-input:checked {
+        background-color: #ffc107;
+        border-color: #ffc107;
+    }
+    /* Hiệu ứng focus cho các ô select/input */
+    .filter-bar .btn-outline-secondary:hover, .filter-bar .btn-outline-secondary:focus {
+        background: #333;
+        border-color: #ffc107;
+        color: #ffc107;
+    }
+
+    /* Tinh chỉnh Grid cho Card Phim */
+    .movie-card-wrapper {
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        height: 100%;
+    }
+
+    /* Hiệu ứng phóng nhẹ khi di chuột vào cả cụm card */
+    .movie-card-wrapper:hover {
+        transform: translateY(-10px);
+        z-index: 10;
+    }
+
+    /* Trạng thái trống (Không có phim) */
+    .empty-state {
+        text-align: center;
+        padding: 100px 0;
+        color: #555;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: #333;
+        display: block;
+        margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+        color: #ddd;
+        font-weight: 600;
+    }
+
+    /* Responsive cho mobile */
+    @@media (max-width: 576px) {
+        .category-title {
+            font-size: 1.4rem;
+        }
+        .category-header {
+            padding-left: 15px;
+        }
+    }
+</style>

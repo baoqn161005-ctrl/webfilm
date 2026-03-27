@@ -1,0 +1,469 @@
+@{
+    ViewData["Title"] = "Hệ thống Quản trị WebFilm - Dashboard";
+}
+
+@section Styles {
+    <style>
+        #adminTabContent {
+            min-height: 1000px; /* 80% chiều cao màn hình cho nó chắc cú */
+            transition: opacity 0.2s;
+            position: relative;
+        }
+    </style>
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+    /* 1. Cấu trúc Tổng thể & Reset */
+    :root {
+        --admin-bg: #f4f6f9; /* Màu nền chính nhẹ nhàng */
+        --sidebar-bg: #343a40; /* Màu nền sidebar tối chuẩn AdminLTE */
+        --sidebar-active: #495057; /* Màu khi hoover menu */
+        --sidebar-selected: #007bff; /* Màu khi menu được chọn (Xanh lam chuyên nghiệp) */
+        --text-light: #ced4da;
+        --card-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    }
+
+    body {
+        background-color: var(--admin-bg);
+        font-family: 'Source Sans Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        font-size: 1rem;
+        overflow-x: hidden;
+    }
+
+    /* 2. Cấu trúc Sidebar (Bên trái) */
+    .sidebar {
+        background-color: var(--sidebar-bg);
+        min-vh-100;
+        z-index: 100; /* Đảm bảo nằm trên content khi responsive */
+        padding: 0;
+        box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+    }
+
+    .sidebar-heading {
+        padding: 1.5rem 1rem;
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #fff;
+        background-color: rgba(0,0,0,0.2); /* Làm tối hơn phần header */
+        border-bottom: 1px solid #4b545c;
+    }
+
+    .sidebar .nav-link {
+        color: var(--text-light);
+        padding: 0.75rem 1rem;
+        border-radius: 0; /* Bo góc nhẹ cho hiện đại */
+        margin: 0.2rem 0.5rem; /* Tạo khoảng cách giữa các item */
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        transition: all 0.3s ease;
+    }
+
+    .sidebar .nav-link:hover {
+        color: #fff;
+        background-color: var(--sidebar-active);
+    }
+
+    .sidebar .nav-link.active {
+        color: #fff;
+        background-color: var(--sidebar-selected) !important;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .sidebar .nav-link i {
+        margin-right: 0.75rem;
+        font-size: 1.1rem;
+        width: 1.5rem; /* Cố định chiều rộng icon để text thẳng hàng */
+        text-align: center;
+    }
+
+    /* 3. Cấu trúc Nội dung (Bên phải) */
+    .main-content {
+        padding: 2rem;
+    }
+
+    .content-header {
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid #dee2e6;
+        padding-bottom: 1rem;
+    }
+
+    .content-header h1 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 0;
+        color: #333;
+    }
+
+    /* 4. Thẻ Card (Vùng chứa nội dung) */
+    .admin-card {
+        background: #fff;
+        border-radius: 0.5rem;
+        box-shadow: var(--card-shadow);
+        border: none;
+        margin-bottom: 1.5rem;
+        overflow: hidden; /* Đảm bảo content không tràn khỏi bo góc */
+    }
+
+    .admin-card-header {
+        padding: 1rem 1.25rem;
+        background-color: #fff;
+        border-bottom: 1px solid #dee2e6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .admin-card-title {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .admin-card-body {
+        padding: 1.25rem;
+    }
+
+    /* 5. Style cho Bảng dữ liệu */
+    .table-responsive {
+        margin: 0;
+    }
+
+    .admin-table {
+        margin-bottom: 0;
+        font-size: 0.9rem;
+    }
+
+    .admin-table thead th {
+        border-top: none;
+        background-color: #f8f9fa;
+        color: #495057;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 0.75rem;
+    }
+
+    .admin-table tbody td {
+        padding: 0.75rem;
+        vertical-align: middle;
+        color: #6c757d;
+        border-top: 1px solid #dee2e6;
+    }
+
+    .admin-table tbody tr:hover {
+        background-color: rgba(0, 123, 255, 0.03); /* Hover nhẹ màu xanh */
+    }
+
+    /* 6. Style cho Nút */
+    .btn-admin-add {
+        border-radius: 20px;
+        padding: 0.4rem 1rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+    .btn-action {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.8rem;
+        border-radius: 4px;
+    }
+
+    /* Css cho thumbnail poster */
+    /* Style cho Poster Nhỏ */
+    .poster-thumbnail {
+        width: 60px; /* Chiều rộng poster cố định */
+        height: 90px; /* Chiều cao cố định, tạo tỷ lệ 2:3 chuẩn */
+        object-fit: cover; /* Giúp ảnh không bị méo khi tỷ lệ khác */
+        border-radius: 4px; /* Bo góc nhẹ cho đẹp */
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1); /* Hiệu ứng bóng đổ */
+        transition: transform 0.2s; /* Hiệu ứng hover cho chuyên nghiệp */
+    }
+
+    /* Hiệu ứng Phóng To Nhẹ khi Hover */
+    .poster-thumbnail:hover {
+        transform: scale(1.1); /* Phóng to 10% khi di chuột qua */
+    }
+
+    /* Style cho Chữ NULL */
+    .poster-null {
+        width: 60px;
+        height: 90px;
+        display: flex; /* Canh giữa chữ trong thẻ div/span */
+        justify-content: center;
+        align-items: center;
+        background-color: #e9ecef; /* Màu nền xám nhẹ */
+        color: #6c757d; /* Màu chữ xám vừa */
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        border-radius: 4px;
+    }
+
+    /* 7. Responsive fixes */
+    @@media (max-width: 767.98px) {
+        .sidebar {
+            min-vh-100;
+            position: absolute;
+            left: -100%; /* Giấu sidebar trên mobile */
+            transition: left 0.3s ease;
+        }
+        .sidebar.show {
+            left: 0;
+        }
+        .main-content {
+            padding: 1rem;
+        }
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="row g-0">
+        <nav class="col-md-3 col-lg-2 d-md-block sidebar shadow-sm" id="sidebarMenu">
+            <div class="sidebar-heading">
+                <i class="bi bi-film me-2 text-warning"></i>WebFilm Admin
+            </div>
+            <div class="position-sticky pt-3">
+                <ul class="nav nav-pills flex-column mb-auto" id="adminTab" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" id="movies-tab" data-bs-toggle="pill" data-bs-target="#movies" type="button" role="tab">
+                            <i class="bi bi-camera-reels-fill"></i> Quản lý phim
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" id="genres-tab" data-bs-toggle="pill" data-bs-target="#genres" type="button" role="tab">
+                            <i class="bi bi-tags-fill"></i> Quản lý thể loại
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" id="countries-tab" data-bs-toggle="pill" data-bs-target="#countries" type="button" role="tab">
+                            <i class="bi bi-globe-americas"></i> Quản lý quốc gia
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" id="users-tab" data-bs-toggle="pill" data-bs-target="#users" type="button" role="tab">
+                            <i class="bi bi-people-fill"></i> Quản lý User
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" id="reviews-tab" data-bs-toggle="pill" data-bs-target="#reviews" type="button" role="tab">
+                            <i class="bi bi-star-fill text-warning"></i> Quản lý đánh giá
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" id="views-tab" data-bs-toggle="pill" data-bs-target="#views" type="button" role="tab">
+                            <i class="bi bi-eye-fill"></i> Quản lý lượt xem
+                        </button>
+                    </li>
+                </ul>
+                <hr class="mx-3 bg-secondary">
+                <div class="px-3 pb-3 text-muted" style="font-size: 0.8rem;">
+                    Phiên bản v1.0 | © 2024
+                </div>
+            </div>
+        </nav>
+
+        <main class="col-md-9 ms-sm-auto col-lg-10 main-content">
+            
+            <div class="content-header d-flex justify-content-between align-items-center">
+                <h1>Bảng Điều Khiển</h1>
+                <div class="text-muted fs-7">Hệ thống > Quản trị</div>
+            </div>
+
+            <div class="tab-content" id="adminTabContent">
+                
+                <div class="tab-pane fade show active" id="movies" role="tabpanel">
+                    <div id="movieListContainer">
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status"></div>
+                            <p class="mt-2 text-muted">Đang tải danh sách phim...</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    var adminScrollPos = 0;
+    $(document).ready(function () {
+        // Tự động load danh sách phim thật khi vừa vào trang Admin
+        loadActionToContainer('/Admin/ManageMovies', '#movieListContainer');
+    });
+
+    // Hàm bổ sung để load dữ liệu vào một vị trí cụ thể
+    function loadActionToContainer(url, containerId) {
+        $(containerId).load(url);
+    }
+
+    function loadAction(url, isBack = false) {
+        // Nếu là bấm "Sửa", ta ghi lại vị trí đang đứng
+        if (!isBack) {
+            adminScrollPos = $(window).scrollTop();
+        }
+        $("#adminTabContent").html('<div class="text-center mt-5"><div class="spinner-border text-primary"></div></div>').css('opacity', '0.3');
+        
+        $.get(url)
+            .done(function (data) {
+                $("#adminTabContent").html(data);
+
+                $("#adminTabContent").css('opacity', '1');
+
+                if (isBack) {
+                    $(window).scrollTop(adminScrollPos);
+                } else {
+                    // Nếu là sang trang mới (Edit), thì nên cho nó lên đầu trang cho dễ nhìn
+                    $(window).scrollTop(0);
+                }
+
+            })
+            .fail(function (xhr) {
+                // NẾU LỖI 500 THÌ HIỆN THÔNG BÁO Ở ĐÂY
+                console.error(xhr.responseText); // Xem lỗi chi tiết ở Console
+                $("#adminTabContent").html(
+                    '<div class="alert alert-danger mt-3">' +
+                    '<strong>Lỗi 500!</strong> Server đang gặp vấn đề khi xử lý yêu cầu này.' +
+                    '</div>'
+                );
+            });
+    }
+
+    function deleteMovie(id, title) {
+        Swal.fire({
+            title: 'Xác nhận xóa?',
+            text: "Ông giáo có chắc muốn tiễn biệt bộ phim '" + title + "' không? Hành động này không thể hoàn tác!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33', // Màu đỏ cho nút xóa
+            cancelButtonColor: '#3085d6', // Màu xanh cho nút hủy
+            confirmButtonText: 'Vâng, xóa nó đi!',
+            cancelButtonText: 'Đừng, tôi bấm nhầm!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Nếu nhấn xác nhận thì mới chạy AJAX
+                $.post('/Admin/DeleteMovie/' + id, function (response) {
+                    if (response.success) {
+                        Swal.fire(
+                            'Đã xóa!',
+                            response.message,
+                            'success'
+                        );
+                        loadAction('/Admin/ManageMovies'); // Load lại bảng
+                    } else {
+                        Swal.fire(
+                            'Lỗi!',
+                            response.message,
+                            'error'
+                        );
+                    }
+                }).fail(function() {
+                    Swal.fire('Lỗi!', 'Không thể kết nối với máy chủ.', 'error');
+                });
+            }
+        })
+    }
+
+
+        // 1. Hỏi ý kiến "ông giáo" trước khi xuống tay
+        if (confirm("Ông giáo có chắc chắn muốn tiễn biệt bộ phim '" + title + "' khỏi hệ thống không?")) {
+            
+            // 2. Gửi lệnh xóa ngầm đến Server
+            $.post('/Admin/DeleteMovie/' + id, function (response) {
+                if (response.success) {
+                    // 3. Xóa thành công thì load lại cái bảng cho nóng
+                    alert(response.message);
+                    loadAction('/Admin/ManageMovies'); 
+                } else {
+                    alert("Lỗi rồi ông giáo ơi: " + response.message);
+                }
+            }).fail(function() {
+                alert("Không thể kết nối với Server để xóa!");
+            });
+        }
+    // Hàm riêng cho phân trang
+    function loadPage(page) {
+        var search = $("#searchInput").val() || "";
+        loadAction('/Movies/Index?page=' + page + '&searchString=' + search);
+    }
+
+    // Khi click vào menu Sidebar
+    $("#movies-tab").click(function() {
+        loadAction('/Movies/Index');
+    });
+
+    function submitEditForm(e) {
+        e.preventDefault(); // CHẶN ĐỨNG việc trình duyệt tự ý chuyển trang (URL /Movies)
+
+        var form = e.target;
+
+        var $btn = $(form).find('button[type="submit"]');
+        var formData = new FormData(form); // Gom hết dữ liệu phim + Poster (file)
+        var originalText = $btn.html(); // Lưu lại chữ "CẬP NHẬT PHIM"
+        
+
+        // Hiện hiệu ứng chờ cho chuyên nghiệp
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Đang lưu...');
+
+        $.ajax({
+            url: $(form).attr('action') || '/Movies/Edit',
+            type: 'POST',
+            data: formData,
+            processData: false, // Bắt buộc phải để false nếu có gửi file ảnh
+            contentType: false, // Bắt buộc phải để false nếu có gửi file ảnh
+            success: function (res) {
+                if (res && res.success) {
+                    // THÀNH CÔNG: Quay về và giữ vị trí cuộn
+                    loadAction('/Admin/ManageMovies', true);
+                    
+                } else {
+                    // THẤT BẠI (Dữ liệu sai): Phải nhả nút ra cho ông giáo sửa lại chứ!
+                    alert("Lỗi: " + (res.message || "Dữ liệu chưa chuẩn"));
+                    $btn.prop('disabled', false).html(originalText);
+                }
+            },
+            error: function (xhr) {
+                console.error(xhr.responseText);
+                alert("Lỗi hệ thống (500)! Ông giáo kiểm tra Console để xem chi tiết.");
+            }
+        });
+    }
+
+    function submitCreateForm(e) {
+        if (e) e.preventDefault(); 
+
+        var form = e.target;
+        var $btn = $(form).find('button[type="submit"]');
+        var originalText = $btn.html();
+
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Đang tạo...');
+
+        $.ajax({
+            url: form.action,
+            type: 'POST',
+            data: new FormData(form),
+            processData: false,
+            contentType: false,
+            success: function (res) {
+                if (res.success) {
+                    // TẠO XONG: Quay về danh sách phim và cuộn lên đầu (vị trí 0)
+                    loadAction('/Admin/ManageMovies', 0);
+                } else {
+                    alert("Lỗi: " + (res.message || "Kiểm tra lại dữ liệu"));
+                    $btn.prop('disabled', false).html(originalText);
+                }
+            },
+            error: function (xhr) {
+                alert("Lỗi hệ thống khi tạo phim!");
+                $btn.prop('disabled', false).html(originalText);
+            }
+        });
+    }
+</script>

@@ -1,0 +1,369 @@
+@model webfilm.Models.Movie
+@{
+    if (Context.Request.Headers["X-Requested-With"] == "XMLHttpRequest") { Layout = null; }
+}
+
+
+<div class="main-content-inner">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb bg-transparent p-0 m-0">
+            <li class="breadcrumb-item"><a href="javascript:void(0)" onclick="loadAction('/Admin/ManageMovies')" class="text-decoration-none">Quản lý phim</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Chỉnh sửa phim</li>
+        </ol>
+    </nav>
+
+    <div class="card admin-card border-0 shadow-sm">
+        <div class="card-header admin-card-header bg-white border-bottom py-3">
+            <h5 class="admin-card-title m-0 text-warning">
+                <i class="bi bi-pencil-square me-2"></i>CHỈNH SỬA PHIM: @Model.Title
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+            <form id="editMovieForm" action="/Movies/Edit/@Model.Id" method="post" onsubmit="submitEditForm(event)" enctype="multipart/form-data">
+                @* CỰC KỲ QUAN TRỌNG: Phải có Id ẩn ở đây *@
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <div class="admin-form-section mb-4">
+                    <h6 class="section-label text-uppercase text-muted fw-bold mb-3" style="font-size: 0.75rem; letter-spacing: 1px;">
+                        <i class="bi bi-info-circle me-1 text-primary"></i> 
+                        <span class="text-dark">1. Thông tin định danh</span>
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-md-9">
+                            <label class="form-label fw-bold small">Tên phim chính thức</label>
+                            <input asp-for="Title" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-bold small">Năm sản xuất</label>
+                            <input asp-for="Year" class="form-control form-control-sm" type="number" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small">Mô tả tóm tắt nội dung</label>
+                            <textarea asp-for="Description" class="form-control form-control-sm" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-form-section mb-4">
+                    <h6 class="section-label text-uppercase text-muted fw-bold mb-3" style="font-size: 0.75rem; letter-spacing: 1px;">
+                        <i class="bi bi-tags me-1 text-primary"></i> 
+                        <span class="text-dark">2. Phân loại & Chi tiết</span>
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small d-block">Loại hình</label>
+                            <div class="p-3 border rounded bg-light">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="IsSeries" id="isMovie" value="false" checked>
+                                    <label class="form-check-label small" for="isMovie">
+                                        Phim lẻ
+                                    </label>
+                                </div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="IsSeries" id="isSeries" value="true">
+                                    <label class="form-check-label small" for="isSeries">
+                                        Phim bộ
+                                    </label>
+                                </div>
+
+                                <hr class="my-3"> <div class="form-check form-switch mb-2">
+                                    <input class="form-check-input" type="checkbox" asp-for="IsCinema">
+                                    <label class="form-check-label small">Phim chiếu rạp</label>
+                                </div>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" asp-for="IsAnimation">
+                                    <label class="form-check-label small">Phim hoạt hình</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold small">Trạng thái (Tập/Chất lượng)</label>
+                                    <input asp-for="CurrentStatus" class="form-control form-control-sm" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold small">Quốc gia</label>
+                                    <input asp-for="Country" class="form-control form-control-sm" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold small">Đạo diễn</label>
+                                    <input asp-for="Director" class="form-control form-control-sm" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold small">Thời lượng (Phút)</label>
+                                    <div class="input-group input-group-sm">
+                                        <input asp-for="Duration" class="form-control" type="number" />
+                                        <span class="input-group-text">min</span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold small">Tổng số tập phim</label>
+                                    <div class="input-group input-group-sm">
+                                        <input asp-for="TotalEpisodes" class="form-control" type="number" min="1" placeholder="Ví dụ: 12" />
+                                        <span class="input-group-text">tập</span>
+                                    </div>
+                                    <span asp-validation-for="TotalEpisodes" class="text-danger small"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-12"> 
+                            <label class="form-label fw-bold small">Thể loại phim</label> 
+                            <div class="tag-input-container d-flex flex-wrap align-items-center p-2 border rounded-3 bg-white" id="genreTagContainer">          
+                                <div id="selectedTags" class="d-flex flex-wrap gap-2"></div> 
+
+                                <div class="dropdown ms-2"> 
+                                    <button class="btn btn-outline-success btn-sm rounded-circle shadow-sm" type="button" data-bs-toggle="dropdown"> 
+                                        <i class="bi bi-plus-lg"></i> 
+                                    </button> 
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-lg p-2" id="genreDropdownList" style="max-height: 300px; overflow-y: auto;"> 
+                                        @foreach (var genre in (MultiSelectList)ViewBag.GenreList) 
+                                        { 
+                                            <li><a class="dropdown-item rounded-2 py-2 genre-option" href="javascript:void(0)" data-id="@genre.Value" data-name="@genre.Text"> @genre.Text </a></li> 
+                                        } 
+                                    </ul> 
+                                </div> 
+
+                                <select name="SelectedGenreIds" id="realSelect" multiple class="d-none"> 
+                                    @foreach (var genre in (MultiSelectList)ViewBag.GenreList) 
+                                    { 
+                                        <option value="@genre.Value" selected="@genre.Selected">@genre.Text</option> 
+                                    } 
+                                </select> 
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-form-section mb-4">
+                    <h6 class="section-label text-uppercase text-muted fw-bold mb-3" style="font-size: 0.75rem; letter-spacing: 1px;">
+                        <i class="bi bi-image me-1 text-primary"></i> 
+                        <span class="text-dark">3. Hình ảnh & Video</span>
+                    </h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Thay đổi Poster (File)</label>
+                            <input type="file" name="PosterUrl" class="form-control form-control-sm" accept="image/*" />
+                            @if (!string.IsNullOrEmpty(Model.PosterUrl))
+                            {
+                                <div class="mt-2">
+                                    <small class="d-block text-muted mb-1">Ảnh hiện tại:</small>
+                                    <img src="@Model.PosterUrl" style="height: 100px; border-radius: 4px;" class="border shadow-sm">
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small">Hoặc cập nhật URL Poster</label>
+                            <input asp-for="PosterUrl" class="form-control form-control-sm" />
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-bold small text-danger"><i class="bi bi-play-btn me-1"></i> Link Phim / Trailer</label>
+                            <input asp-for="TrailerUrl" class="form-control form-control-sm" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-white border-top-0 d-flex justify-content-end gap-2 pt-3">
+                    <button type="button" onclick="loadAction('/Admin/ManageMovies', true)" class="btn btn-secondary btn-sm px-4"><i class="bi bi-arrow-left-circle me-1"></i>Hủy bỏ</button>
+                    <button type="submit" class="btn btn-warning btn-sm px-5 shadow-sm fw-bold">
+                        <i class="bi bi-check-all me-1"></i> CẬP NHẬT PHIM
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<style>
+    /* 1. Hiệu ứng xuất hiện */
+    .main-content-inner {
+        animation: fadeIn 0.4s ease-out;
+    }
+
+    /* 2. Card Admin - Tông vàng nhạt ở viền */
+    .admin-card {
+        border-radius: 12px;
+        border: 1px solid rgba(255, 193, 7, 0.2); /* Vàng mờ */
+        background: #ffffff;
+    }
+
+    .admin-card-header {
+        border-radius: 12px 12px 0 0 !important;
+        background-color: #ffffff;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 2px solid #ffc107 !important; /* Gạch chân vàng đậm */
+    }
+
+    .admin-card-title {
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        font-size: 1.15rem;
+        color: #856404; /* Nâu vàng đậm chuyên nghiệp */
+    }
+
+    /* 3. Phân chia các Section - Label màu vàng */
+    .admin-form-section {
+        background: #fffcf5; /* Nền vàng cực nhạt */
+        padding: 1.5rem;
+        border-radius: 8px;
+        border: 1px solid #f9f1d7;
+        margin-bottom: 2rem;
+        position: relative;
+    }
+
+    .section-label {
+        position: absolute;
+        top: -12px;
+        left: 15px;
+        background: #ffffff;
+        padding: 0 10px;
+        color: #ff9800; /* Màu cam vàng */
+        font-weight: 800;
+        font-size: 0.75rem;
+        border: 1px solid #f9f1d7;
+        border-radius: 4px;
+    }
+
+    /* 4. Tinh chỉnh Input & Focus tông vàng */
+    .form-control-sm {
+        padding: 0.6rem 0.75rem;
+        border-color: #e0e0e0;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+
+    .form-control-sm:focus {
+        border-color: #ffc107;
+        box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.15);
+        background-color: #fff;
+    }
+
+    /* 5. Đặc trị cho Genre Tags - Tông vàng mật ong */
+    #selectedTags .badge-tag {
+        display: inline-flex;
+        align-items: center;
+        background: #fff3cd; /* Vàng nhạt */
+        color: #856404; /* Chữ nâu vàng */
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        border: 1px solid #ffeeba;
+        transition: 0.2s;
+    }
+
+    #selectedTags .badge-tag i {
+        margin-left: 8px;
+        cursor: pointer;
+        color: #dc3545; /* Giữ dấu x màu đỏ cho dễ thấy */
+    }
+
+    #selectedTags .badge-tag:hover {
+        background: #ffeeba;
+        transform: translateY(-1px);
+    }
+
+    /* 6. Switch & Checkbox - Chuyển sang màu vàng cam */
+    .form-check-input:checked {
+        background-color: #ffc107;
+        border-color: #ffc107;
+    }
+
+    /* 7. Nút bấm Cập nhật (Warning color) */
+    .card-footer {
+        background-color: #fcfaf2;
+        border-radius: 0 0 12px 12px !important;
+        padding: 1.25rem 1.5rem;
+    }
+
+    .btn-warning {
+        background: #ffc107;
+        border: none;
+        color: #333;
+        font-weight: 700;
+        padding: 0.6rem 2rem;
+        transition: 0.3s;
+    }
+
+    .btn-warning:hover {
+        background: #e0a800;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+        color: #000;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<script>
+    (function () {
+        const selectedTagsContainer = document.getElementById('selectedTags');
+        const realSelect = document.getElementById('realSelect');
+        const genreOptions = document.querySelectorAll('.genre-option');
+
+        // 1. Hàm vẽ Tag
+        function addTag(id, name) {
+            if (Array.from(realSelect.selectedOptions).some(o => o.value === id)) return;
+
+            const tag = document.createElement('div');
+            tag.className = 'badge-tag'; // Đảm bảo dùng đúng class CSS của ông giáo
+            tag.innerHTML = `${name} <i class="bi bi-x-circle-fill ms-2 remove-tag" data-id="${id}" style="cursor:pointer"></i>`;
+            selectedTagsContainer.appendChild(tag);
+
+            for (let option of realSelect.options) {
+                if (option.value === id) { option.selected = true; break; }
+            }
+        }
+
+        // 2. LOGIC KHÔI PHỤC TAG CŨ (Chỉ Edit mới có)
+        // Duyệt qua cái select ẩn, cái nào đang 'selected' thì vẽ Tag ra
+        for (let option of realSelect.options) {
+            if (option.selected) {
+                const tag = document.createElement('div');
+                tag.className = 'badge-tag';
+                tag.innerHTML = `${option.text} <i class="bi bi-x-circle-fill ms-2 remove-tag" data-id="${option.value}" style="cursor:pointer"></i>`;
+                selectedTagsContainer.appendChild(tag);
+            }
+        }
+
+        // 3. Xử lý click chọn mới
+        genreOptions.forEach(opt => {
+            opt.onclick = function (e) {
+                e.preventDefault();
+                addTag(this.dataset.id, this.dataset.name);
+            };
+        });
+
+        // 4. Xử lý xóa Tag
+        selectedTagsContainer.onclick = function (e) {
+            if (e.target.classList.contains('remove-tag')) {
+                const id = e.target.dataset.id;
+                e.target.closest('.badge-tag').remove();
+                for (let option of realSelect.options) {
+                    if (option.value === id) { option.selected = false; break; }
+                }
+            }
+        };
+    })();
+    $(document).ready(function() {
+        // Hàm xử lý ẩn hiện
+        function toggleEpisodeField() {
+            const isSeries = $('input[name="IsSeries"]:checked').val() === 'true';
+            if (isSeries) {
+                $('#divTotalEpisodes').slideDown(); // Hiện ô số tập
+            } else {
+                $('#divTotalEpisodes').slideUp();   // Ẩn ô số tập
+                $('#TotalEpisodes').val(1);         // Phim lẻ thì mặc định 1 tập
+            }
+        }
+
+        // Lắng nghe sự kiện thay đổi
+        $('input[name="IsSeries"]').on('change', toggleEpisodeField);
+    });
+</script>

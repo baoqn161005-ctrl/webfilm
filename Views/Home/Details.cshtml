@@ -1,0 +1,344 @@
+@model webfilm.Models.Movie
+@{
+    ViewData["Title"] = "Đang xem: " + Model.Title;
+    // Giả sử ông đang lấy tập 1 mặc định, sau này mình sẽ truyền số tập qua URL
+    var currentEpisode = ViewContext.HttpContext.Request.Query["ep"].ToString();
+    if (string.IsNullOrEmpty(currentEpisode)) currentEpisode = "1";
+}
+
+
+<div class="container py-5">
+    <div class="main-content-wrapper mx-auto">
+        <div class="breadcrumb-container mb-4">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-transparent p-0 m-0">
+                    <li class="breadcrumb-item">
+                        <a asp-controller="Home" asp-action="Index" class="text-warning text-decoration-none fw-bold">PHIMPRO</a>
+                    </li>
+
+                    <li class="breadcrumb-item">
+                        <a asp-controller="Home" asp-action="Index" asp-route-isSeries="@Model.IsSeries" class="text-secondary text-decoration-none">
+                            @(Model.IsSeries == true ? "Phim bộ" : "Phim lẻ")
+                        </a>
+                    </li>
+
+                    <li class="breadcrumb-item active text-white" aria-current="page">
+                        @Model.Title
+                    </li>
+                </ol>
+            </nav>
+        </div>
+        
+            <div class="row info-wrapper p-4 rounded-4 shadow-lg bg-dark text-white">
+                <div class="col-md-4 text-center">
+                    <img src="@Model.PosterUrl" class="img-fluid rounded-3 border border-secondary shadow" style="max-height: 450px;">
+                    <div class="mt-3">
+                        <a asp-action="Watch" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger btn-watch-small d-inline-flex align-items-center justify-content-center fw-bold rounded-pill">
+                            <i class="bi bi-play-fill fs-3"></i> XEM PHIM NGAY
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-md-8 d-flex flex-column">
+                    <h1 class="display-4 fw-bold text-warning">@Model.Title</h1>
+                    <div class="text-secondary fs-5">Năm: @Model.CreatedAt?.Year | @(Model.IsSeries == true ? "Phim Bộ" : "Phim Lẻ")</div>
+                    
+                    <div class="movie-info-wrap flex-grow-1">
+                        <div class="info-grid mb-4">
+                            <div class="info-row">
+                                <span class="info-label text-secondary">Trạng thái:</span>
+                                <span class="info-value text-danger fw-bold">
+                                    @(string.IsNullOrEmpty(Model.CurrentStatus) ? "Đang cập nhật" : Model.CurrentStatus)
+                                </span>
+                            </div>
+
+                            <div class="info-row">
+                                <span class="info-label text-secondary">Đạo diễn:</span>
+                                <span class="info-value">@(Model.Director ?? "Đang cập nhật")</span>
+                            </div>
+
+                            <div class="info-row">
+                                <span class="info-label text-secondary">Thời lượng:</span>
+                                <span class="info-value">
+                                    @Model.Duration phút @(Model.IsSeries == true ? "/ tập" : "")
+                                </span>
+                            </div>
+
+                            <div class="info-row">
+                                <span class="info-label text-secondary">Số tập:</span>
+                                <span class="info-value">
+                                    @(Model.IsSeries == true ? (Model.TotalEpisodes + " tập") : "1 tập")
+                                </span>
+                            </div>
+
+                            <div class="info-row">
+                                <span class="info-label text-secondary">Quốc gia:</span>
+                                <span class="info-value">@(Model.Country ?? "Đang cập nhật")</span>
+                            </div>
+
+                            <div class="info-row">
+                                <span class="info-label text-secondary">Thể loại:</span>
+                                <span class="info-value text-info">
+                                    @if (Model.Genres != null && Model.Genres.Any())
+                                    {
+                                        // Lấy tên của tất cả thể loại, nối chúng lại bằng dấu phẩy
+                                        @string.Join(", ", Model.Genres.Select(g => g.Name))
+                                    }
+                                    else
+                                    {
+                                        <span>Đang cập nhật</span>
+                                    }
+                                </span>
+                            </div>
+
+                            <div class="info-row">
+                                <span class="info-label text-secondary">Diễn viên:</span>
+                                <span class="info-value">@(Model.Actors ?? "Đang cập nhật")</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="episodes-container mt-4 p-4 rounded-3 shadow-lg">
+                    <div class="d-flex align-items-center mb-3">
+                        <h5 class="text-uppercase text-warning fw-bold m-0 fs-6">
+                            <i class="bi bi-collection-play-fill me-2"></i> Danh sách tập phim
+                        </h5>
+                        @* <span class="ms-3 text-secondary small">(@(Model.IsSeries == true ? "12/12 tập" : "Full HD"))</span> *@
+                    </div>
+
+                    <div class="episode-list">
+                        @if (Model.IsSeries == true)
+                        {
+                            @for (int i = 1; i <= Model.TotalEpisodes; i++)
+                            {
+                                <a asp-action="Watch" asp-route-id="@Model.Id" asp-route-ep="@i" 
+                                class="ep-item @(currentEpisode == i.ToString() ? "active" : "")">
+                                    Tập @i
+                                </a>
+                            }
+                        }
+                        else
+                        {
+                            <a href="#" class="ep-item active">Full HD</a>
+                        }
+                    </div>
+                </div>
+
+                <div class="movie-content-box mt-4 p-4 rounded-3 shadow-lg">
+                    <div class="content-header mb-3 border-start border-danger border-4 ps-3">
+                        <h5 class="text-uppercase fw-bold m-0 fs-6">Nội dung phim</h5>
+                    </div>
+                    
+                    <div class="content-body">
+                        <p class="movie-full-desc text-secondary mb-0">
+                            @Model.Description
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+    </div>    
+</div>
+
+
+<style>
+    .btn-danger { background: #ff9800; transition: 0.3s; } /* Màu đỏ Netflix */
+    .btn-danger:hover { transform: scale(1.05); background: #ff1f1f; }
+    .btn-watch-small {
+        padding: 4px 50px; /* Giảm padding xuống nhỏ gọn hơn */
+        font-size: 0.8rem; /* Giảm kích thước chữ */
+        border-width: 1px; /* Viền mỏng */
+        border-color: #ff9800; /* Màu đỏ thương hiệu */
+        color: #ff9800;
+        transition: 0.3s;
+        gap: 5px; /* Khoảng cách giữa icon và chữ */
+        min-width: 120px; /* Đảm bảo nút không quá nhỏ */
+    }
+    .btn-watch-small:hover {
+        background: #ff1f1f !important; /* Khi hover thì hiện nền màu đỏ */
+        color: white !important;
+        transform: scale(1.03); /* Phóng to nhẹ khi hover */
+    }
+    .text-secondary {
+        color: #ccc !important; /* Màu xám sáng hơn cho dễ đọc trên nền tối */
+        font-weight: 500;
+    }
+
+    .main-content-wrapper {
+        max-width: 950px;
+        width: 100%;
+    }
+    /* Vùng chi tiết phim */
+    .info-wrapper {
+        background: #555454; /* Màu nền tối nhẹ hơn nền web một tí */
+        border: 1px solid #2a2a2a;
+    }
+    .info-wrapper.row {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding: 24px !important;
+    }
+    .breadcrumb-item {
+    font-size: 0.85rem;
+    }
+    /* Tùy chỉnh thanh Breadcrumb */
+    .breadcrumb-container {
+        padding: 0;
+        width: 100%;
+    }
+    nav[aria-label="breadcrumb"] {
+        padding-top: 12px;
+        padding-bottom: 12px;
+        padding-left: 10px;
+        background: #343232;
+        border-radius: 5px;
+    }
+    .breadcrumb-item + .breadcrumb-item::before {
+        content: "/"; /* Đổi dấu phân cách */
+        color: #555; /* Màu dấu xẹt nhẹ nhàng */
+        padding: 0 10px;
+    }
+    .breadcrumb-item.active {
+        color: red !important; /* Màu đỏ nổi bật cho tên phim */
+        font-weight: 500;
+    }
+    .movie-desc {
+        display: -webkit-box;
+        -webkit-line-clamp: 8; /* Giới hạn số dòng hiển thị nếu quá dài */
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .breadcrumb-item a {
+        transition: 0.3s;
+        font-size: 0.9rem;
+    }
+
+    .breadcrumb-item a:hover {
+        color: #ff9800 !important; /* Di chuột vào hiện màu cam */
+    }
+
+    .breadcrumb-item.active {
+        font-size: 0.9rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 300px; /* Tránh tên phim quá dài làm tràn dòng */
+    }
+
+    /* Danh sách ô tập phim */
+    .episode-list {
+        display: flex;
+        flex-wrap: wrap; /* Tự động xuống dòng khi hết chỗ */
+        gap: 10px;       /* Khoảng cách giữa các ô */
+    }
+    .episodes-container {
+        background: #2f2f2f;
+        border: 1px solid #5e5d5d;
+    }
+    /* Từng ô tập phim lẻ */
+    .ep-item {
+        display: inline-block;
+        background: #8d8b8b;
+        color: #ccc;
+        text-decoration: none;
+        padding: 8px 15px;
+        min-width: 80px;  /* Đảm bảo các ô có độ rộng tối thiểu bằng nhau */
+        text-align: center;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+    }
+    /* Khi di chuột vào tập phim */
+    .ep-item:hover {
+        background: #333;
+        color: #fff;
+        border-color: #ed4951; /* Hiện viền đỏ nhẹ */
+    }
+
+    /* Tập phim đang được chọn (Active) */
+    .ep-item.active {
+        background: #e3424a; /* Nền đỏ nổi bật */
+        color: #fff;
+        font-weight: bold;
+        box-shadow: 0 0 10px rgba(229, 9, 20, 0.4);
+    }
+
+    /* Container chính của cụm thông tin */
+    .movie-info-wrap {
+        font-size: 0.9rem;
+        background: #2f2f2f;
+        padding-top: 5px;
+        padding-left: 10px;
+        border-radius: 10px;
+        border: 1px solid #5e5d5d;
+        margin-top: 10px;
+    }
+    /* Chia 2 cột: Cột nhãn cố định 110px, cột giá trị chiếm hết phần còn lại */
+    .info-row {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        margin-bottom: 8px; /* Khoảng cách giữa các dòng */
+        align-items: baseline;
+    }
+
+    .info-label {
+        font: italic;
+        font-weight: 500;
+        color: rgb(206, 197, 185) !important; /* Màu xám nhạt cho nhãn */
+    }
+
+    .info-value {
+        color: #fff; /* Màu trắng xám cho dễ đọc */
+        
+    }
+
+    /* Màu riêng cho thể loại */
+    .text-info {
+        color: #47bcd6 !important;
+        font-weight: bold;
+    }
+
+    /* Làm mờ đường kẻ ngăn cách */
+    .border-top {
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    /* Khối bao ngoài nội dung */
+    .movie-content-box {
+        background: #161616; /* Cùng màu với các box trên cho đồng bộ */
+        border: 1px solid #2a2a2a;
+    }
+    /* Header có gạch đỏ bên trái cho chuyên nghiệp */
+    .content-header {
+        line-height: 1;
+    }
+    .content-header h5 {
+        color: #ff9800 !important;
+
+    }
+
+    /* Phần chữ mô tả */
+    .movie-full-desc {
+        font-size: 0.95rem;
+        line-height: 1.8; /* Khoảng cách dòng rộng rãi cho dễ đọc */
+        text-align: justify; /* Căn đều hai bên cho đẹp */
+        white-space: pre-line; /* Giữ nguyên các dấu xuống dòng từ database */
+        color: #eee8e8 !important; /* Màu xám sáng vừa phải */
+    }
+
+    /* Hiệu ứng khi chọn văn bản (nếu thích) */
+    .movie-full-desc::selection {
+        background: #e50914;
+        color: #fff;
+    }
+    /* Responsive cho mobile */
+    @@media (max-width: 768px) {
+        .main-content-wrapper {
+            padding: 0 10px;
+        }
+    }
+</style>

@@ -1,0 +1,160 @@
+@model webfilm.Models.Movie
+@{
+    ViewData["Title"] = "Đang xem: " + Model.Title;
+    // Giả sử ông đang lấy tập 1 mặc định, sau này mình sẽ truyền số tập qua URL
+    var currentEpisode = ViewContext.HttpContext.Request.Query["ep"].ToString();
+    if (string.IsNullOrEmpty(currentEpisode)) currentEpisode = "1";
+}
+
+<div class="container py-4">
+    <div class="main-content-wrapper mx-auto">
+        
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb bg-transparent p-0 m-0">
+                <li class="breadcrumb-item">
+                    <a asp-action="Index" class="text-warning text-decoration-none fw-bold">PHIMPRO</a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a asp-action="Index" asp-route-isSeries="@Model.IsSeries" class="text-secondary text-decoration-none">
+                        @(Model.IsSeries == true ? "Phim bộ" : "Phim lẻ")
+                    </a>
+                </li>
+                <li class="breadcrumb-item">
+                    <a asp-action="Details" asp-route-id="@Model.Id" class="text-secondary text-decoration-none">
+                        @Model.Title
+                    </a>
+                </li>
+                <li class="breadcrumb-item active text-white-50">
+                    @(Model.IsSeries == true ? $"Tập {currentEpisode}" : "Full HD")
+                </li>
+            </ol>
+        </nav>
+
+        <div class="video-wrapper shadow-2xl rounded-3 overflow-hidden bg-black mb-4">
+            <div class="video-container">
+                @if (!string.IsNullOrEmpty(Model.TrailerUrl))
+                {
+                    if (Model.TrailerUrl.Contains("<iframe"))
+                    {
+                        @Html.Raw(Model.TrailerUrl)
+                    }
+                    else
+                    {
+                        <video controls autoplay class="w-100 h-100">
+                            <source src="@Model.TrailerUrl" type="video/mp4">
+                        </video>
+                    }
+                }
+                else
+                {
+                    <div class="p-5 text-center text-secondary d-flex flex-column justify-content-center h-100">
+                        <i class="bi bi-exclamation-triangle fs-1 text-warning"></i>
+                        <p class="mt-2">Link phim đang bị lỗi, vui lòng thử lại sau!</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h4 fw-bold text-white m-0">
+                @Model.Title - @(Model.IsSeries == true ? $"Tập {currentEpisode}" : "Full HD")
+            </h1>
+            <div class="video-actions">
+                <button class="btn btn-sm btn-dark text-secondary me-2"><i class="bi bi-lightbulb"></i> Tắt đèn</button>
+                <button class="btn btn-sm btn-dark text-secondary"><i class="bi bi-flag"></i> Báo lỗi</button>
+            </div>
+        </div>
+
+        <div class="episodes-container p-4 rounded-3 shadow-lg">
+            <div class="d-flex align-items-center mb-3">
+                <h5 class="text-uppercase text-warning fw-bold m-0 fs-6">
+                    <i class="bi bi-collection-play-fill me-2"></i> Chọn tập phim
+                </h5>
+            </div>
+
+            <div class="episode-list">
+                @if (Model.IsSeries == true)
+                {
+                    @for (int i = 1; i <= Model.TotalEpisodes; i++)
+                    {
+                        <a asp-action="Watch" asp-route-id="@Model.Id" asp-route-ep="@i" 
+                           class="ep-item @(currentEpisode == i.ToString() ? "active" : "")">
+                            Tập @i
+                        </a>
+                    }
+                }
+                else
+                {
+                    <a href="#" class="ep-item active">Full HD</a>
+                }
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    /* Hộp bọc ngoài cùng để thẳng hàng với trang Details */
+    .main-content-wrapper {
+        max-width: 950px;
+        width: 100%;
+    }
+
+    /* Khung Video 16:9 hoặc Cinema 42% */
+    .video-container {
+        position: relative;
+        padding-bottom: 45%; /* Độ dẹt vừa phải cho cả phim lẻ và bộ */
+        height: 0;
+        background: #000;
+    }
+
+    .video-container iframe, .video-container video {
+        position: absolute;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        border: none;
+    }
+
+    /* Danh sách tập phim */
+    .episodes-container {
+        background: #161616;
+        border: 1px solid #2a2a2a;
+    }
+
+    .episode-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .ep-item {
+        background: #222;
+        color: #ccc;
+        text-decoration: none;
+        padding: 8px 15px;
+        min-width: 70px;
+        text-align: center;
+        border-radius: 4px;
+        font-size: 0.85rem;
+        transition: 0.3s;
+        border: 1px solid transparent;
+    }
+
+    .ep-item:hover {
+        background: #333;
+        color: #fff;
+    }
+
+    .ep-item.active {
+        background: #e50914;
+        color: #fff;
+        font-weight: bold;
+        box-shadow: 0 0 10px rgba(229, 9, 20, 0.4);
+    }
+
+    /* Breadcrumb xẹt chéo */
+    .breadcrumb-item + .breadcrumb-item::before {
+        color: #444;
+        content: "/";
+    }
+</style>

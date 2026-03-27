@@ -1,0 +1,13 @@
+@model IEnumerable<webfilm.Models.Genre>
+
+@foreach (var genre in Model)
+{
+    <div class="col-6">
+        <a class="dropdown-item" 
+           asp-controller="Home" 
+           asp-action="Category" 
+           asp-route-genres="@genre.Slug">
+            @genre.Name
+        </a>
+    </div>
+}
