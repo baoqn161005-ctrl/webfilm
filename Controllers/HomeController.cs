@@ -111,9 +111,9 @@ public class HomeController : Controller
     }
 
     // Trang xem phim — tăng ViewCount + load đúng Episode
-    public async Task<IActionResult> Watch(int id)
+    public async Task<IActionResult> Watch(int id, int? ep)
     {
-        var movie = await _context.Movies.FirstOrDefaultAsync(m => m.Id == id);
+        var movie = await _context.Movies.Include(m => m.Reviews).ThenInclude(r => r.User).FirstOrDefaultAsync(m => m.Id == id);
         if (movie == null) return NotFound();
 
         // Tăng ViewCount
@@ -127,13 +127,15 @@ public class HomeController : Controller
         ViewBag.Episodes = episodes;
 
         // Xác định tập đang xem
-        var epParam = Request.Query["ep"].ToString();
-        int epNum = 1;
-        int.TryParse(epParam, out epNum);
+        int epNum = ep ?? 1; // Nếu không có ep trên URL thì mặc định là 1
         if (epNum < 1) epNum = 1;
+        
+        // 5. Tìm tập phim tương ứng
+        // Nếu phim có tập, tìm tập theo số thứ tự, không thấy thì lấy tập đầu tiên        
+        var currentEp = episodes.Any() 
+        ? (episodes.FirstOrDefault(e => e.OrderNum == epNum) ?? episodes.First()) 
+        : null;
 
-        // Tìm episode tương ứng
-        var currentEp = episodes.FirstOrDefault(e => e.OrderNum == epNum) ?? episodes.FirstOrDefault();
         ViewBag.CurrentEpisode = currentEp;
         ViewBag.CurrentEpNum = epNum;
 
@@ -302,14 +304,22 @@ public class HomeController : Controller
     [Authorize]
     public async Task<IActionResult> ToggleBookmark(int movieId)
     {
-        var userIdStr = User.FindFirstValue("UserId");
-        if (string.IsNullOrEmpty(userIdStr))
-            return Json(new { success = false, message = "Chưa đăng nhập" });
+        var email = User.FindFirstValue(ClaimTypes.Email);
 
-        int userId = int.Parse(userIdStr);
+        if (string.IsNullOrEmpty(email))
+        return Json(new { success = false, message = "Không tìm thấy thông tin Email" });
+
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+        if (user == null)
+        {
+            // Nếu không thấy, nghĩa là ông giáo chưa lưu User này vào DB lúc họ Login
+            return Json(new { success = false, message = "Tài khoản chưa được đồng bộ với hệ thống" });
+        }
+
+        int userId = user.Id;
 
         var existing = await _context.Bookmarks
-            .FirstOrDefaultAsync(b => b.UserId == userId && b.MovieId == movieId);
+        .FirstOrDefaultAsync(b => b.UserId == userId && b.MovieId == movieId);
 
         if (existing != null)
         {
@@ -328,30 +338,57 @@ public class HomeController : Controller
     [HttpGet]
     public async Task<IActionResult> IsBookmarked(int movieId)
     {
-        var userIdStr = User.FindFirstValue("UserId");
-        if (string.IsNullOrEmpty(userIdStr))
+        // 1. Lấy Email từ "thẻ bài" Google của người dùng
+        var email = User.FindFirstValue(ClaimTypes.Email);
+
+        // Nếu chưa đăng nhập (Email rỗng) thì chắc chắn là chưa Bookmark
+        if (string.IsNullOrEmpty(email))
             return Json(new { bookmarked = false });
 
-        int userId = int.Parse(userIdStr);
-        var exists = await _context.Bookmarks.AnyAsync(b => b.UserId == userId && b.MovieId == movieId);
+        // 2. Tìm xem ông giáo này là ai trong bảng Users của mình
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+
+        // Nếu không thấy User trong DB, coi như chưa bookmark
+        if (user == null)
+            return Json(new { bookmarked = false });
+
+        // 3. Giờ đã có Id chuẩn (kiểu int), kiểm tra trong bảng Bookmarks
+        var exists = await _context.Bookmarks.AnyAsync(b => b.UserId == user.Id && b.MovieId == movieId);
+
         return Json(new { bookmarked = exists });
     }
 
     [Authorize]
     public async Task<IActionResult> MyBookmarks()
     {
-        var userIdStr = User.FindFirstValue("UserId");
-        if (string.IsNullOrEmpty(userIdStr)) return RedirectToAction("Login", "Auth");
+        // 1. Lấy Email của người dùng đang đăng nhập qua Google
+        var email = User.FindFirstValue(ClaimTypes.Email);
+        
+        if (string.IsNullOrEmpty(email)) 
+            return RedirectToAction("Login", "Auth");
 
-        int userId = int.Parse(userIdStr);
+        // 2. Tìm User trong Database của mình để lấy ID chuẩn (kiểu int)
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+
+        if (user == null) 
+        {
+            // Nếu không thấy User, có thể họ chưa được đồng bộ. 
+            // Trả về danh sách trống hoặc thông báo lỗi.
+            ViewBag.CategoryName = "Phim Đã Lưu Của Tôi";
+            return View("Category", new List<Movie>());
+        }
+
+        // 3. Truy vấn danh sách phim dựa trên UserId (int) lấy từ DB
         var movies = await _context.Bookmarks
-            .Where(b => b.UserId == userId)
+            .Where(b => b.UserId == user.Id) // Dùng Id từ object user vừa tìm được
             .Include(b => b.Movie)
             .OrderByDescending(b => b.CreatedAt)
             .Select(b => b.Movie)
             .ToListAsync();
 
         ViewBag.CategoryName = "Phim Đã Lưu Của Tôi";
+        
+        // Đảm bảo view "Category" của ông giáo nhận vào là IEnumerable<Movie>
         return View("Category", movies);
     }
 

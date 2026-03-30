@@ -227,7 +227,7 @@ public class MoviesController : Controller
     //7. Lưu thay đổi sau khi sửa
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, Movie movie, IFormFile? PosterUrl, int[]? SelectedGenreIds)
+    public async Task<IActionResult> Edit(int id, Movie movie, IFormFile? PosterFile, int[]? SelectedGenreIds)
     {
         if (id != movie.Id) return Json(new { success = false, message = "ID không khớp!" });
 
@@ -257,9 +257,9 @@ public class MoviesController : Controller
                 movieInDb.Country = movie.Country;
                 movieInDb.IsCinema = movie.IsCinema;
                 // 4. Logic URL bên ngoài (Ưu tiên nếu có nhập)
-                if (PosterUrl != null && PosterUrl.Length > 0)
+                if (PosterFile != null && PosterFile.Length > 0)
                 {
-                    string fileName = Guid.NewGuid().ToString() + Path.GetExtension(PosterUrl.FileName);
+                    string fileName = Guid.NewGuid().ToString() + Path.GetExtension(PosterFile.FileName);
                     string folderPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "posters");
                     
                     if (!Directory.Exists(folderPath)) Directory.CreateDirectory(folderPath);
@@ -267,7 +267,7 @@ public class MoviesController : Controller
                     string filePath = Path.Combine(folderPath, fileName);
                     using (var stream = new FileStream(filePath, FileMode.Create))
                     {
-                        await PosterUrl.CopyToAsync(stream);
+                        await PosterFile.CopyToAsync(stream);
                     }
                     movieInDb.PosterUrl = "/uploads/posters/" + fileName;
                 }

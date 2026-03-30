@@ -95,6 +95,19 @@
                                 <span class="info-label text-secondary">Diễn viên:</span>
                                 <span class="info-value">@(Model.Actors ?? "Đang cập nhật")</span>
                             </div>
+
+                            <div class="info-row">
+                                <span class="info-label text-secondary">Đánh giá:</span>
+                                <span class="info-value text-warning fw-bold">
+                                    @(Model.AverageRating?.ToString("0.0") ?? "0.0") <i class="bi bi-star-fill small"></i>
+                                </span>
+                            </div>
+
+                            <div class="info-row">
+                                <span class="info-label text-secondary">Lượt xem:</span>
+                                <span class="info-value">@(Model.ViewCount?.ToString("N0") ?? "0") lượt</span>
+                            </div>
+
                         </div>
                     </div>
                 </div>

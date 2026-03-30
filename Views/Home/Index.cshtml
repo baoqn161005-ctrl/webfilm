@@ -1,4 +1,4 @@
-@model IEnumerable<webfilm.Models.Movie>
+﻿@model IEnumerable<webfilm.Models.Movie>
 @{
     bool isFiltering = (bool)(ViewData["IsFilterng"] ?? false);
 }
@@ -41,7 +41,7 @@
             </div>
             <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3">
                 @{
-                    var seriesList = Model.Where(m => m.IsSeries).Take(10);
+                    var seriesList = Model.Where(m => m.IsSeries).Take(15);
                 }
 
                 @if (seriesList.Any())
@@ -61,6 +61,7 @@
                 }
             </div>
         </div>
+        
 
         <div class="col-lg-3 mt-4 mt-lg-0">
             <h4 class="section-title-sidebar mb-3">HOT TRONG TUẦN</h4>
@@ -72,13 +73,20 @@
                     {
                         <a asp-action="Details" asp-route-id="@hot.Id"
                             class="sidebar-item d-flex align-items-center text-decoration-none py-2 border-bottom border-secondary border-opacity-25">
-                                <span class="rank-number me-2">@rank</span>
-                                <img src="@(hot.PosterUrl ?? "/images/no-poster.jpg")" class="rounded me-2"
-                                     width="40" height="55" style="object-fit:cover;">
-                                <div class="sidebar-info overflow-hidden">
-                                    <div class="text-white small text-truncate">@hot.Title</div>
-                                    <small class="text-muted">@((hot.ViewCount ?? 0).ToString("N0")) lượt xem</small>
+                            <span class="rank-number me-3 fw-bold @(rank <= 3 ? "text-warning fs-5" : "text-white-50")">
+                                @rank.ToString("D2")
+                            </span>
+
+                            <img src="@(hot.PosterUrl ?? "/images/no-poster.jpg")" class="rounded me-2 shadow-sm"
+                                width="45" height="60" style="object-fit:cover; border: 1px solid rgba(255,255,255,0.1);">
+
+                            <div class="sidebar-info overflow-hidden">
+                                <div class="text-white small text-truncate fw-bold">@hot.Title</div>
+                                <div class="text-white-50 mt-1" style="font-size: 0.75rem;">
+                                    <i class="bi bi-eye-fill me-1 text-warning"></i> 
+                                    <span class="fw-bold">@((hot.ViewCount ?? 0).ToString("N0"))</span> lượt xem
                                 </div>
+                            </div>
                         </a>
                         rank++;
                     }
@@ -109,36 +117,7 @@
 
         <div class="col-lg-3 mt-4 mt-lg-0">
             <h4 class="section-title-sidebar mb-3">ĐÁNH GIÁ CAO</h4>
-            <div class="sidebar-list bg-dark rounded-3 p-2 shadow border-top border-danger border-3">
-                @{
-                    var topRated = ViewBag.TopRatedMovies as List<webfilm.Models.Movie>;
-                    if (topRated != null && topRated.Any())
-                    {
-                        foreach (var m in topRated)
-                        {
-                            decimal rating = m.AverageRating ?? 0;
-                            int pct = (int)(rating * 10);
-                            <a asp-action="Details" asp-route-id="@m.Id"
-                                class="sidebar-item d-flex align-items-center text-decoration-none py-2 border-bottom border-secondary border-opacity-25">
-                                <span class="star-rank me-2 text-warning"><i class="bi bi-star-fill small"></i></span>
-                                <div class="sidebar-info overflow-hidden">
-                                    <div class="text-white small text-truncate">@m.Title</div>
-                                    <div class="d-flex align-items-center">
-                                        <small class="text-warning me-2">@rating.ToString("0.0")</small>
-                                        <div class="progress w-50" style="height: 4px;">
-                                            <div class="progress-bar bg-warning" style="width: @(pct)%"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </a>
-                        }
-                    }
-                    else
-                    {
-                        <p class="text-muted small text-center py-3">Chưa có đánh giá</p>
-                    }
-                }
-            </div>
+                @await Component.InvokeAsync("TopRated")
         </div>
     </div>
 </div>
@@ -540,6 +519,17 @@
 
             .btn-reset:hover {
                 color: #ff9800;
+            }
+
+            .sidebar-item:hover .bi-eye-fill {
+                transform: scale(1.2);
+                transition: transform 0.2s ease;
+            }
+
+            /* Hiệu ứng di chuột vào cả hàng */
+            .sidebar-item:hover {
+                background: rgba(255, 193, 7, 0.05) !important;
+                transform: translateX(3px);
             }
 
             /* Mobile */

@@ -29,7 +29,7 @@ public partial class Movie
 
     public int? ViewCount { get; set; }
 
-    public decimal? AverageRating { get; set; }
+    public decimal? AverageRating { get; set; } = 0;
 
     public DateTime? CreatedAt { get; set; }
 
@@ -50,4 +50,5 @@ public partial class Movie
 
     public virtual ICollection<Genre>? Genres { get; set; } = new List<Genre>();
     public ICollection<MovieGenre>? MovieGenres { get; set; } = new List<MovieGenre>();
+    public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
 }

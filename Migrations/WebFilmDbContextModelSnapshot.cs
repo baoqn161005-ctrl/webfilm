@@ -22,6 +22,39 @@ namespace webfilm.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("Review", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MovieId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MovieId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Reviews");
+                });
+
             modelBuilder.Entity("webfilm.Models.Bookmark", b =>
                 {
                     b.Property<int>("Id")
@@ -264,6 +297,25 @@ namespace webfilm.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("Review", b =>
+                {
+                    b.HasOne("webfilm.Models.Movie", "Movie")
+                        .WithMany("Reviews")
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("webfilm.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Movie");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("webfilm.Models.Bookmark", b =>
                 {
                     b.HasOne("webfilm.Models.Movie", "Movie")
@@ -326,6 +378,8 @@ namespace webfilm.Migrations
                     b.Navigation("Episodes");
 
                     b.Navigation("MovieGenres");
+
+                    b.Navigation("Reviews");
                 });
 #pragma warning restore 612, 618
         }

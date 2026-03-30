@@ -101,11 +101,127 @@
             </div>
         </div>
 
+        <div class="review-wrapper mt-5 p-4 rounded-3 shadow-lg bg-dark text-white">
+            <div class="d-flex align-items-center mb-4 border-bottom border-secondary pb-3">
+                <h5 class="text-uppercase text-warning fw-bold m-0 fs-6">
+                    <i class="bi bi-chat-left-text-fill me-2"></i> Đánh giá & Bình luận
+                </h5>
+            </div>
+
+            <div class="row mb-5">
+                <div class="col-md-12">
+                    <form id="reviewForm" method="post" class="bg-secondary bg-opacity-10 p-4 rounded-3 border border-secondary border-opacity-25">
+                        <input type="hidden" name="movieId" value="@Model.Id" />
+                        
+                        <div class="mb-4">
+                            <label class="form-label d-block small fw-bold text-uppercase text-warning mb-3" style="letter-spacing: 1px;">
+                                <i class="bi bi-star-half me-2"></i> Trải nghiệm của bạn
+                            </label>
+                            <div class="star-rating d-flex flex-row-reverse justify-content-end gap-1">
+                                <input type="radio" id="star5" name="rating" value="5" /><label for="star5">★</label>
+                                <input type="radio" id="star4" name="rating" value="4" /><label for="star4">★</label>
+                                <input type="radio" id="star3" name="rating" value="3" /><label for="star3">★</label>
+                                <input type="radio" id="star2" name="rating" value="2" /><label for="star2">★</label>
+                                <input type="radio" id="star1" name="rating" value="1" checked /><label for="star1">★</label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <textarea name="content" class="form-control" 
+                                    rows="4" placeholder="Bạn thấy nội dung phim thế nào? Hình ảnh, âm thanh có tốt không..." required></textarea>
+                        </div>
+
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div id="reviewMessage" class="small fw-bold"></div>
+                            
+                            <button type="submit" class="btn btn-warning fw-bold px-5 py-2 rounded-pill shadow-sm">
+                                Gửi đánh giá <i class="bi bi-arrow-right-short ms-1"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <hr class="border-secondary my-4">
+            <div class="comment-list" id="commentList">
+                <h5 class="mb-4 text-warning fw-bold text-uppercase" style="letter-spacing: 1px;">
+                    <i class="bi bi-chat-square-dots-fill me-2"></i> Bình luận từ người xem (@(Model.Reviews?.Count ?? 0))
+                </h5>
+        
+                @if (Model.Reviews != null && Model.Reviews.Any())
+                {
+                    @foreach (var r in Model.Reviews.OrderByDescending(x => x.CreatedAt))
+                    {
+                        <div class="review-item d-flex mb-4 pb-3">
+                            <div class="flex-shrink-0">
+                                <img src="/images/default-user.png" class="rounded-circle avatar-border" width="50" height="50">
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <div class="fw-bold user-name">
+                                        @r.User?.FullName 
+                                        <span class="rating-badge ms-2">@r.Rating <i class="bi bi-star-fill"></i></span>
+                                    </div>
+                                    <div class="comment-date">
+                                        <i class="bi bi-clock-history me-1"></i> @r.CreatedAt.ToString("HH:mm - dd/MM/yyyy")
+                                    </div>
+                                </div>
+                                <div class="comment-content text-white">@r.Content</div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-comment text-center py-5">
+                        <i class="bi bi-chat-dots fs-1 d-block mb-3 text-secondary"></i>
+                        <p class="text-secondary italic">Chưa có bình luận nào. Hãy là người đầu tiên đánh giá phim này!</p>
+                    </div>
+                }
+            </div>
+        </div>
     </div>
 </div>
 
 @section Scripts {
     <script>
+        $(document).ready(function() {
+            // Xử lý gửi Review qua AJAX
+            $('#reviewForm').on('submit',function(e) {
+                e.preventDefault();
+
+                var $msg = $('#reviewMessage');
+                $msg.hide().removeClass('text-danger text-success text-warning');
+                
+                $.ajax({
+                    url: '/Reviews/PostReview', // Đường dẫn đến hàm ông giáo vừa tạo ở ReviewsController
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function(res) {
+                        if (res.success) {
+                            $msg.addClass('text-success').text(res.message).fadeIn();
+                            setTimeout(function() {
+                                location.reload();
+                            }, 2000);
+                        } else {
+                            $msg.addClass('text-warning').text(res.message).fadeIn();
+                        }
+                    },
+                    error: function() {
+                        // Lỗi hệ thống hoặc chưa đăng nhập (401 Unauthorized)
+                        $msg.addClass('text-danger')
+                            .text("⚠️ Bạn cần đăng nhập để thực hiện chức năng này!")
+                            .fadeIn();
+                        
+                        // Tự động ẩn thông báo lỗi sau 5 giây
+                        setTimeout(function() {
+                            $msg.fadeOut();
+                        }, 5000);
+                    }
+                });
+            });
+        });
+
         function toggleBookmark(movieId) {
             fetch('/Home/ToggleBookmark', {
                 method: 'POST',
@@ -134,6 +250,8 @@
                     document.getElementById('btnBookmark').innerHTML = '<i class="bi bi-bookmark-fill text-warning"></i> Đã lưu';
                 }
             });
+
+        
     </script>
 }
 
@@ -147,4 +265,130 @@
     .ep-item:hover { background: #333; color: #fff; }
     .ep-item.active { background: #e50914; color: #fff; font-weight: bold; box-shadow: 0 0 10px rgba(229, 9, 20, 0.4); }
     .breadcrumb-item + .breadcrumb-item::before { color: #444; content: "/"; }
+
+        /* Css cho comment và rating */
+    #reviewForm {
+        background: rgba(255, 255, 255, 0.03) !important; /* Hiệu ứng Glassmorphism nhẹ */
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        transition: all 0.3s ease;
+    }
+    #reviewForm:hover {
+        border-color: rgba(255, 193, 7, 0.3) !important;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Tinh chỉnh ngôi sao */
+    .star-rating label {
+        color: #444;
+        font-size: 2.2rem; /* To hơn tí cho dễ bấm */
+        cursor: pointer;
+        transition: all 0.2s ease;
+        padding: 0 2px;
+    }
+    /* Hiệu ứng khi di chuột qua sao */
+    .star-rating label:hover,
+    .star-rating label:hover ~ label,
+    .star-rating input:checked ~ label {
+        color: #ffc107;
+        text-shadow: 0 0 15px rgba(255, 193, 7, 0.5);
+        transform: scale(1.1);
+    }
+
+    /* Ô nhập nội dung */
+    #reviewForm textarea {
+        background-color: #eee !important;
+        border: 1px solid #333 !important;
+        color: #333 !important;
+        border-radius: 10px;
+        padding: 12px;
+        transition: all 0.3s ease;
+        resize: none; /* Chặn kéo dãn làm vỡ khung */
+    }
+    /* Khi click vào ô nhập thì viền sáng lên màu vàng */
+    #reviewForm textarea:focus {
+        border-color: #ffc107 !important;
+        box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.15) !important;
+        outline: none;
+    }
+
+    /* Nút gửi đánh giá */
+    .btn-warning {
+        background-color: #ffc107;
+        border: none;
+        color: #000;
+        transition: all 0.3s transform;
+    }
+    .btn-warning:hover {
+        background-color: #e5af06;
+        transform: translateY(-2px); /* Bay nhẹ lên trên */
+        box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+    }
+    .btn-warning:active {
+        transform: translateY(0);
+    }
+
+    /* Thông báo lỗi/thành công mượt mà */
+    #reviewMessage {
+        transition: all 0.4s ease;
+        padding: 8px;
+        border-radius: 5px;
+    }
+    .review-wrapper { background-color: #1a1a1a !important; }
+
+    .review-item {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        transition: background 0.3s;
+    }
+    .review-item:hover {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Ảnh đại diện */
+    .avatar-border {
+        border: 2px solid rgba(255, 193, 7, 0.3);
+        padding: 2px;
+        object-fit: cover;
+    }
+
+    /* Tên người dùng */
+    .user-name {
+        color: #ffc107; /* Màu vàng Gold đặc trưng */
+        font-size: 1.05rem;
+        text-shadow: 0 0 5px rgba(255, 193, 7, 0.2);
+    }
+
+    /* Badge số sao */
+    .rating-badge {
+        background: rgba(255, 193, 7, 0.15);
+        color: #ffc107;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: normal;
+    }
+
+    /* NGÀY GIỜ: Làm sáng và đổi màu sang trắng sữa để nổi bật */
+    .comment-date {
+        color: #e0e0e0 !important; /* Trắng sữa, cực sáng trên nền tối */
+        font-size: 0.85rem;
+        font-weight: 500;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 3px 10px;
+        border-radius: 6px;
+    }
+
+    /* Nội dung bình luận */
+    .comment-content {
+        color: #ffffff !important; /* Trắng tinh khiết */
+        line-height: 1.6;
+        font-size: 0.95rem;
+        opacity: 0.9;
+    }
+
+    /* Hiệu ứng cho icon */
+    .bi-star-fill {
+        font-size: 0.7rem;
+        vertical-align: middle;
+    }
 </style>

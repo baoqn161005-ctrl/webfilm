@@ -22,17 +22,11 @@ namespace WebFilm.Controllers
 
         public async Task<IActionResult> ManageMovies(int page = 1)
         {
-            // int pageSize = 20;
-            // var query = _context.Movies.OrderByDescending(m => m.Id);
-        
-            // var totalItems = await query.CountAsync();
-            // var items = await query.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
 
-            // ViewBag.CurrentPage = page;
-            // ViewBag.TotalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
-            // // Trang danh sách phim để Thêm/Sửa/Xóa
             return PartialView();
         }
+
+        
 
         public IActionResult ManageUsers()
         {

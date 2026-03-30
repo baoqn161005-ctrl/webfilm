@@ -1,0 +1,68 @@
+@model List<webfilm.Models.Movie>
+
+<div class="sidebar-list bg-dark rounded-3 p-2 shadow border-top border-danger border-3">
+    @if (Model != null && Model.Any())
+    {
+        foreach (var m in Model)
+        {
+            decimal rating = m.AverageRating ?? 0;
+            int pct = (int)(rating * 20);
+
+            <a asp-controller="Home" asp-action="Details" asp-route-id="@m.Id"
+               class="sidebar-item d-flex align-items-center text-decoration-none py-3 px-2 border-bottom border-secondary border-opacity-10 transition-all">
+                
+                <div class="flex-shrink-0 position-relative">
+                    <img src="@m.PosterUrl" class="rounded-2 shadow-sm" 
+                         style="width: 50px; height: 70px; object-fit: cover; border: 1px solid rgba(255,255,255,0.1);">
+                    
+                    <span class="position-absolute top-0 start-0 badge bg-danger p-1" style="font-size: 0.6rem;">
+                        <i class="bi bi-fire"></i>
+                    </span>
+                </div>
+
+                <div class="sidebar-info ms-3 overflow-hidden w-100">
+                    <div class="text-white small text-truncate fw-bold mb-1 card-title-style">@m.Title</div>
+                    
+                    <div class="d-flex flex-column">
+                        <div class="d-flex align-items-center mb-1">
+                            <span class="text-warning small me-2">@rating.ToString("0.0") <i class="bi bi-star-fill" style="font-size: 0.7rem;"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        }
+    }
+</div>
+
+@section Styles {
+    <style>
+        /* Hiệu ứng di chuột cho sidebar giống Card lớn */
+        .sidebar-item {
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-item:hover {
+            background: rgba(220, 53, 69, 0.05); /* Màu đỏ mờ của border-danger */
+            transform: translateX(5px); /* Nhích sang phải một tí khi hover */
+        }
+
+        /* Nếu mục Hot dùng font-family hay màu sắc riêng, ông giáo ép nó vào đây */
+        .card-title-style {
+            letter-spacing: 0.5px;
+            color: #f8f9fa;
+        }
+
+
+        /* Điều chỉnh lại layout để số sao và lượt xem đẹp hơn */
+        .sidebar-info .d-flex.align-items-center {
+            flex-direction: column; /* Chuyển thành 2 dòng */
+            align-items: flex-start !important; /* Căn trái */
+        }
+
+        /* Thêm khoảng cách cho số sao */
+        .sidebar-info .text-warning {
+            margin-bottom: 3px;
+            font-weight: bold;
+        }
+    </style>
+}

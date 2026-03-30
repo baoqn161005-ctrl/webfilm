@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using webfilm.Models;
@@ -23,6 +23,8 @@ public partial class WebFilmDbContext : DbContext
     public virtual DbSet<Movie> Movies { get; set; }
     public DbSet<User> Users { get; set; }
     public DbSet<Bookmark> Bookmarks { get; set; }
+    public virtual DbSet<Review> Reviews { get; set; } = null!;
+    
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {

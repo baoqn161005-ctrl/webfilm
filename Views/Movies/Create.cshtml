@@ -295,6 +295,25 @@
         box-shadow: 0 4px 12px rgba(13, 110, 253, 0.2);
     }
 
+    .custom-blue-tag {
+        background-color: #007bff !important; /* ĐÂY LÀ MÃ MÀU XANH CŨ (Có thể thay đổi) */
+        color: white !important; /* Chữ trắng */
+        font-size: 0.8rem;
+        font-weight: bold;
+        padding: 4px 8px;
+        border-radius: 4px;
+        display: inline-block;
+        margin-right: 8px;
+        margin-bottom: 8px;
+        transition: all 0.2s ease;
+    }
+
+    /* Hiệu ứng nhẹ khi hover vào tag */
+    .custom-blue-tag:hover {
+        background-color: #0069d9 !important; /* Màu đậm hơn một chút khi di chuột */
+        transform: translateY(-1px);
+    }
+
     /* Hiệu ứng FadeIn cho mượt */
     @@keyframes fadeIn {
         from { opacity: 0; transform: translateY(10px); }
@@ -304,70 +323,63 @@
 
 
 <script>
-    // 1. Khai báo các biến dùng chung (Giống hệt Edit)
-    const selectedTagsContainer = document.getElementById('selectedTags');
-    const realSelect = document.getElementById('realSelect');
-    const genreOptions = document.querySelectorAll('.genre-option');
-
-    // 2. Hàm vẽ Tag (Giống hệt Edit)
-    function addTag(id, name) {
-        // Kiểm tra trùng
-        const isSelected = Array.from(realSelect.selectedOptions).some(option => option.value === id);
-        if (isSelected) return;
-
-        const tag = document.createElement('div');
-        tag.className = 'badge-tag'; 
-        tag.innerHTML = `
-            ${name}
-            <i class="bi bi-x-circle-fill ms-2 remove-tag" data-id="${id}" style="cursor:pointer"></i>
-        `;
-        selectedTagsContainer.appendChild(tag);
-
-        for (let option of realSelect.options) {
-            if (option.value === id) {
-                option.selected = true;
-                break;
-            }
-        }
-    }
-
-    // 3. Xử lý click chọn (Giống hệt Edit)
-    genreOptions.forEach(option => {
-        option.onclick = function (e) {
-            e.preventDefault();
-            const id = this.getAttribute('data-id');
-            const name = this.getAttribute('data-name');
-            addTag(id, name);
-        };
-    });
-
-    // 4. Xử lý xóa (Giống hệt Edit)
-    selectedTagsContainer.onclick = function (e) {
-        if (e.target.classList.contains('remove-tag')) {
-            const id = e.target.getAttribute('data-id');
-            e.target.closest('.badge-tag').remove();
-
-            for (let option of realSelect.options) {
-                if (option.value === id) {
-                    option.selected = false;
-                    break;
-                }
-            }
-        }
-    };
     $(document).ready(function() {
-        // Hàm xử lý ẩn hiện
+        // 1. Hàm vẽ Tag (Viết thành hàm riêng để tái sử dụng)
+        function addTag(id, name) {
+            const $realSelect = $('#realSelect');
+            const $container = $('#selectedTags');
+
+            // Kiểm tra trùng
+            const isSelected = $realSelect.find(`option[value="${id}"]`).is(':selected');
+            if (isSelected) return;
+
+            // Tạo tag HTML
+            const tagHtml = `
+                <div class="custom-blue-tag">
+                    ${name}
+                    <i class="bi bi-x-circle-fill ms-2 remove-tag" data-id="${id}" style="cursor:pointer"></i>
+                </div>`;
+            
+            $container.append(tagHtml);
+
+            // Cập nhật Select thật
+            $realSelect.find(`option[value="${id}"]`).prop('selected', true);
+        }
+
+        // 2. Xử lý click chọn (Dùng Event Delegation - Gắn vào document)
+        // Cách này giúp lần sau mở form nó vẫn nhận sự kiện
+        $(document).on('click', '.genre-option', function(e) {
+            e.preventDefault();
+            const id = $(this).data('id');
+            const name = $(this).data('name');
+            addTag(id, name);
+        });
+
+        // 3. Xử lý xóa Tag
+        $(document).on('click', '.remove-tag', function() {
+            const id = $(this).data('id');
+            $(this).closest('.custom-blue-tag').remove();
+
+            // Bỏ chọn ở Select thật
+            $('#realSelect').find(`option[value="${id}"]`).prop('selected', false);
+        });
+
+        // 4. Xử lý ẩn hiện ô số tập phim
+        // Hàm này nên được gọi ngay lập tức để check trạng thái ban đầu
         function toggleEpisodeField() {
             const isSeries = $('input[name="IsSeries"]:checked').val() === 'true';
             if (isSeries) {
-                $('#divTotalEpisodes').slideDown(); // Hiện ô số tập
+                $('#divTotalEpisodes').slideDown();
             } else {
-                $('#divTotalEpisodes').slideUp();   // Ẩn ô số tập
-                $('#TotalEpisodes').val(1);         // Phim lẻ thì mặc định 1 tập
+                $('#divTotalEpisodes').slideUp();
+                $('#TotalEpisodes').val(1);
             }
         }
 
-        // Lắng nghe sự kiện thay đổi
-        $('input[name="IsSeries"]').on('change', toggleEpisodeField);
+        // Lắng nghe sự kiện (Dùng delegation luôn cho chắc)
+        $(document).on('change', 'input[name="IsSeries"]', toggleEpisodeField);
+
+        // Chạy kiểm tra ngay khi load form
+        toggleEpisodeField();
     });
 </script>
