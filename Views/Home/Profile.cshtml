@@ -1,7 +1,6 @@
-@model webfilm.Models.User
+@model webfilm.ViewModels.Users.ProfileViewModel
 @{
     ViewData["Title"] = "Hồ sơ của tôi";
-    int bookmarkCount = (int)(ViewBag.BookmarkCount ?? 0);
 }
 
 <div class="container py-5">
@@ -29,7 +28,7 @@
 
                 <div class="profile-stats d-flex justify-content-center gap-4 mb-4">
                     <div class="stat-item text-center">
-                        <div class="text-warning fw-bold fs-4">@bookmarkCount</div>
+                        <div class="text-warning fw-bold fs-4">@Model.BookmarkCount</div>
                         <small class="text-secondary">Phim đã lưu</small>
                     </div>
                     <div class="stat-item text-center">
@@ -47,7 +46,7 @@
                 <form asp-action="UpdateProfile" method="post">
                     <div class="mb-3">
                         <label class="form-label text-secondary">Tên hiển thị</label>
-                        <input type="text" name="fullName" class="form-control bg-dark text-white border-secondary" value="@Model.FullName">
+                        <input asp-for="FullName" class="form-control bg-dark text-white border-secondary">
                     </div>
                     <button type="submit" class="btn btn-warning w-100 fw-bold">CẬP NHẬT</button>
                 </form>
@@ -76,3 +75,4 @@
         border-radius: 10px;
     }
 </style>
+

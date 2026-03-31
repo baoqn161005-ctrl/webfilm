@@ -1,8 +1,10 @@
 using MailKit.Net.Smtp;
 using MimeKit;
-using Microsoft.Extensions.Options;
+using webfilm.Services.Interfaces;
 
-public class EmailSender
+namespace webfilm.Services.Email;
+
+public class EmailSender : IEmailSender
 {
     private readonly IConfiguration _config;
     public EmailSender(IConfiguration config) => _config = config;

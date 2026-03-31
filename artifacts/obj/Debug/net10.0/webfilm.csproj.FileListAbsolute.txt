@@ -1,0 +1,9 @@
+D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\webfilm.csproj.AssemblyReference.cache
+D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\rpswa.dswa.cache.json
+D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\webfilm.GeneratedMSBuildEditorConfig.editorconfig
+D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\webfilm.AssemblyInfoInputs.cache
+D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\webfilm.AssemblyInfo.cs
+D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\webfilm.csproj.CoreCompileInputs.cache
+D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\webfilm.MvcApplicationPartsAssemblyInfo.cache
+D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\webfilm.RazorAssemblyInfo.cache
+D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\webfilm.RazorAssemblyInfo.cs

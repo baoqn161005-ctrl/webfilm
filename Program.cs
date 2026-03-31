@@ -5,6 +5,10 @@ using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Authentication.Facebook;
 using Microsoft.AspNetCore.SignalR;
 using webfilm.Hubs;
+using webfilm.Services.Email;
+using webfilm.Services.Interfaces;
+using webfilm.Services.Movies;
+using webfilm.Services.Users;
 
 var builder = WebApplication.CreateBuilder(args);
 // 1. Cấu hình xác thực (Authentication)
@@ -30,7 +34,9 @@ builder.Services.AddAuthentication(options =>
 
 builder.Services.AddSignalR();
 
-builder.Services.AddScoped<EmailSender>();
+builder.Services.AddScoped<IEmailSender, EmailSender>();
+builder.Services.AddScoped<IMovieAdminService, MovieAdminService>();
+builder.Services.AddScoped<IUserProfileService, UserProfileService>();
 
 builder.Services.AddDbContext<WebFilmDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));

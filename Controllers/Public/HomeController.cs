@@ -7,16 +7,20 @@ using Microsoft.AspNetCore.Authorization;
 using webfilm.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using webfilm.Services.Interfaces;
+using webfilm.ViewModels.Users;
 
-namespace webfilm.Controllers;
+namespace webfilm.Controllers.Public;
 
 public class HomeController : Controller
 {
     private readonly WebFilmDbContext _context;
+    private readonly IUserProfileService _userProfileService;
 
-    public HomeController(WebFilmDbContext context)
+    public HomeController(WebFilmDbContext context, IUserProfileService userProfileService)
     {
         _context = context;
+        _userProfileService = userProfileService;
     }
 
     // Trang chủ
@@ -399,34 +403,20 @@ public class HomeController : Controller
     {
         var userIdStr = User.FindFirstValue("UserId");
         var email = User.FindFirstValue(ClaimTypes.Email);
-        
-        User user = null;
-        if (!string.IsNullOrEmpty(userIdStr))
-            user = await _context.Users.FindAsync(int.Parse(userIdStr));
-        else if (!string.IsNullOrEmpty(email))
-            user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
 
-        if (user == null) return RedirectToAction("Login", "Auth");
+        var profile = await _userProfileService.GetProfileAsync(userIdStr, email);
+        if (profile == null) return RedirectToAction("Login", "Auth");
 
-        var bookmarkCount = await _context.Bookmarks.CountAsync(b => b.UserId == user.Id);
-        ViewBag.BookmarkCount = bookmarkCount;
-
-        return View(user);
+        return View(profile);
     }
 
     [HttpPost]
     [Authorize]
-    public async Task<IActionResult> UpdateProfile(string fullName)
+    public async Task<IActionResult> UpdateProfile(ProfileViewModel model)
     {
         var email = User.FindFirstValue(ClaimTypes.Email);
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
-        if (user == null) return RedirectToAction("Login", "Auth");
-
-        if (!string.IsNullOrEmpty(fullName))
-        {
-            user.FullName = fullName;
-            await _context.SaveChangesAsync();
-        }
+        var updated = await _userProfileService.UpdateProfileAsync(email, model.FullName);
+        if (!updated) return RedirectToAction("Login", "Auth");
 
         return RedirectToAction("Profile");
     }
@@ -450,3 +440,5 @@ public class HomeController : Controller
         return result.Trim('-');
     }
 }
+
+

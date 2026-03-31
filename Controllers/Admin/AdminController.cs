@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using webfilm.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace WebFilm.Controllers
+namespace webfilm.Controllers.Admin
 {
     // CÁI KHÓA TỔNG: Chỉ ai có nhãn "Admin" mới được gọi bất kỳ hàm nào trong này
     [Authorize(Roles = "Admin")] 

@@ -1,3 +1,4 @@
+@model webfilm.ViewModels.Auth.MagicLinkLoginViewModel
 @{
     ViewData["Title"] = "Đăng nhập WebFilm";
 }
@@ -12,7 +13,7 @@
                     <form asp-controller="Auth" asp-action="SendMagicLink" method="post">
                         <div class="mb-3">
                             <label class="form-label">Nhập Email của ông giáo:</label>
-                            <input type="email" name="email" class="form-control" placeholder="example@gmail.com" required>
+                            <input asp-for="Email" class="form-control" placeholder="example@gmail.com" required>
                         </div>
                         <button type="submit" class="btn btn-primary w-100">Gửi Link Xác Nhận</button>
                     </form>

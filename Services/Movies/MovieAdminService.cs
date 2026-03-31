@@ -1,0 +1,156 @@
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using webfilm.Models;
+using webfilm.Controllers.Public;
+using webfilm.Services.Interfaces;
+using webfilm.ViewModels.Movies;
+
+namespace webfilm.Services.Movies;
+
+public class MovieAdminService : IMovieAdminService
+{
+    private readonly WebFilmDbContext _context;
+
+    public MovieAdminService(WebFilmDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<MultiSelectList> GetGenreMultiSelectListAsync(int[]? selectedGenreIds = null)
+    {
+        var genres = await _context.Genres.ToListAsync();
+        return new MultiSelectList(genres, "Id", "Name", selectedGenreIds);
+    }
+
+    public async Task<MovieFormViewModel?> GetMovieFormAsync(int id)
+    {
+        var movie = await _context.Movies
+            .Include(m => m.Genres)
+            .FirstOrDefaultAsync(m => m.Id == id);
+
+        if (movie == null) return null;
+
+        return new MovieFormViewModel
+        {
+            Id = movie.Id,
+            Title = movie.Title,
+            Slug = movie.Slug,
+            Description = movie.Description,
+            PosterUrl = movie.PosterUrl,
+            TrailerUrl = movie.TrailerUrl,
+            Year = movie.Year,
+            Duration = movie.Duration,
+            Country = movie.Country,
+            IsSeries = movie.IsSeries,
+            IsCinema = movie.IsCinema,
+            IsAnimation = movie.IsAnimation,
+            IsActive = movie.IsActive,
+            Director = movie.Director,
+            Actors = movie.Actors,
+            CurrentStatus = movie.CurrentStatus,
+            TotalEpisodes = movie.TotalEpisodes,
+            SelectedGenreIds = movie.Genres?.Select(g => g.Id).ToArray() ?? Array.Empty<int>()
+        };
+    }
+
+    public async Task<Movie> CreateMovieAsync(MovieFormViewModel model)
+    {
+        var movie = new Movie
+        {
+            Title = model.Title,
+            Slug = string.IsNullOrWhiteSpace(model.Slug) ? HomeController.GenerateSlug(model.Title) : model.Slug,
+            Description = model.Description,
+            PosterUrl = model.PosterUrl,
+            TrailerUrl = model.TrailerUrl,
+            Year = model.Year,
+            Duration = model.Duration,
+            Country = model.Country,
+            IsSeries = model.IsSeries,
+            IsCinema = model.IsCinema,
+            IsAnimation = model.IsAnimation,
+            IsActive = model.IsActive,
+            Director = model.Director,
+            Actors = model.Actors,
+            CurrentStatus = model.CurrentStatus,
+            TotalEpisodes = model.TotalEpisodes
+        };
+
+        if (model.PosterFile != null && model.PosterFile.Length > 0)
+        {
+            movie.PosterUrl = await SavePosterAsync(model.PosterFile);
+        }
+
+        movie.Genres = new List<Genre>();
+        foreach (var id in model.SelectedGenreIds ?? Array.Empty<int>())
+        {
+            var genre = await _context.Genres.FindAsync(id);
+            if (genre != null) movie.Genres.Add(genre);
+        }
+
+        _context.Movies.Add(movie);
+        await _context.SaveChangesAsync();
+        return movie;
+    }
+
+    public async Task<bool> UpdateMovieAsync(int id, MovieFormViewModel model)
+    {
+        var movie = await _context.Movies
+            .Include(m => m.Genres)
+            .FirstOrDefaultAsync(m => m.Id == id);
+
+        if (movie == null) return false;
+
+        movie.Title = model.Title;
+        movie.Slug = string.IsNullOrWhiteSpace(model.Slug) ? HomeController.GenerateSlug(model.Title) : model.Slug;
+        movie.Description = model.Description;
+        movie.TrailerUrl = model.TrailerUrl;
+        movie.Year = model.Year;
+        movie.Duration = model.Duration;
+        movie.Country = model.Country;
+        movie.IsSeries = model.IsSeries;
+        movie.IsCinema = model.IsCinema;
+        movie.IsAnimation = model.IsAnimation;
+        movie.IsActive = model.IsActive;
+        movie.Director = model.Director;
+        movie.Actors = model.Actors;
+        movie.CurrentStatus = model.CurrentStatus;
+        movie.TotalEpisodes = model.TotalEpisodes;
+
+        if (model.PosterFile != null && model.PosterFile.Length > 0)
+        {
+            movie.PosterUrl = await SavePosterAsync(model.PosterFile);
+        }
+        else if (!string.IsNullOrWhiteSpace(model.PosterUrl))
+        {
+            movie.PosterUrl = model.PosterUrl;
+        }
+
+        movie.Genres?.Clear();
+        foreach (var genreId in model.SelectedGenreIds ?? Array.Empty<int>())
+        {
+            var genre = await _context.Genres.FindAsync(genreId);
+            if (genre != null) movie.Genres?.Add(genre);
+        }
+
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    private static async Task<string> SavePosterAsync(IFormFile posterFile)
+    {
+        string fileName = Guid.NewGuid() + Path.GetExtension(posterFile.FileName);
+        string folderPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "posters");
+
+        if (!Directory.Exists(folderPath))
+        {
+            Directory.CreateDirectory(folderPath);
+        }
+
+        string filePath = Path.Combine(folderPath, fileName);
+
+        using var stream = new FileStream(filePath, FileMode.Create);
+        await posterFile.CopyToAsync(stream);
+
+        return "/uploads/posters/" + fileName;
+    }
+}

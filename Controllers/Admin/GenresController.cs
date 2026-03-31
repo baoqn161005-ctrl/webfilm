@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using webfilm.Models;
 using Microsoft.AspNetCore.Authorization;
 
-namespace webfilm.Controllers
+namespace webfilm.Controllers.Admin
 {
     [Authorize(Roles = "Admin")]
     public class GenresController : Controller

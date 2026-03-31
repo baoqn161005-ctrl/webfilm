@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using webfilm.Models;
 
+namespace webfilm.Controllers.Admin;
+
 [Authorize(Roles = "Admin")]
 public class EpisodesController : Controller
 {
@@ -12,20 +14,19 @@ public class EpisodesController : Controller
     {
         _context = context;
     }
-    //1. Trang danh sách tập phim của 1 bộ phim
+
     public IActionResult Create(int movieId)
     {
-        ViewBag.MovieId = movieId; // Truyền MovieId sang View để biết tập phim này thuộc phim nào
+        ViewBag.MovieId = movieId;
         return View();
     }
-    //2. Xử lý lưu link phim
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(Episode episode)
     {
         if (ModelState.IsValid)
         {
-           // Logic xử lý link YouTube: Chuyển link thường thành link Embed
             if (episode.VideoUrl.Contains("youtube.com/watch?v="))
             {
                 episode.VideoUrl = episode.VideoUrl.Replace("watch?v=", "embed/");
@@ -33,8 +34,7 @@ public class EpisodesController : Controller
 
             _context.Add(episode);
             await _context.SaveChangesAsync();
-            
-            // Lưu xong quay lại trang chi tiết của phim đó
+
             return RedirectToAction("Details", "Movies", new { id = episode.MovieId });
         }
         return View(episode);

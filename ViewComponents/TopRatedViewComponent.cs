@@ -2,7 +2,7 @@ using webfilm.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace webfilm.Components // Đảm bảo đúng thư mục
+namespace webfilm.ViewComponents // Đảm bảo đúng thư mục
 {
     public class TopRatedViewComponent : ViewComponent
     {

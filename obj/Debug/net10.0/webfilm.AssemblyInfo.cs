@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("webfilm")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6d4e4fcfa1efd79e29bd43b7243abe46368502dd")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2e29608c2e6a33966798d1565c6e8f3a8f5a38f5")]
 [assembly: System.Reflection.AssemblyProductAttribute("webfilm")]
 [assembly: System.Reflection.AssemblyTitleAttribute("webfilm")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

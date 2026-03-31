@@ -135,10 +135,7 @@ D:\Project_WebPhim\webfilm\webfilm\bin\Debug\net10.0\runtimes\win-x86\native\Mic
 D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.csproj.AssemblyReference.cache
 D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\rpswa.dswa.cache.json
 D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.GeneratedMSBuildEditorConfig.editorconfig
-D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.AssemblyInfoInputs.cache
-D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.AssemblyInfo.cs
 D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.csproj.CoreCompileInputs.cache
-D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.MvcApplicationPartsAssemblyInfo.cache
 D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.RazorAssemblyInfo.cache
 D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.RazorAssemblyInfo.cs
 D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\rjimswa.dswa.cache.json
@@ -228,3 +225,6 @@ D:\Project_WebPhim\webfilm\webfilm\bin\Debug\net10.0\Microsoft.AspNetCore.Authen
 D:\Project_WebPhim\webfilm\webfilm\bin\Debug\net10.0\BouncyCastle.Cryptography.dll
 D:\Project_WebPhim\webfilm\webfilm\bin\Debug\net10.0\MailKit.dll
 D:\Project_WebPhim\webfilm\webfilm\bin\Debug\net10.0\MimeKit.dll
+D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.AssemblyInfoInputs.cache
+D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.AssemblyInfo.cs
+D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.MvcApplicationPartsAssemblyInfo.cache

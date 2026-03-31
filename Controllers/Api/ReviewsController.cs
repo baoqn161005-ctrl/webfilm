@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;      // Để dùng các lệnh Async (Firs
 using System.Security.Claims;             // Để lấy Email/ID từ Google (ClaimTypes.Email)
 using webfilm.Models;                     // Để gọi các "nhân vật": Movie, User, Review
 
-    namespace webfilm.Controllers 
+    namespace webfilm.Controllers.Api 
 {
     public class ReviewsController : Controller
     {
