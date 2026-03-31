@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using webfilm.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
 using webfilm.Services.Interfaces;
 using webfilm.ViewModels.Users;
 
@@ -15,11 +14,16 @@ namespace webfilm.Controllers.Public;
 public class HomeController : Controller
 {
     private readonly WebFilmDbContext _context;
+    private readonly ICurrentUserService _currentUserService;
     private readonly IUserProfileService _userProfileService;
 
-    public HomeController(WebFilmDbContext context, IUserProfileService userProfileService)
+    public HomeController(
+        WebFilmDbContext context,
+        ICurrentUserService currentUserService,
+        IUserProfileService userProfileService)
     {
         _context = context;
+        _currentUserService = currentUserService;
         _userProfileService = userProfileService;
     }
 
@@ -77,7 +81,6 @@ public class HomeController : Controller
 
         if (ViewData["CategoryName"] == null) ViewData["CategoryName"] = "Tất Cả Phim";
 
-        // Lấy 10 phim hot nhất (dữ liệu thật từ DB)
         var hotMovies = await _context.Movies
             .Where(m => m.IsActive)
             .OrderByDescending(m => m.ViewCount)
@@ -85,7 +88,6 @@ public class HomeController : Controller
             .ToListAsync();
         ViewBag.HotMovies = hotMovies;
 
-        // Lấy 10 phim đánh giá cao nhất (dữ liệu thật từ DB)
         var topRatedMovies = await _context.Movies
             .Where(m => m.IsActive && m.AverageRating > 0)
             .OrderByDescending(m => m.AverageRating)
@@ -120,7 +122,6 @@ public class HomeController : Controller
         var movie = await _context.Movies.Include(m => m.Reviews).ThenInclude(r => r.User).FirstOrDefaultAsync(m => m.Id == id);
         if (movie == null) return NotFound();
 
-        // Tăng ViewCount
         movie.ViewCount = (movie.ViewCount ?? 0) + 1;
         await _context.SaveChangesAsync();
 
@@ -130,14 +131,11 @@ public class HomeController : Controller
             .ToListAsync();
         ViewBag.Episodes = episodes;
 
-        // Xác định tập đang xem
-        int epNum = ep ?? 1; // Nếu không có ep trên URL thì mặc định là 1
+        int epNum = ep ?? 1;
         if (epNum < 1) epNum = 1;
-        
-        // 5. Tìm tập phim tương ứng
-        // Nếu phim có tập, tìm tập theo số thứ tự, không thấy thì lấy tập đầu tiên        
-        var currentEp = episodes.Any() 
-        ? (episodes.FirstOrDefault(e => e.OrderNum == epNum) ?? episodes.First()) 
+
+        var currentEp = episodes.Any()
+        ? (episodes.FirstOrDefault(e => e.OrderNum == epNum) ?? episodes.First())
         : null;
 
         ViewBag.CurrentEpisode = currentEp;
@@ -181,7 +179,7 @@ public class HomeController : Controller
 
         if (types != null && types.Any(t => !string.IsNullOrEmpty(t)))
         {
-            query = query.Where(m => 
+            query = query.Where(m =>
                 (types.Contains("phim-bo") && m.IsSeries) ||
                 (types.Contains("phim-le") && !m.IsSeries) ||
                 (types.Contains("phim-chieu-rap") && m.IsCinema) ||
@@ -189,7 +187,6 @@ public class HomeController : Controller
             );
         }
 
-        // Đếm sau khi lọc
         var totalItems = await query.CountAsync();
         var totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
         if (page < 1) page = 1;
@@ -202,7 +199,7 @@ public class HomeController : Controller
             .ToListAsync();
 
         await LoadFilterSideBar(genres, countries, types, years);
-        
+
         ViewBag.SelectedTypes = types ?? new List<string>();
         ViewBag.AllGenres = await _context.Genres.ToListAsync();
         ViewBag.SelectedGenres = genres ?? new List<string>();
@@ -215,7 +212,7 @@ public class HomeController : Controller
         return View("Category", result ?? new List<Movie>());
     }
 
-    private async Task LoadFilterSideBar(List<string> genres, List<string> countries, List<string> types, List<int> years) 
+    private async Task LoadFilterSideBar(List<string> genres, List<string> countries, List<string> types, List<int> years)
     {
         ViewBag.AllGenres = await _context.Genres.ToListAsync();
         ViewBag.SelectedGenres = genres ?? new List<string>();
@@ -308,22 +305,18 @@ public class HomeController : Controller
     [Authorize]
     public async Task<IActionResult> ToggleBookmark(int movieId)
     {
-        var email = User.FindFirstValue(ClaimTypes.Email);
+        var user = await _currentUserService.GetUserAsync();
 
-        if (string.IsNullOrEmpty(email))
-        return Json(new { success = false, message = "Không tìm thấy thông tin Email" });
-
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
         if (user == null)
         {
-            // Nếu không thấy, nghĩa là ông giáo chưa lưu User này vào DB lúc họ Login
+            if (string.IsNullOrEmpty(_currentUserService.GetEmail()))
+                return Json(new { success = false, message = "Không tìm thấy thông tin Email" });
+
             return Json(new { success = false, message = "Tài khoản chưa được đồng bộ với hệ thống" });
         }
 
-        int userId = user.Id;
-
         var existing = await _context.Bookmarks
-        .FirstOrDefaultAsync(b => b.UserId == userId && b.MovieId == movieId);
+            .FirstOrDefaultAsync(b => b.UserId == user.Id && b.MovieId == movieId);
 
         if (existing != null)
         {
@@ -333,7 +326,7 @@ public class HomeController : Controller
         }
         else
         {
-            _context.Bookmarks.Add(new Bookmark { UserId = userId, MovieId = movieId });
+            _context.Bookmarks.Add(new Bookmark { UserId = user.Id, MovieId = movieId });
             await _context.SaveChangesAsync();
             return Json(new { success = true, bookmarked = true, message = "Đã thêm vào danh sách" });
         }
@@ -342,22 +335,11 @@ public class HomeController : Controller
     [HttpGet]
     public async Task<IActionResult> IsBookmarked(int movieId)
     {
-        // 1. Lấy Email từ "thẻ bài" Google của người dùng
-        var email = User.FindFirstValue(ClaimTypes.Email);
-
-        // Nếu chưa đăng nhập (Email rỗng) thì chắc chắn là chưa Bookmark
-        if (string.IsNullOrEmpty(email))
+        var userId = await _currentUserService.GetUserIdAsync();
+        if (!userId.HasValue)
             return Json(new { bookmarked = false });
 
-        // 2. Tìm xem ông giáo này là ai trong bảng Users của mình
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
-
-        // Nếu không thấy User trong DB, coi như chưa bookmark
-        if (user == null)
-            return Json(new { bookmarked = false });
-
-        // 3. Giờ đã có Id chuẩn (kiểu int), kiểm tra trong bảng Bookmarks
-        var exists = await _context.Bookmarks.AnyAsync(b => b.UserId == user.Id && b.MovieId == movieId);
+        var exists = await _context.Bookmarks.AnyAsync(b => b.UserId == userId.Value && b.MovieId == movieId);
 
         return Json(new { bookmarked = exists });
     }
@@ -365,34 +347,25 @@ public class HomeController : Controller
     [Authorize]
     public async Task<IActionResult> MyBookmarks()
     {
-        // 1. Lấy Email của người dùng đang đăng nhập qua Google
-        var email = User.FindFirstValue(ClaimTypes.Email);
-        
-        if (string.IsNullOrEmpty(email)) 
-            return RedirectToAction("Login", "Auth");
+        var user = await _currentUserService.GetUserAsync();
 
-        // 2. Tìm User trong Database của mình để lấy ID chuẩn (kiểu int)
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
-
-        if (user == null) 
+        if (user == null)
         {
-            // Nếu không thấy User, có thể họ chưa được đồng bộ. 
-            // Trả về danh sách trống hoặc thông báo lỗi.
+            if (string.IsNullOrEmpty(_currentUserService.GetEmail()))
+                return RedirectToAction("Login", "Auth");
+
             ViewBag.CategoryName = "Phim Đã Lưu Của Tôi";
             return View("Category", new List<Movie>());
         }
 
-        // 3. Truy vấn danh sách phim dựa trên UserId (int) lấy từ DB
         var movies = await _context.Bookmarks
-            .Where(b => b.UserId == user.Id) // Dùng Id từ object user vừa tìm được
+            .Where(b => b.UserId == user.Id)
             .Include(b => b.Movie)
             .OrderByDescending(b => b.CreatedAt)
             .Select(b => b.Movie)
             .ToListAsync();
 
         ViewBag.CategoryName = "Phim Đã Lưu Của Tôi";
-        
-        // Đảm bảo view "Category" của ông giáo nhận vào là IEnumerable<Movie>
         return View("Category", movies);
     }
 
@@ -401,10 +374,10 @@ public class HomeController : Controller
     [Authorize]
     public async Task<IActionResult> Profile()
     {
-        var userIdStr = User.FindFirstValue("UserId");
-        var email = User.FindFirstValue(ClaimTypes.Email);
+        var userId = await _currentUserService.GetUserIdAsync();
+        var email = _currentUserService.GetEmail();
 
-        var profile = await _userProfileService.GetProfileAsync(userIdStr, email);
+        var profile = await _userProfileService.GetProfileAsync(userId?.ToString(), email);
         if (profile == null) return RedirectToAction("Login", "Auth");
 
         return View(profile);
@@ -414,7 +387,7 @@ public class HomeController : Controller
     [Authorize]
     public async Task<IActionResult> UpdateProfile(ProfileViewModel model)
     {
-        var email = User.FindFirstValue(ClaimTypes.Email);
+        var email = _currentUserService.GetEmail();
         var updated = await _userProfileService.UpdateProfileAsync(email, model.FullName);
         if (!updated) return RedirectToAction("Login", "Auth");
 
@@ -440,5 +413,3 @@ public class HomeController : Controller
         return result.Trim('-');
     }
 }
-
-

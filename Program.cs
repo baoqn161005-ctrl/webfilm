@@ -33,8 +33,10 @@ builder.Services.AddAuthentication(options =>
 });
 
 builder.Services.AddSignalR();
+builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<IEmailSender, EmailSender>();
+builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IMovieAdminService, MovieAdminService>();
 builder.Services.AddScoped<IUserProfileService, UserProfileService>();
 
