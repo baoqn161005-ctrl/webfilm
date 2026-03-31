@@ -1,42 +1,42 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.EntityFrameworkCore;
-using webfilm.Models;
+using Microsoft.AspNetCore.Mvc;
+using webfilm.Services.Interfaces;
+using webfilm.ViewModels.Admin;
 
 namespace webfilm.Controllers.Admin;
 
 [Authorize(Roles = "Admin")]
 public class EpisodesController : Controller
 {
-    private readonly WebFilmDbContext _context;
+    private readonly IEpisodeAdminService _episodeAdminService;
 
-    public EpisodesController(WebFilmDbContext context)
+    public EpisodesController(IEpisodeAdminService episodeAdminService)
     {
-        _context = context;
+        _episodeAdminService = episodeAdminService;
     }
 
-    public IActionResult Create(int movieId)
+    public async Task<IActionResult> Create(int movieId)
     {
-        ViewBag.MovieId = movieId;
-        return View();
+        var model = await _episodeAdminService.CreateFormAsync(movieId);
+        return View(model);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(Episode episode)
+    public async Task<IActionResult> Create(EpisodeFormViewModel model)
     {
-        if (ModelState.IsValid)
+        if (!ModelState.IsValid)
         {
-            if (episode.VideoUrl.Contains("youtube.com/watch?v="))
-            {
-                episode.VideoUrl = episode.VideoUrl.Replace("watch?v=", "embed/");
-            }
-
-            _context.Add(episode);
-            await _context.SaveChangesAsync();
-
-            return RedirectToAction("Details", "Movies", new { id = episode.MovieId });
+            return View(model);
         }
-        return View(episode);
+
+        var result = await _episodeAdminService.CreateAsync(model);
+        if (!result.Success)
+        {
+            ModelState.AddModelError(string.Empty, result.Message);
+            return View(model);
+        }
+
+        return RedirectToAction("Details", "Movies", new { id = model.MovieId });
     }
 }

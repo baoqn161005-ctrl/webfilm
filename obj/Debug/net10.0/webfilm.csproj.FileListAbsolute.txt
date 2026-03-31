@@ -225,6 +225,7 @@ D:\Project_WebPhim\webfilm\webfilm\bin\Debug\net10.0\Microsoft.AspNetCore.Authen
 D:\Project_WebPhim\webfilm\webfilm\bin\Debug\net10.0\BouncyCastle.Cryptography.dll
 D:\Project_WebPhim\webfilm\webfilm\bin\Debug\net10.0\MailKit.dll
 D:\Project_WebPhim\webfilm\webfilm\bin\Debug\net10.0\MimeKit.dll
+D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.sourcelink.json
 D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.AssemblyInfoInputs.cache
 D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.AssemblyInfo.cs
 D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.MvcApplicationPartsAssemblyInfo.cache

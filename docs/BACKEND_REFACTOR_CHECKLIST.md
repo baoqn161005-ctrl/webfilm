@@ -40,11 +40,11 @@ Nguyên t?c:
 
 ## Admin / Business Services
 
-- [ ] Tách `GenreAdminService`
-- [ ] Tách `EpisodeAdminService`
-- [ ] Tách `UserAdminService`
-- [ ] Hoàn thi?n CRUD backend còn thi?u cho admin user
-- [ ] Hoàn thi?n CRUD backend còn thi?u cho admin genre
+- [x] Tách `GenreAdminService`
+- [x] Tách `EpisodeAdminService`
+- [x] Tách `UserAdminService`
+- [x] Hoàn thi?n CRUD backend còn thi?u cho admin user
+- [x] Hoàn thi?n CRUD backend còn thi?u cho admin genre
 
 ## Safety / Production Readiness
 
@@ -57,5 +57,5 @@ Nguyên t?c:
 
 ## Notes
 
-- Build s?ch g?n nh?t sau DRY cleanup complete: `2026-03-31`
+- Build s?ch g?n nh?t sau admin services phase: `2026-03-31`
 - Tr?ng thái xác minh: `0 Warning(s), 0 Error(s)` v?i l?nh build chu?n c?a d? án

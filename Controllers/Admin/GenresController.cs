@@ -1,50 +1,76 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using webfilm.Controllers;
-using webfilm.Models;
+using webfilm.Services.Interfaces;
+using webfilm.ViewModels.Admin;
 
 namespace webfilm.Controllers.Admin;
 
 [Authorize(Roles = "Admin")]
 public class GenresController : AppController
 {
-    private readonly WebFilmDbContext _context;
+    private readonly IGenreAdminService _genreAdminService;
 
-    public GenresController(WebFilmDbContext context)
+    public GenresController(IGenreAdminService genreAdminService)
     {
-        _context = context;
+        _genreAdminService = genreAdminService;
     }
 
     [Route("Admin/ManageGenres")]
     public async Task<IActionResult> ManageGenres()
     {
-        var genres = await _context.Genres.OrderByDescending(g => g.Id).ToListAsync();
+        var genres = await _genreAdminService.GetAllAsync();
         return PartialView("~/Views/Admin/ManageGenres.cshtml", genres);
     }
 
     [Route("Admin/CreateGenre")]
-    public IActionResult Create()
+    public async Task<IActionResult> Create()
     {
-        return PartialView("~/Views/Genres/Create.cshtml");
+        var model = await _genreAdminService.CreateFormAsync();
+        return PartialView("~/Views/Genres/Create.cshtml", model);
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     [Route("Admin/CreateGenre")]
-    public async Task<IActionResult> Create(Genre genre)
+    public async Task<IActionResult> Create(GenreFormViewModel model)
     {
         if (!ModelState.IsValid)
         {
-            return ErrorJson("Dữ liệu không hợp lệ, kiểm tra lại nhé!");
+            return ErrorJson("D? li?u kh�ng h?p l?, ki?m tra l?i nh�!");
         }
 
-        if (await _context.Genres.AnyAsync(g => g.Slug == genre.Slug))
-        {
-            return ErrorJson("Slug này đã tồn tại rồi ông giáo ơi!");
-        }
+        var result = await _genreAdminService.CreateAsync(model);
+        return result.Success ? SuccessJson(result.Message) : ErrorJson(result.Message);
+    }
 
-        _context.Add(genre);
-        await _context.SaveChangesAsync();
-        return SuccessJson("Thêm thể loại mới thành công!");
+    [HttpGet]
+    [Route("Admin/EditGenre/{id:int}")]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var model = await _genreAdminService.GetFormAsync(id);
+        if (model == null) return NotFound();
+
+        return PartialView("~/Views/Genres/Edit.cshtml", model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Route("Admin/EditGenre/{id:int}")]
+    public async Task<IActionResult> Edit(int id, GenreFormViewModel model)
+    {
+        if (id != model.Id) return ErrorJson("ID kh�ng kh?p!");
+        if (!ModelState.IsValid) return ErrorJson("D? li?u kh�ng h?p l?, ki?m tra l?i nh�!");
+
+        var result = await _genreAdminService.UpdateAsync(id, model);
+        return result.Success ? SuccessJson(result.Message) : ErrorJson(result.Message);
+    }
+
+    [HttpPost]
+    [Route("Admin/DeleteGenre/{id:int}")]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var result = await _genreAdminService.DeleteAsync(id);
+        return result.Success ? SuccessJson(result.Message) : ErrorJson(result.Message);
     }
 }

@@ -1,0 +1,47 @@
+@model webfilm.ViewModels.Admin.UserFormViewModel
+
+<div class="admin-card admin-card-create shadow-sm">
+    <div class="admin-card-header">
+        <h5 class="mb-0 fw-bold text-dark d-flex align-items-center">
+            <span class="bg-warning bg-opacity-10 p-2 rounded-3 me-3">
+                <i class="bi bi-person-gear text-warning"></i>
+            </span>
+            C?P NH?T NGU?I DÙNG
+        </h5>
+    </div>
+
+    <div class="admin-card-body p-4">
+        <form action="/Admin/EditUser/@Model.Id" onsubmit="submitUserForm(event, '/Admin/ManageUsers')" method="post">
+            @Html.AntiForgeryToken()
+            <input asp-for="Id" type="hidden" />
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <label class="form-label-custom d-block">H? tên</label>
+                    <input asp-for="FullName" class="form-control form-control-custom" required />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label-custom d-block">Email</label>
+                    <input asp-for="Email" class="form-control form-control-custom" required />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label-custom d-block">Avatar URL</label>
+                    <input asp-for="Avatar" class="form-control form-control-custom" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label-custom d-block">Quy?n h?n</label>
+                    <select asp-for="Role" class="form-select form-control-custom">
+                        <option value="Customer">Customer</option>
+                        <option value="Editor">Editor</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end gap-3 mt-5">
+                <button type="button" onclick="loadAction('/Admin/ManageUsers')" class="btn btn-custom btn-cancel">H?y b?</button>
+                <button type="submit" class="btn btn-custom btn-create-genre">
+                    <i class="bi bi-check-lg me-2"></i>LUU THAY Ð?I
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
