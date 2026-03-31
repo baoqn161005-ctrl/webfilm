@@ -1,29 +1,36 @@
-using System.Diagnostics;
-using Microsoft.AspNetCore.Mvc;
-using webfilm.Models;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication.Google;
-using Microsoft.AspNetCore.Authentication.Facebook;
-using System.Security.Claims;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
+using webfilm.Controllers;
 using webfilm.Hubs;
+using webfilm.Models;
 using webfilm.Services.Interfaces;
 
 namespace webfilm.Controllers.Public;
 
-public class AuthController : Controller
+public class AuthController : AppController
 {
     private readonly WebFilmDbContext _context;
     private readonly IEmailSender _emailSender;
     private readonly IHubContext<LoginHub> _hubContext;
+    private readonly IAuthSessionService _authSessionService;
+    private readonly IMagicLinkService _magicLinkService;
 
-    public AuthController(WebFilmDbContext context, IEmailSender emailSender, IHubContext<LoginHub> hubContext)
+    public AuthController(
+        WebFilmDbContext context,
+        IEmailSender emailSender,
+        IHubContext<LoginHub> hubContext,
+        IAuthSessionService authSessionService,
+        IMagicLinkService magicLinkService)
     {
         _context = context;
         _emailSender = emailSender;
         _hubContext = hubContext;
+        _authSessionService = authSessionService;
+        _magicLinkService = magicLinkService;
     }
 
     public IActionResult ExternalLogin(string provider)
@@ -37,43 +44,20 @@ public class AuthController : Controller
         var result = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         if (!result.Succeeded) return RedirectToAction("Login", "Auth");
 
-        var claims = result.Principal.Identities.FirstOrDefault().Claims;
+        var claims = result.Principal?.Identities.FirstOrDefault()?.Claims.ToList() ?? new List<Claim>();
         var email = claims.FirstOrDefault(c => c.Type == ClaimTypes.Email)?.Value;
-        var name = claims.FirstOrDefault(c => c.Type == ClaimTypes.Name)?.Value;
-        var avatar = claims.FirstOrDefault(c => c.Type == "picture")?.Value ?? "";
-        var providerKey = claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
-        var provider = result.Properties.Items[".AuthScheme"];
-
-        var user = _context.Users.FirstOrDefault(u => u.Email == email);
-        if (user == null)
+        if (string.IsNullOrWhiteSpace(email))
         {
-            user = new User
-            {
-                Email = email,
-                FullName = name,
-                Avatar = avatar,
-                Provider = provider,
-                ProviderKey = providerKey,
-                Role = "Customer"
-            };
-            _context.Users.Add(user);
-            await _context.SaveChangesAsync();
+            return RedirectToAction("Login", "Auth");
         }
 
-        var claimsForApp = new List<Claim>
-        {
-            new Claim(ClaimTypes.Name, user.FullName ?? ""),
-            new Claim(ClaimTypes.Email, user.Email),
-            new Claim(ClaimTypes.Role, user.Role),
-            new Claim("Avatar", user.Avatar ?? "")
-        };
+        var name = claims.FirstOrDefault(c => c.Type == ClaimTypes.Name)?.Value;
+        var avatar = claims.FirstOrDefault(c => c.Type == "picture")?.Value ?? string.Empty;
+        var providerKey = claims.FirstOrDefault(c => c.Type == ClaimTypes.NameIdentifier)?.Value;
+        var provider = result.Properties?.Items[".AuthScheme"];
 
-        var claimsIdentity = new ClaimsIdentity(claimsForApp, CookieAuthenticationDefaults.AuthenticationScheme);
-
-        await HttpContext.SignInAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme,
-            new ClaimsPrincipal(claimsIdentity),
-            new AuthenticationProperties { IsPersistent = true });
+        var user = await EnsureExternalUserAsync(email, name, avatar, provider, providerKey);
+        await _authSessionService.SignInAsync(HttpContext, user);
 
         return RedirectToAction("Index", "Home");
     }
@@ -81,10 +65,11 @@ public class AuthController : Controller
     [HttpGet]
     public IActionResult Login()
     {
-        if (User.Identity.IsAuthenticated)
+        if (User.Identity?.IsAuthenticated == true)
         {
             return RedirectToAction("Index", "Home");
         }
+
         return View();
     }
 
@@ -94,30 +79,8 @@ public class AuthController : Controller
     {
         if (string.IsNullOrEmpty(email)) return RedirectToAction("Index", "Home");
 
-        var user = _context.Users.FirstOrDefault(u => u.Email == email);
-
-        if (user == null)
-        {
-            user = new User
-            {
-                Email = email,
-                FullName = email.Split('@')[0],
-                CreatedAt = DateTime.Now,
-                Provider = "MagicLink",
-                Avatar = "/images/default-avatar.png"
-            };
-            _context.Users.Add(user);
-        }
-
-        string token = Guid.NewGuid().ToString();
-        user.MagicLinkToken = token;
-        user.MagicLinkExpiry = DateTime.Now.AddMinutes(15);
-
-        await _context.SaveChangesAsync();
-
-        var callbackUrl = Url.Action("VerifyMagicLink", "Auth",
-            new { token, email },
-            protocol: Request.Scheme);
+        var result = await _magicLinkService.CreateOrRefreshAsync(email);
+        var callbackUrl = Url.Action("VerifyMagicLink", "Auth", new { token = result.Token, email }, protocol: Request.Scheme);
 
         string mailBody = $@"
             <div style='font-family: Arial; padding: 20px; border: 1px solid #ddd;'>
@@ -137,62 +100,57 @@ public class AuthController : Controller
     [HttpGet]
     public async Task<IActionResult> VerifyMagicLink(string token, string email)
     {
-        var user = _context.Users.FirstOrDefault(u =>
-            u.Email == email &&
-            u.MagicLinkToken == token &&
-            u.MagicLinkExpiry > DateTime.Now);
-
+        var user = await _magicLinkService.FindValidUserAsync(token, email);
         if (user == null)
         {
             return Content("Link khong hop le hoac da het han.");
         }
 
-        user.MagicLinkToken = null;
-        user.MagicLinkExpiry = null;
-        await _context.SaveChangesAsync();
-
-        var claims = new List<Claim> {
-            new Claim(ClaimTypes.Name, user.FullName),
-            new Claim(ClaimTypes.Email, user.Email),
-            new Claim("UserId", user.Id.ToString())
-        };
-
-        var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-        await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity));
-
-        await _hubContext.Clients.Group(email).SendAsync("LoginSuccess");
+        await _authSessionService.SignInAsync(HttpContext, user);
+        await _hubContext.Clients.Group(email).SendAsync("LoginSuccess", token);
         return Content("Dang nhap thanh cong!");
     }
 
     [HttpGet]
     public async Task<IActionResult> FinalLogin(string token, string email)
     {
-        var user = _context.Users.FirstOrDefault(u =>
-            u.Email == email && u.MagicLinkToken == token);
-
-        if (user != null)
+        var user = await _magicLinkService.FindByTokenAsync(token, email);
+        if (user == null)
         {
-            user.MagicLinkToken = null;
-            user.MagicLinkExpiry = null;
-            await _context.SaveChangesAsync();
-
-            var claims = new List<Claim> {
-                new Claim(ClaimTypes.Name, user.FullName ?? ""),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim("UserId", user.Id.ToString()),
-                new Claim(ClaimTypes.Role, user.Role)
-            };
-            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity));
-
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Login");
         }
-        return RedirectToAction("Login");
+
+        await _magicLinkService.ClearTokenAsync(user);
+        await _authSessionService.SignInAsync(HttpContext, user);
+        return RedirectToAction("Index", "Home");
     }
 
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync();
         return RedirectToAction("Index", "Home");
+    }
+
+    private async Task<User> EnsureExternalUserAsync(string email, string? name, string avatar, string? provider, string? providerKey)
+    {
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
+        if (user != null)
+        {
+            return user;
+        }
+
+        user = new User
+        {
+            Email = email,
+            FullName = name,
+            Avatar = avatar,
+            Provider = provider,
+            ProviderKey = providerKey,
+            Role = "Customer"
+        };
+
+        _context.Users.Add(user);
+        await _context.SaveChangesAsync();
+        return user;
     }
 }

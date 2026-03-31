@@ -7,26 +7,27 @@ namespace webfilm.Services.Email;
 public class EmailSender : IEmailSender
 {
     private readonly IConfiguration _config;
+
     public EmailSender(IConfiguration config) => _config = config;
 
     public async Task SendEmailAsync(string email, string subject, string htmlMessage)
     {
         var settings = _config.GetSection("EmailSettings");
-        var message = new MimeMessage();
-        
-        message.From.Add(new MailboxAddress(settings["SenderName"], settings["SenderEmail"]));
-        message.To.Add(new MailboxAddress("", email));
-        message.Subject = subject;
+        var senderName = settings["SenderName"] ?? "WebFilm";
+        var senderEmail = settings["SenderEmail"] ?? string.Empty;
+        var smtpServer = settings["SmtpServer"] ?? string.Empty;
+        var smtpPort = int.TryParse(settings["SmtpPort"], out var parsedPort) ? parsedPort : 587;
+        var appPassword = settings["AppPassword"] ?? string.Empty;
 
-        var bodyBuilder = new BodyBuilder { HtmlBody = htmlMessage };
-        message.Body = bodyBuilder.ToMessageBody();
+        var message = new MimeMessage();
+        message.From.Add(new MailboxAddress(senderName, senderEmail));
+        message.To.Add(new MailboxAddress(string.Empty, email));
+        message.Subject = subject;
+        message.Body = new BodyBuilder { HtmlBody = htmlMessage }.ToMessageBody();
 
         using var client = new SmtpClient();
-        // Kết nối đến server Gmail
-        await client.ConnectAsync(settings["SmtpServer"], int.Parse(settings["SmtpPort"]), MailKit.Security.SecureSocketOptions.StartTls);
-        // Đăng nhập bằng App Password
-        await client.AuthenticateAsync(settings["SenderEmail"], settings["AppPassword"]);
-        // Gửi thư
+        await client.ConnectAsync(smtpServer, smtpPort, MailKit.Security.SecureSocketOptions.StartTls);
+        await client.AuthenticateAsync(senderEmail, appPassword);
         await client.SendAsync(message);
         await client.DisconnectAsync(true);
     }

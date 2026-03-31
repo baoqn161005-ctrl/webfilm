@@ -2,10 +2,10 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using webfilm.Models;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using webfilm.Models;
 using webfilm.Services.Interfaces;
 using webfilm.ViewModels.Users;
 
@@ -14,63 +14,65 @@ namespace webfilm.Controllers.Public;
 public class HomeController : Controller
 {
     private readonly WebFilmDbContext _context;
+    private readonly IBookmarkService _bookmarkService;
     private readonly ICurrentUserService _currentUserService;
+    private readonly IMovieDiscoveryService _movieDiscoveryService;
+    private readonly IMovieFilterService _movieFilterService;
     private readonly IUserProfileService _userProfileService;
 
     public HomeController(
         WebFilmDbContext context,
+        IBookmarkService bookmarkService,
         ICurrentUserService currentUserService,
+        IMovieDiscoveryService movieDiscoveryService,
+        IMovieFilterService movieFilterService,
         IUserProfileService userProfileService)
     {
         _context = context;
+        _bookmarkService = bookmarkService;
         _currentUserService = currentUserService;
+        _movieDiscoveryService = movieDiscoveryService;
+        _movieFilterService = movieFilterService;
         _userProfileService = userProfileService;
     }
 
-    // Trang chủ
     public async Task<IActionResult> Index(string searchString, int? year, bool? isSeries, bool? isCinema, string genre, string country, string sortOrder)
     {
-        var moviesQuery = _context.Movies
-        .Include(m => m.Genres)
-        .Where(m => m.IsActive)
-        .AsQueryable();
+        var movieTypes = new List<string>();
+        if (isSeries == true) movieTypes.Add("phim-bo");
+        if (isSeries == false) movieTypes.Add("phim-le");
+        if (isCinema == true) movieTypes.Add("phim-chieu-rap");
 
-        bool isFiltering = false;
+        var moviesQuery = _movieFilterService.Apply(
+            _context.Movies.Include(m => m.Genres).Where(m => m.IsActive),
+            new MovieFilterOptions
+            {
+                SearchString = searchString,
+                Genres = string.IsNullOrWhiteSpace(genre) ? null : new[] { genre },
+                Years = year.HasValue ? new[] { year.Value } : null,
+                Types = movieTypes
+            });
 
         if (!string.IsNullOrEmpty(searchString))
         {
-            moviesQuery = moviesQuery.Where(m => m.Title.Contains(searchString));
             ViewBag.CategoryName = "Kết quả tìm kiếm: " + searchString;
-            isFiltering = true;
             var results = await moviesQuery.ToListAsync();
             return View("Category", results);
         }
 
         if (isSeries.HasValue)
         {
-            moviesQuery = moviesQuery.Where(m => m.IsSeries == isSeries.Value);
-            isFiltering = true;
             ViewData["CategoryName"] = isSeries.Value ? "Phim Bộ Mới" : "Phim Lẻ Mới";
-        }
-
-        if (year.HasValue)
-        {
-            moviesQuery = moviesQuery.Where(x => x.Year == year.Value);
-            isFiltering = true;
         }
 
         if (!string.IsNullOrEmpty(genre))
         {
-            moviesQuery = moviesQuery.Where(m => m.Genres.Any(g => g.Slug == genre));
             var genreName = await _context.Genres.Where(g => g.Slug == genre).Select(g => g.Name).FirstOrDefaultAsync();
-            isFiltering = true;
             ViewData["CategoryName"] = "Thể loại: " + (genreName ?? "Không xác định");
         }
 
-        if (isCinema.HasValue && isCinema.Value)
+        if (isCinema == true)
         {
-            moviesQuery = moviesQuery.Where(m => m.IsCinema == true);
-            isFiltering = true;
             ViewData["CategoryName"] = "Phim chiếu rạp mới";
         }
 
@@ -81,21 +83,10 @@ public class HomeController : Controller
 
         if (ViewData["CategoryName"] == null) ViewData["CategoryName"] = "Tất Cả Phim";
 
-        var hotMovies = await _context.Movies
-            .Where(m => m.IsActive)
-            .OrderByDescending(m => m.ViewCount)
-            .Take(10)
-            .ToListAsync();
-        ViewBag.HotMovies = hotMovies;
+        ViewBag.HotMovies = await _movieDiscoveryService.GetHotMoviesAsync();
+        ViewBag.TopRatedMovies = await _movieDiscoveryService.GetTopRatedMoviesAsync();
 
-        var topRatedMovies = await _context.Movies
-            .Where(m => m.IsActive && m.AverageRating > 0)
-            .OrderByDescending(m => m.AverageRating)
-            .Take(10)
-            .ToListAsync();
-        ViewBag.TopRatedMovies = topRatedMovies;
-
-        var movieList = await moviesQuery.OrderByDescending(m => m.CreatedAt).ToListAsync();
+        var movieList = await moviesQuery.ToListAsync();
 
         ViewData["CurrentSearch"] = searchString;
         ViewData["CurrentYear"] = year;
@@ -116,7 +107,6 @@ public class HomeController : Controller
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 
-    // Trang xem phim — tăng ViewCount + load đúng Episode
     public async Task<IActionResult> Watch(int id, int? ep)
     {
         var movie = await _context.Movies.Include(m => m.Reviews).ThenInclude(r => r.User).FirstOrDefaultAsync(m => m.Id == id);
@@ -135,8 +125,8 @@ public class HomeController : Controller
         if (epNum < 1) epNum = 1;
 
         var currentEp = episodes.Any()
-        ? (episodes.FirstOrDefault(e => e.OrderNum == epNum) ?? episodes.First())
-        : null;
+            ? (episodes.FirstOrDefault(e => e.OrderNum == epNum) ?? episodes.First())
+            : null;
 
         ViewBag.CurrentEpisode = currentEp;
         ViewBag.CurrentEpNum = epNum;
@@ -144,12 +134,11 @@ public class HomeController : Controller
         return View(movie);
     }
 
-    // Trang chi tiết phim
     public async Task<IActionResult> Details(int id)
     {
         var movie = await _context.Movies
-        .Include(m => m.Genres)
-        .FirstOrDefaultAsync(m => m.Id == id);
+            .Include(m => m.Genres)
+            .FirstOrDefaultAsync(m => m.Id == id);
         if (movie == null) return NotFound();
 
         var episodes = await _context.Episodes.Where(e => e.MovieId == id).ToListAsync();
@@ -158,34 +147,19 @@ public class HomeController : Controller
         return View(movie);
     }
 
-    // Trang Category với phân trang
-    public async Task<IActionResult> Category(List<string> genres, List<string> countries, List<string> types, List<int> years, int page = 1)
+    public async Task<IActionResult> Category(List<string>? genres, List<string>? countries, List<string>? types, List<int>? years, int page = 1)
     {
         int pageSize = 20;
 
-        var query = _context.Movies
-            .Include(m => m.Genres)
-            .Where(m => m.IsActive)
-            .AsQueryable();
-
-        if (genres != null && genres.Any())
-            query = query.Where(m => m.Genres.Any(g => genres.Contains(g.Slug)));
-
-        if (countries != null && countries.Any())
-            query = query.Where(m => countries.Contains(m.Country.Trim()));
-
-        if (years != null && years.Any())
-            query = query.Where(m => m.Year.HasValue && years.Contains(m.Year.Value));
-
-        if (types != null && types.Any(t => !string.IsNullOrEmpty(t)))
-        {
-            query = query.Where(m =>
-                (types.Contains("phim-bo") && m.IsSeries) ||
-                (types.Contains("phim-le") && !m.IsSeries) ||
-                (types.Contains("phim-chieu-rap") && m.IsCinema) ||
-                (types.Contains("phim-hoat-hinh") && m.IsAnimation)
-            );
-        }
+        var query = _movieFilterService.Apply(
+            _context.Movies.Include(m => m.Genres).Where(m => m.IsActive),
+            new MovieFilterOptions
+            {
+                Genres = genres,
+                Countries = countries,
+                Types = types,
+                Years = years
+            });
 
         var totalItems = await query.CountAsync();
         var totalPages = (int)Math.Ceiling(totalItems / (double)pageSize);
@@ -200,11 +174,6 @@ public class HomeController : Controller
 
         await LoadFilterSideBar(genres, countries, types, years);
 
-        ViewBag.SelectedTypes = types ?? new List<string>();
-        ViewBag.AllGenres = await _context.Genres.ToListAsync();
-        ViewBag.SelectedGenres = genres ?? new List<string>();
-        ViewBag.SelectedCountries = countries ?? new List<string>();
-        ViewBag.SelectedYears = years ?? new List<int>();
         ViewBag.CurrentPage = page;
         ViewBag.TotalPages = totalPages;
         ViewBag.TotalItems = totalItems;
@@ -212,7 +181,7 @@ public class HomeController : Controller
         return View("Category", result ?? new List<Movie>());
     }
 
-    private async Task LoadFilterSideBar(List<string> genres, List<string> countries, List<string> types, List<int> years)
+    private async Task LoadFilterSideBar(List<string>? genres, List<string>? countries, List<string>? types, List<int>? years)
     {
         ViewBag.AllGenres = await _context.Genres.ToListAsync();
         ViewBag.SelectedGenres = genres ?? new List<string>();
@@ -221,28 +190,28 @@ public class HomeController : Controller
         ViewBag.SelectedYears = years ?? new List<int>();
     }
 
-    // Trang cho thể loại phim
     public async Task<IActionResult> Genre(string slug)
     {
         var genre = await _context.Genres.FirstOrDefaultAsync(g => g.Slug == slug);
         if (genre == null) return NotFound();
 
         var movies = await _context.Movies.Include(m => m.Genres)
-        .Where(m => m.Genres.Any(g => g.Slug == slug)).ToListAsync();
+            .Where(m => m.Genres.Any(g => g.Slug == slug))
+            .ToListAsync();
 
         ViewBag.CategoryName = genre.Name;
         return View("Category", movies);
     }
 
-    // Trang cho quốc gia
     [Route("quoc-gia/{name}")]
     public async Task<IActionResult> Country(string name)
     {
         if (string.IsNullOrEmpty(name)) return RedirectToAction("Index");
 
         string decodedName = System.Net.WebUtility.UrlDecode(name);
+        var loweredName = decodedName.ToLower();
         var movies = await _context.Movies
-            .Where(m => m.IsActive && m.Country.ToLower() == decodedName.ToLower())
+            .Where(m => m.IsActive && m.Country != null && m.Country.ToLower() == loweredName)
             .OrderByDescending(m => m.CreatedAt)
             .ToListAsync();
 
@@ -250,126 +219,77 @@ public class HomeController : Controller
         return View("Category", movies);
     }
 
-    // Trang cho phim bộ/ lẻ
     [Route("{type:regex(^(phim-bo|phim-le|phim-chieu-rap)$)}")]
     public async Task<IActionResult> MovieType(string type)
     {
-        var moviesQuery = _context.Movies.Where(m => m.IsActive).AsQueryable();
+        var movies = await _movieFilterService.Apply(
+                _context.Movies.Where(m => m.IsActive),
+                new MovieFilterOptions { Types = new[] { type } })
+            .OrderByDescending(m => m.CreatedAt)
+            .ToListAsync();
 
         switch (type)
         {
             case "phim-bo":
-                moviesQuery = moviesQuery.Where(m => m.IsSeries == true);
                 ViewBag.CategoryName = "Phim Bộ Mới";
                 break;
             case "phim-le":
-                moviesQuery = moviesQuery.Where(m => m.IsSeries == false);
                 ViewBag.CategoryName = "Phim Lẻ Mới";
                 break;
             case "phim-chieu-rap":
-                moviesQuery = moviesQuery.Where(m => m.IsCinema == true);
                 ViewBag.CategoryName = "Phim Chiếu Rạp";
                 break;
             case "phim-hoat-hinh":
-                moviesQuery = moviesQuery.Where(m => m.IsAnimation == true);
                 ViewBag.CategoryName = "Phim Hoạt Hình";
                 break;
         }
 
-        var movies = await moviesQuery.OrderByDescending(m => m.CreatedAt).ToListAsync();
         return View("Category", movies);
     }
 
-    // Thanh tìm kiếm gợi ý
     [HttpGet]
     public async Task<IActionResult> Suggest(string term)
     {
         if (string.IsNullOrEmpty(term)) return Ok(new List<object>());
 
         var movies = await _context.Movies
-        .Where(m => m.Title.Contains(term) && m.IsActive)
-        .Take(5)
-        .Select(m => new {
-            title = m.Title,
-            slug = m.Slug,
-            poster = m.PosterUrl,
-            year = m.Year
-        })
-        .ToListAsync();
+            .Where(m => m.Title.Contains(term) && m.IsActive)
+            .Take(5)
+            .Select(m => new {
+                title = m.Title,
+                slug = m.Slug,
+                poster = m.PosterUrl,
+                year = m.Year
+            })
+            .ToListAsync();
         return Ok(movies);
     }
-
-    // ============ BOOKMARK / WATCHLIST ============
 
     [HttpPost]
     [Authorize]
     public async Task<IActionResult> ToggleBookmark(int movieId)
     {
-        var user = await _currentUserService.GetUserAsync();
-
-        if (user == null)
-        {
-            if (string.IsNullOrEmpty(_currentUserService.GetEmail()))
-                return Json(new { success = false, message = "Không tìm thấy thông tin Email" });
-
-            return Json(new { success = false, message = "Tài khoản chưa được đồng bộ với hệ thống" });
-        }
-
-        var existing = await _context.Bookmarks
-            .FirstOrDefaultAsync(b => b.UserId == user.Id && b.MovieId == movieId);
-
-        if (existing != null)
-        {
-            _context.Bookmarks.Remove(existing);
-            await _context.SaveChangesAsync();
-            return Json(new { success = true, bookmarked = false, message = "Đã xóa khỏi danh sách" });
-        }
-        else
-        {
-            _context.Bookmarks.Add(new Bookmark { UserId = user.Id, MovieId = movieId });
-            await _context.SaveChangesAsync();
-            return Json(new { success = true, bookmarked = true, message = "Đã thêm vào danh sách" });
-        }
+        var result = await _bookmarkService.ToggleAsync(movieId);
+        return Json(new { success = result.Success, bookmarked = result.Bookmarked, message = result.Message });
     }
 
     [HttpGet]
     public async Task<IActionResult> IsBookmarked(int movieId)
     {
-        var userId = await _currentUserService.GetUserIdAsync();
-        if (!userId.HasValue)
-            return Json(new { bookmarked = false });
-
-        var exists = await _context.Bookmarks.AnyAsync(b => b.UserId == userId.Value && b.MovieId == movieId);
-
+        var exists = await _bookmarkService.IsBookmarkedAsync(movieId);
         return Json(new { bookmarked = exists });
     }
 
     [Authorize]
     public async Task<IActionResult> MyBookmarks()
     {
-        var user = await _currentUserService.GetUserAsync();
-
-        if (user == null)
-        {
-            if (string.IsNullOrEmpty(_currentUserService.GetEmail()))
-                return RedirectToAction("Login", "Auth");
-
-            ViewBag.CategoryName = "Phim Đã Lưu Của Tôi";
-            return View("Category", new List<Movie>());
-        }
-
-        var movies = await _context.Bookmarks
-            .Where(b => b.UserId == user.Id)
-            .Include(b => b.Movie)
-            .OrderByDescending(b => b.CreatedAt)
-            .Select(b => b.Movie)
-            .ToListAsync();
+        var result = await _bookmarkService.GetMyBookmarksAsync();
+        if (result.RequiresLogin)
+            return RedirectToAction("Login", "Auth");
 
         ViewBag.CategoryName = "Phim Đã Lưu Của Tôi";
-        return View("Category", movies);
+        return View("Category", result.Movies);
     }
-
-    // ============ USER PROFILE ============
 
     [Authorize]
     public async Task<IActionResult> Profile()
@@ -394,7 +314,6 @@ public class HomeController : Controller
         return RedirectToAction("Profile");
     }
 
-    // Hàm tạo slug từ tiếng Việt
     public static string GenerateSlug(string title)
     {
         if (string.IsNullOrEmpty(title)) return "";

@@ -1,61 +1,61 @@
 # Backend Refactor Checklist
 
-Checklist này là nguồn theo dõi chính cho phần backend.
-Nguyên tắc:
-- Mỗi hạng mục hoàn thành sẽ đổi từ `[ ]` sang `[x]`
-- Chỉ tick khi đã build sạch
-- Ưu tiên giảm DRY mà không đổi hành vi
+Checklist n�y l� ngu?n theo d�i ch�nh cho ph?n backend.
+Nguy�n t?c:
+- M?i h?ng m?c ho�n th�nh s? d?i t? `[ ]` sang `[x]`
+- Ch? tick khi d� build s?ch
+- Uu ti�n gi?m DRY m� kh�ng d?i h�nh vi
 
 ## Core Structure
 
-- [x] Tách lại cây thư mục backend theo `Controllers/Admin`, `Controllers/Public`, `Controllers/Api`
-- [x] Tách `WebFilmDbContext` sang `Data/`
-- [x] Tách entity sang `Models/Entities`
-- [x] Chuẩn hóa namespace cho controller chính
-- [x] Tách service cơ bản: `EmailSender`, `MovieAdminService`, `UserProfileService`
-- [x] Tách viewmodel cơ bản: movie form, profile, magic-link login
+- [x] T�ch l?i c�y thu m?c backend theo `Controllers/Admin`, `Controllers/Public`, `Controllers/Api`
+- [x] T�ch `WebFilmDbContext` sang `Data/`
+- [x] T�ch entity sang `Models/Entities`
+- [x] Chu?n h�a namespace cho controller ch�nh
+- [x] T�ch service co b?n: `EmailSender`, `MovieAdminService`, `UserProfileService`
+- [x] T�ch viewmodel co b?n: movie form, profile, magic-link login
 
 ## Current User / Identity Access
 
-- [x] Tạo `ICurrentUserService`
-- [x] Cài `GetEmail()`
-- [x] Cài `GetUserAsync()`
-- [x] Cài `GetUserIdAsync()`
-- [x] Đăng ký `IHttpContextAccessor`
-- [x] Đăng ký DI cho `ICurrentUserService`
-- [x] Refactor `HomeController` dùng `ICurrentUserService`
-- [x] Refactor `ReviewsController` dùng `ICurrentUserService`
-- [ ] Refactor `AuthController` dùng `ICurrentUserService` ở các chỗ phù hợp
+- [x] T?o `ICurrentUserService`
+- [x] C�i `GetEmail()`
+- [x] C�i `GetUserAsync()`
+- [x] C�i `GetUserIdAsync()`
+- [x] �ang k� `IHttpContextAccessor`
+- [x] �ang k� DI cho `ICurrentUserService`
+- [x] Refactor `HomeController` d�ng `ICurrentUserService`
+- [x] Refactor `ReviewsController` d�ng `ICurrentUserService`
+- [ ] Refactor `AuthController` d�ng `ICurrentUserService` ? c�c ch? ph� h?p
 
 ## DRY Cleanup
 
-- [ ] Tạo `IBookmarkService` và chuyển logic bookmark khỏi `HomeController`
-- [ ] Tạo `IReviewService` và chuyển logic review khỏi `ReviewsController`
-- [ ] Tạo `IMovieFilterService` hoặc `IMovieQueryService` cho filter/query phim
-- [ ] Gom logic `Json(success/message)` về helper hoặc base controller
-- [ ] Gom logic build claims vào helper/service auth
-- [ ] Tách `MagicLinkService` cho token + verify + final login
-- [ ] Bỏ `ViewBag` dữ liệu form movie, đưa về viewmodel đầy đủ
-- [ ] Gom query lấy phim hot/top-rated vào service riêng
+- [x] T?o `IBookmarkService` v� chuy?n logic bookmark kh?i `HomeController`
+- [x] T?o `IReviewService` v� chuy?n logic review kh?i `ReviewsController`
+- [x] T?o `IMovieFilterService` ho?c `IMovieQueryService` cho filter/query phim
+- [x] Gom logic `Json(success/message)` v? helper ho?c base controller
+- [x] Gom logic build claims v�o helper/service auth
+- [x] T�ch `MagicLinkService` cho token + verify + final login
+- [x] B? `ViewBag` d? li?u form movie, dua v? viewmodel d?y d?
+- [x] Gom query l?y phim hot/top-rated v�o service ri�ng
 
 ## Admin / Business Services
 
-- [ ] Tách `GenreAdminService`
-- [ ] Tách `EpisodeAdminService`
-- [ ] Tách `UserAdminService`
-- [ ] Hoàn thiện CRUD backend còn thiếu cho admin user
-- [ ] Hoàn thiện CRUD backend còn thiếu cho admin genre
+- [ ] T�ch `GenreAdminService`
+- [ ] T�ch `EpisodeAdminService`
+- [ ] T�ch `UserAdminService`
+- [ ] Ho�n thi?n CRUD backend c�n thi?u cho admin user
+- [ ] Ho�n thi?n CRUD backend c�n thi?u cho admin genre
 
 ## Safety / Production Readiness
 
-- [ ] Khóa toàn bộ route admin bằng `[Authorize(Roles = "Admin")]`
-- [ ] Đổi action xóa sang `POST` hoặc `DELETE` + antiforgery
-- [ ] Validate upload poster: loại file, kích thước, tên file an toàn
-- [ ] Tách `IFileStorageService` cho upload ảnh
-- [ ] Chuẩn hóa logging backend
-- [ ] Dọn warning nullability ở backend
+- [ ] Kh�a to�n b? route admin b?ng `[Authorize(Roles = "Admin")]`
+- [ ] �?i action x�a sang `POST` ho?c `DELETE` + antiforgery
+- [ ] Validate upload poster: lo?i file, k�ch thu?c, t�n file an to�n
+- [ ] T�ch `IFileStorageService` cho upload ?nh
+- [ ] Chu?n h�a logging backend
+- [ ] D?n warning nullability ? backend
 
 ## Notes
 
-- Build sạch gần nhất sau khi thêm `ICurrentUserService`: `2026-03-31`
-- Trạng thái xác minh: `0 Warning(s), 0 Error(s)` với lệnh build chuẩn của dự án
+- Build s?ch g?n nh?t sau DRY cleanup complete: `2026-03-31`
+- Tr?ng th�i x�c minh: `0 Warning(s), 0 Error(s)` v?i l?nh build chu?n c?a d? �n

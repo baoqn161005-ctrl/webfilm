@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace webfilm.ViewModels.Movies;
 
@@ -26,4 +27,5 @@ public class MovieFormViewModel
     public string? CurrentStatus { get; set; }
     public int? TotalEpisodes { get; set; }
     public int[] SelectedGenreIds { get; set; } = Array.Empty<int>();
+    public List<SelectListItem> GenreOptions { get; set; } = new();
 }
