@@ -1,0 +1,21 @@
+# --- FILE CẤU HÌNH RIÊNG ---
+# Chặn file này để máy này không đè cấu hình SQL của máy kia
+appsettings.Development.json
+
+# --- RÁC KHI BUILD (CỰC KỲ QUAN TRỌNG) ---
+# Những thư mục này chứa file .dll, .exe máy tự tạo ra, rất nặng và gây xung đột
+[bin]/
+[obj]/
+
+# --- CẤU HÌNH CỦA CÔNG CỤ LẬP TRÌNH ---
+# Tránh đẩy cấu hình cá nhân của VS Code hoặc Visual Studio lên
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# --- FILE TẠM CỦA HỆ ĐIỀU HÀNH ---
+Thumbs.db
+desktop.ini
