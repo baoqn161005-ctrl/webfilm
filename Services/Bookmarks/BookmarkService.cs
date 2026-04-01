@@ -22,10 +22,10 @@ public class BookmarkService : IBookmarkService
         {
             if (string.IsNullOrEmpty(_currentUserService.GetEmail()))
             {
-                return new BookmarkToggleResult(false, false, "KhÃ´ng tÃ¬m tháº¥y thÃ´ng tin Email");
+                return new BookmarkToggleResult(false, false, "Không tìm thấy thông tin Email");
             }
 
-            return new BookmarkToggleResult(false, false, "TÃ i khoáº£n chÆ°a Ä‘Æ°á»£c Ä‘á»“ng bá»™ vá»›i há»‡ thá»‘ng");
+            return new BookmarkToggleResult(false, false, "Tài khoản chưa được đồng bộ với hệ thống");
         }
 
         var existing = await _context.Bookmarks
@@ -35,12 +35,12 @@ public class BookmarkService : IBookmarkService
         {
             _context.Bookmarks.Remove(existing);
             await _context.SaveChangesAsync();
-            return new BookmarkToggleResult(true, false, "ÄÃ£ xÃ³a khá»i danh sÃ¡ch");
+            return new BookmarkToggleResult(true, false, "Đã xóa khỏi danh sách");
         }
 
         _context.Bookmarks.Add(new Bookmark { UserId = user.Id, MovieId = movieId });
         await _context.SaveChangesAsync();
-        return new BookmarkToggleResult(true, true, "ÄÃ£ thÃªm vÃ o danh sÃ¡ch");
+        return new BookmarkToggleResult(true, true, "Đã thêm vào danh sách");
     }
 
     public async Task<bool> IsBookmarkedAsync(int movieId)

@@ -10,10 +10,12 @@ namespace webfilm.Controllers.Admin;
 public class AdminController : AppController
 {
     private readonly WebFilmDbContext _context;
+    private readonly ILogger<AdminController> _logger;
 
-    public AdminController(WebFilmDbContext context)
+    public AdminController(WebFilmDbContext context, ILogger<AdminController> logger)
     {
         _context = context;
+        _logger = logger;
     }
 
     public IActionResult Index()
@@ -32,6 +34,7 @@ public class AdminController : AppController
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteMovie(int id)
     {
         try
@@ -39,15 +42,18 @@ public class AdminController : AppController
             var movie = await _context.Movies.FindAsync(id);
             if (movie == null)
             {
+                _logger.LogWarning("Movie {MovieId} not found for admin deletion", id);
                 return ErrorJson("Không tìm thấy phim này!");
             }
 
             _context.Movies.Remove(movie);
             await _context.SaveChangesAsync();
+            _logger.LogInformation("Admin deleted movie {MovieId}", id);
             return SuccessJson("Đã xóa phim thành công!");
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Failed to delete movie {MovieId}", id);
             return ErrorJson(ex.Message);
         }
     }

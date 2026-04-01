@@ -1,25 +1,20 @@
-@model webfilm.ViewModels.Auth.MagicLinkLoginViewModel
+﻿@model webfilm.ViewModels.Auth.MagicLinkLoginViewModel
 @{
     ViewData["Title"] = "Đăng nhập WebFilm";
 }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-4">
-            <div class="card shadow">
-                <div class="card-body">
-                    <h3 class="text-center mb-4">Đăng nhập Magic Link</h3>
-                    
-                    <form asp-controller="Auth" asp-action="SendMagicLink" method="post">
-                        <div class="mb-3">
-                            <label class="form-label">Nhập Email của ông giáo:</label>
-                            <input asp-for="Email" class="form-control" placeholder="example@gmail.com" required>
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100">Gửi Link Xác Nhận</button>
-                    </form>
-                    
-                </div>
+<div class="wf-section" style="padding-top: 2rem; max-width: 560px;">
+    <div class="wf-panel" style="padding: 1.75rem;">
+        <span class="wf-kicker"><i class="bi bi-magic"></i> Magic Link</span>
+        <h1 class="wf-title-sm mt-3">Đăng nhập không cần mật khẩu</h1>
+        <p class="wf-subtitle">Nhập email để nhận liên kết đăng nhập an toàn và tiếp tục xem phim trên thiết bị hiện tại.</p>
+
+        <form asp-controller="Auth" asp-action="SendMagicLink" method="post" class="mt-4 d-grid gap-3">
+            <div>
+                <label asp-for="Email" class="wf-filter-label">Email đăng nhập</label>
+                <input asp-for="Email" class="form-control wf-review-input" placeholder="ban@example.com" required>
             </div>
-        </div>
+            <button type="submit" class="wf-btn-primary border-0 justify-content-center">Gửi liên kết đăng nhập</button>
+        </form>
     </div>
 </div>

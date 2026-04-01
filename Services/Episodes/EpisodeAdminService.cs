@@ -7,10 +7,12 @@ namespace webfilm.Services.Episodes;
 public class EpisodeAdminService : IEpisodeAdminService
 {
     private readonly WebFilmDbContext _context;
+    private readonly ILogger<EpisodeAdminService> _logger;
 
-    public EpisodeAdminService(WebFilmDbContext context)
+    public EpisodeAdminService(WebFilmDbContext context, ILogger<EpisodeAdminService> logger)
     {
         _context = context;
+        _logger = logger;
     }
 
     public Task<EpisodeFormViewModel> CreateFormAsync(int movieId)
@@ -36,6 +38,7 @@ public class EpisodeAdminService : IEpisodeAdminService
         });
 
         await _context.SaveChangesAsync();
+        _logger.LogInformation("Created episode {EpisodeTitle} for movie {MovieId}", model.Title, model.MovieId);
         return new AdminOperationResult(true, "Đã thêm tập phim thành công!");
     }
 
@@ -49,3 +52,4 @@ public class EpisodeAdminService : IEpisodeAdminService
         return videoUrl;
     }
 }
+

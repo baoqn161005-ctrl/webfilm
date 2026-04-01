@@ -8,10 +8,12 @@ namespace webfilm.Services.Users;
 public class UserAdminService : IUserAdminService
 {
     private readonly WebFilmDbContext _context;
+    private readonly ILogger<UserAdminService> _logger;
 
-    public UserAdminService(WebFilmDbContext context)
+    public UserAdminService(WebFilmDbContext context, ILogger<UserAdminService> logger)
     {
         _context = context;
+        _logger = logger;
     }
 
     public Task<List<User>> GetAllAsync()
@@ -56,6 +58,7 @@ public class UserAdminService : IUserAdminService
         });
 
         await _context.SaveChangesAsync();
+        _logger.LogInformation("Created user {Email}", model.Email);
         return new AdminOperationResult(true, "Thêm thành viên thành công!");
     }
 
@@ -77,6 +80,7 @@ public class UserAdminService : IUserAdminService
         user.Avatar = model.Avatar;
         user.Role = model.Role;
         await _context.SaveChangesAsync();
+        _logger.LogInformation("Updated user {UserId}", id);
 
         return new AdminOperationResult(true, "Cập nhật người dùng thành công!");
     }
@@ -91,6 +95,8 @@ public class UserAdminService : IUserAdminService
 
         _context.Users.Remove(user);
         await _context.SaveChangesAsync();
+        _logger.LogInformation("Deleted user {UserId}", id);
         return new AdminOperationResult(true, "Đã xóa người dùng thành công!");
     }
 }
+

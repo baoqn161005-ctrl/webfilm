@@ -1,9 +1,9 @@
-@model webfilm.ViewModels.Admin.EpisodeFormViewModel
+﻿@model webfilm.ViewModels.Admin.EpisodeFormViewModel
 
 <div class="container mt-4">
     <div class="card shadow border-info">
         <div class="card-header bg-info text-white">
-            <h4>Th�m Link Phim / T?p Phim</h4>
+            <h4>Thêm Link Phim / Tập Phim</h4>
         </div>
         <div class="card-body">
             <form asp-action="Create" method="post">
@@ -11,33 +11,33 @@
                 <input asp-for="MovieId" type="hidden" />
 
                 <div class="mb-3">
-                    <label class="form-label">T�n t?p / T�n Server</label>
-                    <input asp-for="Title" class="form-control" placeholder="V� d?: T?p 1, Full HD, Server VIP..." required />
+                    <label class="form-label">Tên tập / Tên Server</label>
+                    <input asp-for="Title" class="form-control" placeholder="Ví dụ: Tập 1, Full HD, Server VIP..." required />
                 </div>
 
                 <div class="mb-3">
-                    <label class="form-label">�u?ng d?n Video</label>
-                    <textarea asp-for="VideoUrl" class="form-control" rows="3" placeholder="D�n link YouTube ho?c link tr?c ti?p v�o d�y..."></textarea>
-                    <small class="text-muted">H? th?ng t? h? tr? link YouTube thu?ng v� link Embed.</small>
+                    <label class="form-label">Đường dẫn Video</label>
+                    <textarea asp-for="VideoUrl" class="form-control" rows="3" placeholder="Dán link YouTube hoặc link trực tiếp vào đây..."></textarea>
+                    <small class="text-muted">Hệ thống tự hỗ trợ link YouTube thường và link Embed.</small>
                 </div>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label class="form-label">Th? t? hi?n th?</label>
+                        <label class="form-label">Thứ tự hiển thị</label>
                         <input asp-for="OrderNum" class="form-control" type="number" />
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label">Lo?i Server</label>
+                        <label class="form-label">Loại Server</label>
                         <select asp-for="ServerName" class="form-control">
                             <option value="YouTube">YouTube</option>
                             <option value="Dailymotion">Dailymotion</option>
-                            <option value="Embed">Embed Kh�c</option>
+                            <option value="Embed">Embed Khác</option>
                         </select>
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary">Luu Link</button>
-                <a asp-controller="Movies" asp-action="Details" asp-route-id="@Model.MovieId" class="btn btn-secondary">H?y</a>
+                <button type="submit" class="btn btn-primary">Lưu Link</button>
+                <a asp-controller="Movies" asp-action="Details" asp-route-id="@Model.MovieId" class="btn btn-secondary">Hủy</a>
             </form>
         </div>
     </div>

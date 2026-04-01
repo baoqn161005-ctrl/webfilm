@@ -10,10 +10,12 @@ namespace webfilm.Controllers.Admin;
 public class GenresController : AppController
 {
     private readonly IGenreAdminService _genreAdminService;
+    private readonly ILogger<GenresController> _logger;
 
-    public GenresController(IGenreAdminService genreAdminService)
+    public GenresController(IGenreAdminService genreAdminService, ILogger<GenresController> logger)
     {
         _genreAdminService = genreAdminService;
+        _logger = logger;
     }
 
     [Route("Admin/ManageGenres")]
@@ -37,7 +39,7 @@ public class GenresController : AppController
     {
         if (!ModelState.IsValid)
         {
-            return ErrorJson("D? li?u kh�ng h?p l?, ki?m tra l?i nh�!");
+            return ErrorJson("Dữ liệu không hợp lệ, kiểm tra lại nhé!");
         }
 
         var result = await _genreAdminService.CreateAsync(model);
@@ -59,18 +61,29 @@ public class GenresController : AppController
     [Route("Admin/EditGenre/{id:int}")]
     public async Task<IActionResult> Edit(int id, GenreFormViewModel model)
     {
-        if (id != model.Id) return ErrorJson("ID kh�ng kh?p!");
-        if (!ModelState.IsValid) return ErrorJson("D? li?u kh�ng h?p l?, ki?m tra l?i nh�!");
+        if (id != model.Id) return ErrorJson("ID không khớp!");
+        if (!ModelState.IsValid) return ErrorJson("Dữ liệu không hợp lệ, kiểm tra lại nhé!");
 
         var result = await _genreAdminService.UpdateAsync(id, model);
         return result.Success ? SuccessJson(result.Message) : ErrorJson(result.Message);
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     [Route("Admin/DeleteGenre/{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
         var result = await _genreAdminService.DeleteAsync(id);
+        if (result.Success)
+        {
+            _logger.LogInformation("Admin deleted genre {GenreId}", id);
+        }
+        else
+        {
+            _logger.LogWarning("Admin failed to delete genre {GenreId}: {Message}", id, result.Message);
+        }
+
         return result.Success ? SuccessJson(result.Message) : ErrorJson(result.Message);
     }
 }
+

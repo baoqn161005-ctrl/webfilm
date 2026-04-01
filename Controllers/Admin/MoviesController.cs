@@ -14,12 +14,18 @@ public class MoviesController : AppController
     private readonly WebFilmDbContext _context;
     private readonly IMovieAdminService _movieAdminService;
     private readonly IMovieFilterService _movieFilterService;
+    private readonly ILogger<MoviesController> _logger;
 
-    public MoviesController(WebFilmDbContext context, IMovieAdminService movieAdminService, IMovieFilterService movieFilterService)
+    public MoviesController(
+        WebFilmDbContext context,
+        IMovieAdminService movieAdminService,
+        IMovieFilterService movieFilterService,
+        ILogger<MoviesController> logger)
     {
         _context = context;
         _movieAdminService = movieAdminService;
         _movieFilterService = movieFilterService;
+        _logger = logger;
     }
 
     public async Task<IActionResult> Index(string[] genres, int[] years, string[] types, string searchString, string[] countries, int page = 1)
@@ -101,19 +107,26 @@ public class MoviesController : AppController
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Failed to create movie");
             return ErrorJson("Loi he thong: " + ex.Message);
         }
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Route("Admin/DeleteMovieDirect/{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
         var movie = await _context.Movies.FindAsync(id);
-        if (movie != null)
+        if (movie == null)
         {
-            _context.Movies.Remove(movie);
-            await _context.SaveChangesAsync();
+            return ErrorJson("Khong tim thay phim!");
         }
-        return RedirectToAction(nameof(Index));
+
+        _context.Movies.Remove(movie);
+        await _context.SaveChangesAsync();
+        _logger.LogInformation("Deleted movie {MovieId} via direct delete action", id);
+        return SuccessJson("Da xoa phim thanh cong!");
     }
 
     public async Task<IActionResult> Edit(int? id)
@@ -146,6 +159,7 @@ public class MoviesController : AppController
         }
         catch (Exception ex)
         {
+            _logger.LogError(ex, "Failed to update movie {MovieId}", id);
             return ErrorJson("Loi he thong: " + ex.Message);
         }
     }

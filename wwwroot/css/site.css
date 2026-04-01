@@ -1,4 +1,4 @@
-html {
+﻿html {
   font-size: 14px;
   position: relative;
   min-height: 100%;
@@ -11,148 +11,18 @@ html {
 }
 
 body {
-  background-color: #121212; /* Nền tối cho web phim */
-  color: #ccc;
+  min-height: 100vh;
 }
 
-/* 2. Giữ lại cái này để các nút bấm không bị viền xanh xấu xí khi click */
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #ff9800;
+a {
+  color: inherit;
 }
 
-/* Card bao quanh */
-/* --- Cấu trúc cơ bản của Movie Card --- */
-.movie-card {
-    background: #111; /* Nền tối chuẩn web phim */
-    border-radius: 12px; /* Bo góc đẹp */
-    overflow: hidden; /* Bắt buộc: Giữ ảnh không tràn ra ngoài bo góc */
-    position: relative; /* Bắt buộc: Làm gốc để định vị các thành phần bên trong */
-    border: 1px solid #222; /* Viền mờ tạo độ nổi */
-    transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94); /* Hiệu ứng mượt mà */
-    height: 100%; /* Đảm bảo card luôn cao hết grid */
-    z-index: 1;
-}
-
-.movie-card-link {
-    text-decoration: none; /* Bỏ gạch chân của liên kết */
-    display: block; /* Lấp đầy card */
-    color: #fff; /* Chữ mặc định màu trắng */
-}
-
-/* --- Khung ảnh và Hiệu ứng Poster --- */
-.movie-poster {
-    position: relative; /* Gốc định vị cho badge và title-bar */
-    aspect-ratio: 2/3; /* Tỉ lệ vàng cho poster, giúp tất cả các card bằng nhau */
-    overflow: hidden; /* Giữ ảnh không tràn ra khi phóng to */
-    background: #1a1a1a; /* Nền mờ khi chưa load ảnh */
-}
-
-.movie-poster img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover; /* CỰC KỲ QUAN TRỌNG: Cắt ảnh vừa khít khung, không bị méo */
-    transition: transform 0.5s ease; /* Hiệu ứng phóng to poster mượt */
-}
-
-/* --- Các Nhãn (Badge) --- */
-.badge-top, .badge-bottom {
-    position: absolute; /* Định vị tuyệt đối đè lên ảnh */
-    padding: 3px 10px;
-    border-radius: 4px;
-    font-size: 11px;
-    font-weight: bold;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    z-index: 10; /* Nằm trên ảnh và title-bar */
-}
-
-/* Badge trên trái (Tập mới, HD...) */
-.badge-top {
-    top: 12px;
-    left: 12px;
-    background: linear-gradient(135deg, #ff4500, #ff8c00); /* Gradient cam nổi bật */
-    color: #fff;
-    box-shadow: 0 4px 8px rgba(255, 69, 0, 0.4);
-}
-
-/* Badge dưới phải (Phim Bộ/Lẻ) - nằm ngay trên thanh tiêu đề */
-.badge-bottom {
-    bottom: 12px;
-    right: 12px;
-    background: rgba(0, 0, 0, 0.7); /* Nền đen mờ */
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-/* --- Thanh Tiêu đề --- */
-.movie-title-bar {
-    position: absolute; /* Bắt buộc: Nằm dưới cùng trên ảnh */
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.7) 50%, rgba(0,0,0,0) 100%); /* Nền mờ dần */
-    padding: 15px 12px 10px; /* Căn chỉnh chữ */
-    color: #fff;
-    font-size: 15px;
-    font-weight: 600;
-    text-align: center;
-    z-index: 5; /* Nằm dưới badge but trên ảnh */
-}
-
-/* Hỗ trợ .text-truncate của Bootstrap nếu chưa cài đặt */
-.text-truncate {
-    display: block;
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.movie-title-bar .text-truncate {
-    margin-bottom: 2px;
-}
-
-.movie-title-bar small {
-    display: block; /* Năm nằm hàng dưới */
-    font-weight: 400;
-    font-size: 12px;
-}
-
-/* --- Hiệu ứng Play khi Hover --- */
-.play-icon {
-    position: absolute; /* Định vị tuyệt đối ở giữa card */
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%) scale(0.5); /* Căn giữa và nhỏ hơn mặc định */
-    font-size: 5rem; /* Biểu tượng lớn */
-    color: rgba(255, 255, 255, 0.9);
-    opacity: 0; /* Ẩn mặc định */
-    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Hiệu ứng "pop" khi hiện */
-    z-index: 20; /* Nằm trên cùng */
-}
-
-/* Biểu tượng play hình tròn điền đầy */
-.play-icon i {
-    text-shadow: 0 4px 15px rgba(0, 0, 0, 0.6); /* Bóng đổ cho biểu tượng play */
-}
-
-/* --- Trạng thái Hover của toàn bộ Card --- */
-.movie-card:hover {
-    transform: translateY(-8px); /* Nhích nhẹ card lên */
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8); /* Thêm độ sâu (bóng đổ) */
-    z-index: 2;
-}
-
-.movie-card:hover .movie-poster img {
-    transform: scale(1.1); /* Phóng to poster nhẹ */
-}
-
-.movie-card:hover .play-icon {
-    opacity: 1; /* Hiện biểu tượng play */
-    transform: translate(-50%, -50%) scale(1); /* Phóng to nhẹ và căn giữa */
-}
-
-/* Làm mờ thanh tiêu đề một chút để nổi bật biểu tượng play */
-.movie-card:hover .movie-title-bar {
-    opacity: 0.9;
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus,
+.form-select:focus {
+  box-shadow: 0 0 0 0.12rem rgba(255, 255, 255, 0.12), 0 0 0 0.28rem rgba(245, 93, 62, 0.26);
 }

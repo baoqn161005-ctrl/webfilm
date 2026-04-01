@@ -10,10 +10,17 @@ namespace webfilm.Services.Movies;
 public class MovieAdminService : IMovieAdminService
 {
     private readonly WebFilmDbContext _context;
+    private readonly IFileStorageService _fileStorageService;
+    private readonly ILogger<MovieAdminService> _logger;
 
-    public MovieAdminService(WebFilmDbContext context)
+    public MovieAdminService(
+        WebFilmDbContext context,
+        IFileStorageService fileStorageService,
+        ILogger<MovieAdminService> logger)
     {
         _context = context;
+        _fileStorageService = fileStorageService;
+        _logger = logger;
     }
 
     public async Task<MovieFormViewModel> CreateFormAsync()
@@ -31,7 +38,7 @@ public class MovieAdminService : IMovieAdminService
 
         if (movie == null) return null;
 
-        var selectedGenreIds = movie.Genres?.Select(g => g.Id).ToArray() ?? Array.Empty<int>();
+        var selectedGenreIds = movie.Genres.Select(g => g.Id).ToArray();
 
         return new MovieFormViewModel
         {
@@ -61,10 +68,11 @@ public class MovieAdminService : IMovieAdminService
     {
         var movie = new Movie();
         MapMovieFields(movie, model);
+        movie.PosterUrl = ResolvePosterUrl(model, null);
 
         if (model.PosterFile != null && model.PosterFile.Length > 0)
         {
-            movie.PosterUrl = await SavePosterAsync(model.PosterFile);
+            movie.PosterUrl = await _fileStorageService.SavePosterAsync(model.PosterFile);
         }
 
         movie.Genres = new List<Genre>();
@@ -72,6 +80,7 @@ public class MovieAdminService : IMovieAdminService
 
         _context.Movies.Add(movie);
         await _context.SaveChangesAsync();
+        _logger.LogInformation("Created movie {MovieTitle}", movie.Title);
         return movie;
     }
 
@@ -81,23 +90,20 @@ public class MovieAdminService : IMovieAdminService
             .Include(m => m.Genres)
             .FirstOrDefaultAsync(m => m.Id == id);
 
-        if (movie == null) return false;
+        if (movie == null)
+        {
+            _logger.LogWarning("Movie {MovieId} not found for update", id);
+            return false;
+        }
 
         MapMovieFields(movie, model);
+        movie.PosterUrl = await ResolvePosterUrlAsync(model, movie.PosterUrl);
 
-        if (model.PosterFile != null && model.PosterFile.Length > 0)
-        {
-            movie.PosterUrl = await SavePosterAsync(model.PosterFile);
-        }
-        else if (!string.IsNullOrWhiteSpace(model.PosterUrl))
-        {
-            movie.PosterUrl = model.PosterUrl;
-        }
-
-        movie.Genres?.Clear();
+        movie.Genres.Clear();
         await SyncGenresAsync(movie, model.SelectedGenreIds);
 
         await _context.SaveChangesAsync();
+        _logger.LogInformation("Updated movie {MovieId}", id);
         return true;
     }
 
@@ -106,7 +112,6 @@ public class MovieAdminService : IMovieAdminService
         movie.Title = model.Title;
         movie.Slug = string.IsNullOrWhiteSpace(model.Slug) ? HomeController.GenerateSlug(model.Title) : model.Slug;
         movie.Description = model.Description;
-        movie.PosterUrl = model.PosterUrl;
         movie.TrailerUrl = model.TrailerUrl;
         movie.Year = model.Year;
         movie.Duration = model.Duration;
@@ -121,6 +126,41 @@ public class MovieAdminService : IMovieAdminService
         movie.TotalEpisodes = model.TotalEpisodes;
     }
 
+    private async Task<string?> ResolvePosterUrlAsync(MovieFormViewModel model, string? currentPosterUrl)
+    {
+        if (model.PosterFile != null && model.PosterFile.Length > 0)
+        {
+            return await _fileStorageService.SavePosterAsync(model.PosterFile);
+        }
+
+        return ResolvePosterUrl(model, currentPosterUrl);
+    }
+
+    private static string? ResolvePosterUrl(MovieFormViewModel model, string? currentPosterUrl)
+    {
+        if (string.IsNullOrWhiteSpace(model.PosterUrl))
+        {
+            return currentPosterUrl;
+        }
+
+        var normalizedPosterUrl = model.PosterUrl.Trim();
+        if (normalizedPosterUrl.Length > 500)
+        {
+            throw new InvalidOperationException("URL poster quá dài. Vui lòng dùng URL ngắn hơn 500 ký tự.");
+        }
+
+        var isAbsoluteUrl = Uri.TryCreate(normalizedPosterUrl, UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+
+        var isLocalAppPath = normalizedPosterUrl.StartsWith('/');
+        if (!isAbsoluteUrl && !isLocalAppPath)
+        {
+            throw new InvalidOperationException("URL poster không hợp lệ. Hãy dùng đường dẫn bắt đầu bằng http://, https:// hoặc /uploads/...");
+        }
+
+        return normalizedPosterUrl;
+    }
+
     private async Task SyncGenresAsync(Movie movie, int[]? genreIds)
     {
         foreach (var genreId in genreIds ?? Array.Empty<int>())
@@ -128,7 +168,7 @@ public class MovieAdminService : IMovieAdminService
             var genre = await _context.Genres.FindAsync(genreId);
             if (genre != null)
             {
-                movie.Genres?.Add(genre);
+                movie.Genres.Add(genre);
             }
         }
     }
@@ -144,23 +184,5 @@ public class MovieAdminService : IMovieAdminService
             Text = g.Name,
             Selected = selected.Contains(g.Id)
         }).ToList();
-    }
-
-    private static async Task<string> SavePosterAsync(IFormFile posterFile)
-    {
-        string fileName = Guid.NewGuid() + Path.GetExtension(posterFile.FileName);
-        string folderPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "posters");
-
-        if (!Directory.Exists(folderPath))
-        {
-            Directory.CreateDirectory(folderPath);
-        }
-
-        string filePath = Path.Combine(folderPath, fileName);
-
-        using var stream = new FileStream(filePath, FileMode.Create);
-        await posterFile.CopyToAsync(stream);
-
-        return "/uploads/posters/" + fileName;
     }
 }

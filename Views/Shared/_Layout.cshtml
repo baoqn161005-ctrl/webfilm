@@ -1,687 +1,531 @@
-<!DOCTYPE html>
+Ôªø<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - PhimMoi Pro</title>
+    <title>@ViewData["Title"] - PhimPro</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/WEBFILM.styles.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
-    
+
     <style>
-            /* Reset & N?n */
-            body {
-                    background-color: #121212;
-                    color: #ccc;
-                    margin: 0;
-                }
-
-            .motchill-header {
-                    background-color: #222;
-                    border-top: 3px solid #e50914;
-                }
-            /* Logo */
-            .motchill-logo {
-                    text-decoration: none;
-                    display: inline-block;
-                    line-height: 1;
-                }
-
-            .logo-sub {
-                    font-size: 10px;
-                    letter-spacing: 5px;
-                    color: #888;
-                    border-top: 1px solid #444;
-                    margin-top: 5px;
-                    text-align: center;
-                }
-
-            /* Thanh Search */
-            /* Container b?c ngo‡i c˘ng d? can gi?a */
-            .header-search-container {
-                width: 400px;
-                display: flex;
-                justify-content: center;
-                /* Can gi?a theo chi?u ngang */
-                padding: 0 20px;
-            }
-            .search-suggestions-box {
-                position: absolute;
-                top: 100%;
-                left: 0;
-                width: 100%;
-                background: #1a1a1a;
-                border: 1px solid #333;
-                z-index: 1000;
-                border-radius: 0 0 8px 8px;
-                box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
-            }
-            .suggestion-item {
-                display: flex;
-                align-items: center;
-                padding: 8px;
-                color: white;
-                text-decoration: none;
-                border-bottom: 1px solid #222;
-            }
-
-            .suggestion-item:hover {
-                background: #333;
-            }
-            .suggestion-item img {
-                width: 40px;
-                height: 55px;
-                object-fit: cover;
-                border-radius: 4px;
-                margin-right: 12px;
-            }
-            .suggestion-info .s-title {
-                display: block;
-                font-size: 14px;
-                font-weight: bold;
-            }
-
-            .suggestion-info .s-year {
-                font-size: 12px;
-                color: #888;
-            }
-
-            /* Form search chÌnh */
-            .search-form-header {
-                display: flex;
-                width: 100%;
-                max-width: 500px;
-                /* –? d‡i v?a ph?i */
-                background: rgba(255, 255, 255, 0.1);
-                /* N?n m? c?c sang */
-                border: 1px solid rgba(255, 255, 255, 0.2);
-                border-radius: 50px;
-                /* Bo trÚn ki?u viÍn thu?c */
-                overflow: hidden;
-                transition: 0.3s;
-            }
-            /* Hi?u ?ng khi b?m v‡o Ù search */
-            .search-form-header:focus-within {
-                border-color: #ff9800;
-                background: rgba(255, 255, 255, 0.15);
-                box-shadow: 0 0 10px rgba(255, 152, 0, 0.2);
-            }
-
-            /* ‘ nh?p li?u */
-            .search-input-header {
-                flex: 1;
-                background: transparent;
-                border: none;
-                padding: 8px 20px;
-                color: white;
-                outline: none;
-                font-size: 14px;
-            }
-
-            .search-input-header::placeholder {
-                color: #aaa;
-            }
-            /* N˙t tÏm ki?m */
-            .search-btn-header {
-                background: transparent;
-                border: none;
-                color: #ff9800;
-                /* M‡u cam thuong hi?u */
-                padding: 0 15px;
-                cursor: pointer;
-                font-size: 18px;
-                transition: 0.3s;
-            }
-
-            .search-btn-header:hover {
-                color: white;
-                transform: scale(1.1);
-            }
-            /* Bookmark */
-            .btn-bookmark {
-                background: #333;
-                    color: white;
-                    text-decoration: none;
-                padding: 8px 15px;
-                    border-radius: 4px;
-                    display: inline-flex;
-                    align-items: center;
-                height: 40px;
-                    /* B?ng chi?u cao v?i Ù search d? th?ng h‡ng */
-            }
-            .header-top .btn-bookmark {
-                background: rgba(255,255,255,0.1);
-                padding: 8px 15px;
-                border-radius: 5px;
-                font-size: 14px;
-                transition: 0.3s;
-            }
-            .header-top .btn-bookmark:hover {
-                background: rgba(255,255,255,0.2);
-            }
-
-            /* Auth dropdown */
-            .auth-section .dropdown-toggle::after {
-                display: none; /* ?n c·i mui tÍn tam gi·c n?u mu?n g?n */
-            }
-
-            .auth-section img {
-                object-fit: cover;
-            }
-
-            /* T˘y ch?nh Modal */
-            #loginModal .modal-content {
-                border-radius: 15px;
-                background: #141414; /* M‡u n?n t?i s‚u */
-            }
-
-            #loginModal .btn-lg {
-                font-size: 16px;
-                border-radius: 8px;
-                transition: transform 0.2s;
-            }
-
-            #loginModal .btn-lg:hover {
-                transform: scale(1.02); /* Hi?u ?ng phÛng to nh? khi di chu?t */
-            }
-
-            /* N˙t tho·t ? Header */
-            .auth-section .btn-outline-light {
-                border-color: rgba(255,255,255,0.3);
-                font-size: 13px;
-            }
-
-            .auth-section .btn-outline-light:hover {
-                background: #ffffff;
-                border-color: #e50914;
-            }
-
-            /* Flex & Responsive */
-            .flex-nowrap {
-                flex-wrap: nowrap !important;
-            }
-            .flex-grow-1 {
-                flex-grow: 1 !important;
-            }
-
-            @@media (max-width: 576px) {
-                .search-note {
-                    display: none;
-                }
-                .motchill-logo span {
-                    font-size: 1.2rem !important;
-                }
-            }
-            .col-auto {
-                padding-left: 5px !important;
-                padding-right: 5px !important;
-            }
-
-            /* Menu t?ng 2 */
-            .header-nav {
-                    background-color: #1a1a1a;
-                    border-bottom: 1px solid #333;
-                }
-
-            .header-nav .nav {
-                    display: flex;
-                    flex-wrap: nowrap;
-                    justify-content: center;
-                    padding: 0;
-                    margin: 0;
-                    list-style: none;
-                }
-            .header-nav .nav-item {
-                display: block;
-            }
-            .header-nav .nav-link {
-                color: #fff;
-                text-transform: uppercase;
-                /* Ch? hoa cho gi?ng Motchill */
-                font-size: 13px;
-                font-weight: bold;
-                padding: 12px 20px !important;
-                /* Tang padding ngang (20px) d? c·c m?c thua d?u ra */
-                transition: 0.3s;
-                white-space: nowrap;
-            }
-
-            .header-nav .nav-link:hover,
-                .header-nav .nav-link.active {
-                    color: #ff9800;
-                    background: rgba(255, 255, 255, 0.05);
-                }
-            .motchill-dropdown {
-                    position: relative;
-                }
-
-            .motchill-dropdown .dropdown-menu {
-                    background-color: #222;
-                    border: 1px solid #444;
-                    border-top: 2px solid #ff9800;
-                    margin-top: 0;
-                }
-            .motchill-dropdown .dropdown-item {
-                    color: #ccc;
-                    padding: 8px 15px;
-                    font-size: 13px;
-                    transition: 0.2s;
-                }
-
-            .motchill-dropdown .dropdown-item:hover {
-                    background-color: #333;
-                    color: #ff9800;
-                }
-            @@media (min-width: 992px) {
-                .motchill-dropdown:hover .dropdown-menu {
-                    display: block;
-                    visibility: visible;
-                    opacity: 1;
-                    transform: translateY(0);
-                    transition: all 0.3s ease;
-                }
-
-                .motchill-dropdown .dropdown-menu {
-                display: block;
-                visibility: hidden;
-                opacity: 0;
-                transform: translateY(10px);
-                }
-            }
-
-            .dropdown-toggle::after {
-                vertical-align: middle; /* Cho c·i mui tÍn tam gi·c nÛ c‚n d?i */
-                color: #ccc;
-            }
-            .dropdown-item:hover {
-                background-color: #f8f9fa; /* Hi?u ?ng hover cho d?p */
-            }
-
-                /* Footer */
-            .motchill-footer {
-                background-color: #1a1a1a;
-                color: #f6f5f5;
-                margin-top: 50px;
-                border-top: 1px solid #333;
-                }
-            /* Ch?nh m‡u ch? small trong footer */
-            .motchill-footer .text-muted {
-                color: #fff !important;
-            }
-
-            .card .text-muted {
-                color: #ccc !important;
-            }
-
-            .footer-title {
-                color: #e11e1e;
-                text-transform: uppercase;
-                font-size: 14px;
-                font-weight: bold;
-                margin-bottom: 20px;
-                position: relative;
-                padding-bottom: 10px;
-            }
-            .footer-title::after {
-            content: "";
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            width: 40px;
-            height: 2px;
-            background-color: #ff9800;
-                /* G?ch ch‚n m‡u cam */
+        .wf-header {
+            position: sticky;
+            top: 0;
+            z-index: 1100;
+            backdrop-filter: blur(18px);
+            background: rgba(4, 10, 18, 0.82);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
-        /* LiÍn k?t trong Footer */
-        .footer-links li {
-            margin-bottom: 10px;
+        .wf-topbar {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-height: 82px;
         }
-
-        .footer-links a {
-            color: #fff;
+        .wf-brand {
+            display: inline-flex;
+            flex-direction: column;
             text-decoration: none;
-            font-size: 14px;
-            transition: 0.3s;
         }
-
-        .footer-links a:hover {
-            color: #ff9800;
-            padding-left: 5px;
-                /* Hi?u ?ng d?y nh? khi hover */
+        .wf-brand-main {
+            font-family: var(--wf-font-heading);
+            font-size: 1.85rem;
+            letter-spacing: -0.06em;
+            font-weight: 700;
         }
-
-        /* Icons m?ng x„ h?i */
-        .social-icons a {
-            font-size: 20px;
-            color: #eee9e9;
-            transition: 0.3s;
+        .wf-brand-main span:last-child { color: var(--wf-primary-strong); }
+        .wf-brand-sub {
+            color: var(--wf-text-muted);
+            font-size: 0.7rem;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
         }
-        .social-icons a:hover {
-            color: #ff9800;
+        .wf-search {
+            position: relative;
+            flex: 1;
+            max-width: 540px;
+        }
+        .wf-search-form {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.3rem 0.4rem 0.3rem 1rem;
+            border-radius: 999px;
+            border: 1px solid var(--wf-border);
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .wf-search-form:focus-within {
+            border-color: rgba(255, 123, 73, 0.4);
+            box-shadow: 0 0 0 0.24rem rgba(255, 123, 73, 0.14);
+        }
+        .wf-search-form input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: var(--wf-text);
+        }
+        .wf-search-form input::placeholder { color: var(--wf-text-muted); }
+        .wf-search-btn {
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            color: #fff;
+            background: linear-gradient(135deg, var(--wf-primary), var(--wf-primary-strong));
+        }
+        .wf-search-suggestions {
+            position: absolute;
+            top: calc(100% + 10px);
+            left: 0;
+            right: 0;
+            display: none;
+            background: rgba(12, 22, 36, 0.98);
+            border: 1px solid var(--wf-border);
+            border-radius: 20px;
+            box-shadow: var(--wf-shadow-card);
+            overflow: hidden;
+        }
+        .wf-search-suggestions.is-open { display: block; }
+        .wf-suggestion-item {
+            display: grid;
+            grid-template-columns: 52px 1fr;
+            gap: 0.8rem;
+            align-items: center;
+            padding: 0.8rem 1rem;
+            text-decoration: none;
+            color: var(--wf-text);
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+        .wf-suggestion-item:last-child { border-bottom: none; }
+        .wf-suggestion-item:hover { background: rgba(255, 255, 255, 0.04); }
+        .wf-suggestion-item img {
+            width: 52px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+        .wf-suggestion-state {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            color: var(--wf-text-soft);
+        }
+        .wf-suggestion-state i {
+            color: var(--wf-accent);
+        }
+        .wf-nav-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.2rem 0 1rem;
+        }
+        .wf-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .wf-nav-links .nav-link {
+            color: var(--wf-text-soft);
+            padding: 0.7rem 1rem !important;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+        .wf-nav-links .nav-link:hover,
+        .wf-nav-links .nav-link.active {
+            color: #fff;
+            background: rgba(255, 123, 73, 0.12);
+        }
+        .wf-auth-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .wf-user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            padding: 0.65rem 0.9rem;
+            border-radius: 999px;
+            text-decoration: none;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid var(--wf-border);
+            color: var(--wf-text);
+        }
+        .wf-mobile-toggle {
+            display: none;
+            border: 1px solid var(--wf-border);
+            color: var(--wf-text);
+            background: rgba(255,255,255,0.06);
+            border-radius: 14px;
+            width: 46px;
+            height: 46px;
+        }
+        .wf-mobile-menu {
+            display: none;
+            padding: 0 0 1rem;
+        }
+        .wf-mobile-menu.is-open { display: block; }
+        .wf-mobile-links {
+            display: grid;
+            gap: 0.65rem;
+        }
+        .wf-mobile-links a {
+            padding: 0.9rem 1rem;
+            border-radius: 16px;
+            text-decoration: none;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--wf-border);
+            color: var(--wf-text);
+            font-weight: 700;
+        }
+        .wf-footer {
+            margin-top: 4rem;
+            border-top: 1px solid var(--wf-border);
+            background:
+                radial-gradient(circle at top center, rgba(255, 123, 73, 0.12), transparent 38%),
+                rgba(4, 10, 18, 0.88);
+        }
+        .wf-footer-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1fr 1fr;
+            gap: 2rem;
+            padding: 3rem 0 2.5rem;
+        }
+        .wf-footer-title {
+            margin: 0 0 1rem;
+            font-family: var(--wf-font-heading);
+            font-size: 1rem;
+        }
+        .wf-footer-lead {
+            max-width: 40ch;
+        }
+        .wf-footer-stat {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            margin-top: 1rem;
+            padding: 0.65rem 0.9rem;
+            border-radius: 999px;
+            color: var(--wf-text);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--wf-border);
+        }
+        .wf-footer-links {
+            display: grid;
+            gap: 0.75rem;
+        }
+        .wf-footer-links a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            text-decoration: none;
+            color: var(--wf-text-soft);
+        }
+        .wf-footer-links a:hover { color: var(--wf-accent); }
+        .wf-footer-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0 0 1.4rem;
+            color: var(--wf-text-muted);
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        .wf-footer-social {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .wf-footer-social a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            color: var(--wf-text);
+            text-decoration: none;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--wf-border);
+        }
+        .wf-footer-social a:hover {
+            color: #fff;
+            background: rgba(255, 123, 73, 0.14);
+        }
+        .wf-auth-modal .modal-content {
+            border: 1px solid var(--wf-border);
+            border-radius: 28px;
+            background: rgba(10, 18, 31, 0.98);
+            box-shadow: var(--wf-shadow-card);
+        }
+        .wf-auth-modal .form-control,
+        .wf-auth-modal .input-group-text {
+            background: rgba(255,255,255,0.06);
+            color: var(--wf-text);
+            border-color: var(--wf-border);
+        }
+        @@media (max-width: 991px) {
+            .wf-search { max-width: none; }
+            .wf-nav-wrap { display: none; }
+            .wf-mobile-toggle { display: inline-flex; align-items: center; justify-content: center; }
+            .wf-topbar { flex-wrap: wrap; padding: 1rem 0; }
+            .wf-search { order: 3; flex-basis: 100%; }
+            .wf-footer-grid { grid-template-columns: 1fr; }
+            .wf-footer-bottom { flex-direction: column; align-items: start; }
+        }
+        @@media (max-width: 767px) {
+            .wf-auth-actions .wf-btn-secondary { display: none; }
+            .wf-user-chip span:last-child { display: none; }
         }
     </style>
 </head>
-
 <body>
-    <header class="motchill-header">
-        <div class="header-top py-3">
-            <div class="container">
-                <div class="row align-items-center justify-content-center flex-nowrap py-3" style="gap: 15px;">
+    <header class="wf-header">
+        <div class="wf-shell">
+            <div class="wf-topbar">
+                <a class="wf-brand" asp-controller="Home" asp-action="Index">
+                    <div class="wf-brand-main"><span>PHIM</span><span>PRO</span></div>
+                    <div class="wf-brand-sub">xem phim m·ªói ng√†y</div>
+                </a>
 
-                    <div class="col-auto">
-                        <a class="navbar-brand motchill-logo m-0" asp-controller="Home" asp-action="Index">
-                            <div class="logo-main">
-                                <span class="text-white fw-bold fs-2">PHIM</span><span class="text-danger fw-bold fs-2">PRO</span>
-                            </div>
-                            <div class="logo-sub">PHIM ONLINE</div>
-                        </a>
-                    </div>
+                <div class="wf-search">
+                    <form asp-controller="Home" asp-action="Index" method="get" class="wf-search-form" id="mainSearchForm">
+                        <i class="bi bi-search text-secondary"></i>
+                        <input type="text" name="searchString" id="searchInput" placeholder="T√¨m phim, di·ªÖn vi√™n, ƒë·∫°o di·ªÖn..." autocomplete="off">
+                        <button type="submit" class="wf-search-btn"><i class="bi bi-arrow-up-right"></i></button>
+                    </form>
+                    <div id="searchSuggestions" class="wf-search-suggestions"></div>
+                </div>
 
-                    <div class="col-auto">
-                        <div class="search-container-header" style="position: relative;">
-                            <form asp-controller="Home" asp-action="Index" method="get" class="search-form-header" id="mainSearchForm">
-                                <input type="text" name="searchString" id="searchInput" class="search-input-header" placeholder="TÏm tÍn phim, di?n viÍn..." autocomplete="off">
-                                <button type="submit" class="search-btn-header">
-                                    <i class="bi bi-search"></i>
-                                </button>
-                            </form>
-                            <div id="searchSuggestions" class="search-suggestions-box d-none"></div>
-                        </div>
-                    </div>
-
-                    <div class="col-auto d-flex align-items-center" style="gap: 10px;">
-                        <div class="d-none d-md-block">
-                            <a asp-controller="Home" asp-action="MyBookmarks" class="btn-bookmark text-decoration-none">
-                                <i class="bi bi-bookmark-fill text-warning"></i> <span class="text-white">Bookmark</span>
+                <div class="wf-auth-actions ms-auto">
+                    <a asp-controller="Home" asp-action="MyBookmarks" class="wf-btn-secondary d-inline-flex">
+                        <i class="bi bi-bookmark-heart"></i> Watchlist
+                    </a>
+                    @if (!User.Identity?.IsAuthenticated == true)
+                    {
+                        <button type="button" class="wf-btn-primary border-0" data-bs-toggle="modal" data-bs-target="#loginModal">
+                            <i class="bi bi-person-circle"></i> ƒêƒÉng nh·∫≠p
+                        </button>
+                    }
+                    else
+                    {
+                        <div class="dropdown">
+                            <a class="wf-user-chip dropdown-toggle" href="#" role="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-stars text-warning"></i>
+                                <span>@User.Identity?.Name</span>
                             </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-lg mt-2">
+                                <li><a class="dropdown-item" asp-controller="Home" asp-action="Profile"><i class="bi bi-person me-2"></i>H·ªì s∆° c·ªßa t√¥i</a></li>
+                                <li><a class="dropdown-item" asp-controller="Home" asp-action="MyBookmarks"><i class="bi bi-bookmark me-2"></i>Watchlist</a></li>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index"><i class="bi bi-speedometer2 me-2"></i>Qu·∫£n tr·ªã</a></li>
+                                }
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" asp-controller="Auth" asp-action="Logout"><i class="bi bi-box-arrow-right me-2"></i>ƒêƒÉng xu·∫•t</a></li>
+                            </ul>
                         </div>
+                    }
+                    <button type="button" class="wf-mobile-toggle" id="mobileNavToggle">
+                        <i class="bi bi-list"></i>
+                    </button>
+                </div>
+            </div>
 
-                        <div class="auth-section ms-4 d-flex align-items-center" style="gap: 15px;">
-                            @if (!User.Identity?.IsAuthenticated == true)
-                            {
-                                <button type="button" class="btn btn-danger btn-sm px-3 fw-bold" data-bs-toggle="modal" data-bs-target="#loginModal">
-                                    <i class="bi bi-person-circle me-1"></i> –ang nh?p
-                                </button>
-                            }
-                            else
-                            {
-                                <div class="dropdown">
-                                    <a class="text-white fw-bold dropdown-toggle text-decoration-none d-flex align-items-center gap-2" 
-                                    href="#" role="button" id="userMenu" data-bs-toggle="dropdown" aria-expanded="false">
-                                        <i class="bi bi-person-fill text-danger fs-5"></i>
-                                        <span>@User.Identity?.Name</span>
-                                    </a>
+            <div class="wf-nav-wrap">
+                <nav class="wf-nav-links">
+                    <a class="nav-link active" asp-controller="Home" asp-action="Index">Trang ch·ªß</a>
+                    <a class="nav-link" asp-controller="Home" asp-action="Category">Kho phim</a>
+                    <a class="nav-link" asp-controller="Home" asp-action="Category" asp-route-types="phim-bo">Phim b·ªô</a>
+                    <a class="nav-link" asp-controller="Home" asp-action="Category" asp-route-types="phim-le">Phim l·∫ª</a>
+                    <a class="nav-link" asp-controller="Home" asp-action="Category" asp-route-types="phim-chieu-rap">Chi·∫øu r·∫°p</a>
+                    <a class="nav-link" asp-controller="Home" asp-action="Category" asp-route-types="phim-hoat-hinh">Ho·∫°t h√¨nh</a>
+                </nav>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="wf-chip"><i class="bi bi-fire"></i> M·ªõi c·∫≠p nh·∫≠t h·∫±ng ng√†y</span>
+                    <span class="wf-chip"><i class="bi bi-star"></i> Ch·ªçn l·ªçc theo ƒë√°nh gi√°</span>
+                </div>
+            </div>
 
-                                    <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userMenu">
-                                        <li class="px-3 py-2 border-bottom">
-                                            <small class="text-muted d-block">T‡i kho?n</small>
-                                            <strong>@User.Identity?.Name</strong>
-                                        </li>
-
-                                        @if (User.IsInRole("Admin"))
-                                        {
-                                            <li>
-                                                <a class="dropdown-item py-2" asp-controller="Admin" asp-action="Index">
-                                                    <i class="bi bi-speedometer2 me-2 text-primary"></i> Qu?n tr? Panel
-                                                </a>
-                                            </li>
-                                            <li><hr class="dropdown-divider"></li>
-                                        }
-
-                                        <li>
-                                            <a class="dropdown-item py-2" asp-controller="Home" asp-action="Profile">
-                                                <i class="bi bi-person-circle me-2"></i> H? so c?a tÙi
-                                            </a>
-                                        </li>
-
-                                        <li><hr class="dropdown-divider"></li>
-                                        
-                                        <li>
-                                            <a class="dropdown-item text-danger py-2" asp-controller="Auth" asp-action="Logout">
-                                                <i class="bi bi-box-arrow-right me-2"></i> Tho·t
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            }
-                        </div>
-                    </div>
-
+            <div class="wf-mobile-menu" id="mobileMenu">
+                <div class="wf-mobile-links">
+                    <a asp-controller="Home" asp-action="Index">Trang ch·ªß</a>
+                    <a asp-controller="Home" asp-action="Category">Kho phim</a>
+                    <a asp-controller="Home" asp-action="Category" asp-route-types="phim-bo">Phim b·ªô</a>
+                    <a asp-controller="Home" asp-action="Category" asp-route-types="phim-le">Phim l·∫ª</a>
+                    <a asp-controller="Home" asp-action="Category" asp-route-types="phim-chieu-rap">Phim chi·∫øu r·∫°p</a>
+                    <a asp-controller="Home" asp-action="Category" asp-route-types="phim-hoat-hinh">Phim ho·∫°t h√¨nh</a>
+                    <a asp-controller="Home" asp-action="MyBookmarks">Watchlist</a>
                 </div>
             </div>
         </div>
+    </header>
 
-        <nav class="header-nav">
-            <div class="container">
-                <ul class="nav justify-content-center w-100">
-                    <li class="nav-item">
-                        <a class="nav-link active" asp-controller="Home" asp-action="Index">
-                            Trang ch?
-                        </a>
-                    </li>
-                    <li class="nav-item dropdown motchill-dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="genreDropdown" role="button"
-                               data-bs-toggle="dropdown" aria-expanded="false">
-                            Th? lo?i
-                        </a>
-                        <ul class="dropdown-menu shadow-lg" aria-labelledby="genreDropdown">
-                            <div class="d-flex flex-wrap" style="width: 400px; padding: 10px;">
-                                @await Component.InvokeAsync("GenreMenu")
-                            </div>
-                        </ul>
-                    </li>
+    <main role="main">
+        @RenderBody()
+    </main>
 
-                    <li class="nav-item dropdown motchill-dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="countryDropdown" role="button"
-                               data-bs-toggle="dropdown" aria-expanded="false">
-                            Qu?c gia
-                        </a>
-                        <ul class="dropdown-menu shadow-lg" aria-labelledby="countryDropdown">
-                            <div class="d-flex flex-wrap" style="width: 400px; padding: 10px;">
-                                @{
-                                    // Khai b·o danh s·ch qu?c gia c? d?nh
-                                    string[] countriesList = { "Trung Qu?c", "H‡n Qu?c", "¬u M?", "Nh?t B?n", "Th·i Lan",
-                                "Vi?t Nam", "–‡i Loan", "?n –?" };
-                                }
-
-                                @foreach (var c in countriesList)
-                                {
-                                    <div class="col-6">
-                                        <a class="dropdown-item"                  asp-controller="Home"              asp-action="Category"
-                                               asp-route-countries="@c">
-                                            @c
-                                        </a>
-                                    </div>
-                                }
-                            </div>
-                        </ul>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link" asp-controller="Home" asp-action="Category">Phim m?i</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" asp-controller="Home" asp-action="Category" asp-route-types="phim-le">Phim
-                            l?</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-controller="Home" asp-action="Category" asp-route-types="phim-bo">Phim
-                                b?</a>
-                            </li>
-                            <li class="nav-item">
-                                @* Gi? s? Ùng s? thÍm l?c thuy?t minh v‡o logic sau n‡y *@
-                                <a class="nav-link" asp-controller="Home" asp-action="Category"
-                                   asp-route-types="phim-hoat-hinh">Phim ho?t hÏnh</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Home" asp-action="Category"
-                                   asp-route-types="phim-chieu-rap">Phim chi?u r?p</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="Home" asp-action="Category" asp-route-types="tv-show">Tv
-                                    show</a>
-                                </li>
-                            </ul>
-                        </div>
-                    </nav>
-                </header>
-
-                <div class="container-fluid p-0">
-                    <main role="main">
-                        @RenderBody()
-                    </main>
+    <footer class="wf-footer">
+        <div class="wf-shell wf-footer-grid">
+            <div>
+                <div class="wf-brand-main mb-2"><span>PHIM</span><span>PRO</span></div>
+                <p class="wf-subtitle wf-footer-lead">PhimPro l√† kh√¥ng gian xem phim hi·ªán ƒë·∫°i, g·ªçn v√† d·ªÖ kh√°m ph√°, t·∫≠p trung v√†o t·ªëc ƒë·ªô t√¨m phim, player r√µ r√†ng v√† watchlist ti·ªán d√πng m·ªói ng√†y.</p>
+                <div class="wf-footer-stat"><i class="bi bi-badge-4k"></i> C·∫≠p nh·∫≠t phim m·ªõi h·∫±ng ng√†y</div>
+            </div>
+            <div>
+                <h5 class="wf-footer-title"><i class="bi bi-compass me-2"></i>Kh√°m ph√°</h5>
+                <div class="wf-footer-links">
+                    <a asp-controller="Home" asp-action="Category"><i class="bi bi-grid-1x2"></i>Phim m·ªõi</a>
+                    <a asp-controller="Home" asp-action="Category" asp-route-types="phim-bo"><i class="bi bi-collection-play"></i>Phim b·ªô</a>
+                    <a asp-controller="Home" asp-action="Category" asp-route-types="phim-le"><i class="bi bi-film"></i>Phim l·∫ª</a>
+                    <a asp-controller="Home" asp-action="Category" asp-route-types="phim-hoat-hinh"><i class="bi bi-stars"></i>Ho·∫°t h√¨nh</a>
                 </div>
+            </div>
+            <div>
+                <h5 class="wf-footer-title"><i class="bi bi-person-circle me-2"></i>T√†i kho·∫£n</h5>
+                <div class="wf-footer-links">
+                    <a asp-controller="Home" asp-action="Profile"><i class="bi bi-person"></i>H·ªì s∆°</a>
+                    <a asp-controller="Home" asp-action="MyBookmarks"><i class="bi bi-bookmark-heart"></i>Watchlist</a>
+                    <a asp-controller="Home" asp-action="Privacy"><i class="bi bi-shield-check"></i>Ch√≠nh s√°ch</a>
+                </div>
+            </div>
+            <div>
+                <h5 class="wf-footer-title"><i class="bi bi-lightning-charge me-2"></i>N·ªïi b·∫≠t</h5>
+                <div class="wf-footer-links">
+                    <a asp-controller="Home" asp-action="Category" asp-route-types="phim-chieu-rap"><i class="bi bi-ticket-perforated"></i>Chi·∫øu r·∫°p</a>
+                    <a asp-controller="Home" asp-action="Category" asp-route-types="phim-hoat-hinh"><i class="bi bi-magic"></i>Anime</a>
+                    <a asp-controller="Home" asp-action="Index"><i class="bi bi-fire"></i>Hot tu·∫ßn n√†y</a>
+                </div>
+            </div>
+        </div>
+        <div class="wf-shell wf-footer-bottom">
+            <p class="mb-0">PhimPro, thi·∫øt k·∫ø cho tr·∫£i nghi·ªám xem phim t·∫≠p trung, t·ªëi gi·∫£n v√† r√µ nh·ªãp.</p>
+            <div class="wf-footer-social">
+                <a href="#" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                <a href="#" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                <a href="#" aria-label="Youtube"><i class="bi bi-youtube"></i></a>
+            </div>
+        </div>
+    </footer>
 
-                <footer class="motchill-footer">
-                    <div class="container">
-                        <div class="row py-5">
-                            <div class="col-lg-4 col-md-12 mb-4 mb-lg-0">
-                                <a class="navbar-brand motchill-logo mb-3 d-inline-block" asp-controller="Home" asp-action="Index">
-                                    <span class="text-white fw-bold fs-3">PHIM</span>
-                                    <span class="text-danger fw-bold fs-3">PRO</span>
-                                </a>
-                                <p class="text-muted small pe-lg-5">
-                                    PhimPro - Trang xem phim tr?c tuy?n mi?n phÌ, ch?t lu?ng cao v?i ph? d? ti?ng Vi?t.
-                                    Ch˙ng tÙi c?p nh?t nh?ng b? phim m?i nh?t, hay nh?t m?i ng‡y.
-                                </p>
-                                <div class="social-icons mt-3">
-                                    <a href="#" class="me-3"><i class="bi bi-facebook"></i></a>
-                                    <a href="#" class="me-3"><i class="bi bi-youtube"></i></a>
-                                    <a href="#"><i class="bi bi-instagram"></i></a>
-                                </div>
-                            </div>
-
-                            <div class="col-lg-4 col-md-6 mb-4 mb-md-0">
-                                <h5 class="footer-title">Phim M?i</h5>
-                                <ul class="list-unstyled footer-links">
-                                    <div class="row">
-                                        <div class="col-6">
-                                            <li><a href="#">Phim L?</a></li>
-                                            <li><a href="#">Phim B?</a></li>
-                                            <li><a href="#">Phim Chi?u R?p</a></li>
-                                        </div>
-                                        <div class="col-6">
-                                            <li><a href="#">Phim H‡nh –?ng</a></li>
-                                            <li><a href="#">Phim Kinh D?</a></li>
-                                            <li><a href="#">Phim Ho?t HÏnh</a></li>
-                                        </div>
-                                    </div>
-                                </ul>
-                            </div>
-
-                            <div class="col-lg-4 col-md-6">
-                                <h5 class="footer-title">ThÙng tin</h5>
-                                <ul class="list-unstyled footer-links">
-                                    <li><a href="#">–i?u kho?n s? d?ng</a></li>
-                                    <li><a href="#">ChÌnh s·ch riÍng tu</a></li>
-                                    <li><a href="#">Khi?u n?i b?n quy?n</a></li>
-                                    <li><a href="#">LiÍn h? qu?ng c·o</a></li>
-                                </ul>
-                            </div>
+    <div class="modal fade wf-auth-modal" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-white">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title wf-title-sm" id="loginModalLabel">ƒêƒÉng nh·∫≠p ƒë·ªÉ l∆∞u phim v√† ƒë√°nh gi√°</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body pt-3 p-4">
+                    <p class="wf-subtitle">D√πng email ƒë·ªÉ nh·∫≠n magic link ho·∫∑c ti·∫øp t·ª•c nhanh b·∫±ng Google / Facebook.</p>
+                    <form asp-controller="Auth" asp-action="SendMagicLink" method="post" class="mt-4">
+                        @Html.AntiForgeryToken()
+                        <label class="form-label small text-uppercase text-secondary">Email ƒëƒÉng nh·∫≠p</label>
+                        <div class="input-group mb-3">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input type="email" name="email" class="form-control" placeholder="ban@example.com" required>
                         </div>
-
-                        <div class="footer-bottom border-top border-secondary py-3 text-center">
-                            <p class="mb-0 text-muted small">&copy; 2026 PhimPro - All Rights Reserved. Designed by me.</p>
-                        </div>
-                    </div>
-                </footer>
-
-                <script src="~/lib/jquery/dist/jquery.min.js"></script>
-                <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-                @await RenderSectionAsync("Scripts", required: false)
-
-                <div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
-                    <div class="modal-dialog modal-dialog-centered">
-                        <div class="modal-content bg-dark text-white border-secondary shadow-lg">
-                            <div class="modal-header border-secondary">
-                                <h5 class="modal-title w-100 text-center fw-bold fs-4" id="loginModalLabel">–ANG NH?P</h5>
-                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                            </div>
-                            <div class="modal-body p-4">
-                                <p class="text-center text-warning mb-4">Vui lÚng ch?n phuong th?c dang nh?p d? ti?p t?c tr?i nghi?m phim t?t nh?t.</p>
-                                
-                                <form asp-controller="Auth" asp-action="SendMagicLink" method="post" id="emailLoginForm">
-                                    <div class="mb-3">
-                                        <label class="form-label small custom-text-label">–ang nh?p nhanh b?ng Email</label>
-                                        <div class="input-group">
-                                            <span class="input-group-text bg-secondary border-secondary text-white"><i class="bi bi-envelope"></i></span>
-                                            <input type="email" name="email" class="form-control bg-dark text-white border-secondary" 
-                                                placeholder="Nh?p email c?a b?n..." required>
-                                        </div>
-                                        <div class="form-text small text-warning mt-2 italic"> Ch˙ng tÙi s? g?i m?t liÍn k?t dang nh?p v‡o email n‡y.</div>
-                                    </div>
-                                    <button type="submit" class="btn btn-danger w-100 fw-bold py-2 mb-3">X¡C NH?N</button>
-                                </form>
-                                <div class="position-relative my-4">
-                                    <hr class="border-secondary">
-                                    <span class="position-absolute top-50 start-50 translate-middle bg-dark px-3 small custom-text-or   ">HO?C</span>
-                                </div>
-                                <div class="d-grid gap-3">
-                                    <a asp-controller="Auth" asp-action="ExternalLogin" asp-route-provider="Google" 
-                                    class="btn btn-light btn-lg d-flex align-items-center justify-content-center gap-2 fw-bold py-2 shadow-sm">
-                                        <i class="bi bi-google text-danger fs-4"></i> Ti?p t?c v?i Google
-                                    </a>
-
-                                    <a asp-controller="Auth" asp-action="ExternalLogin" asp-route-provider="Facebook" 
-                                    class="btn btn-primary btn-lg d-flex align-items-center justify-content-center gap-2 fw-bold py-2 shadow-sm" style="background-color: #1877F2;">
-                                        <i class="bi bi-facebook fs-4"></i> Ti?p t?c v?i Facebook
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="modal-footer border-0 text-center d-block pb-4">
-                                <small class="text-muted">B?ng c·ch dang nh?p, b?n d?ng ˝ v?i –i?u kho?n d?ch v? c?a PhimPro.</small>
-                            </div>
-                        </div>
+                        <button type="submit" class="wf-btn-primary border-0 w-100">G·ª≠i li√™n k·∫øt ƒëƒÉng nh·∫≠p</button>
+                    </form>
+                    <div class="text-center my-4 text-secondary small">HO·∫∂C</div>
+                    <div class="d-grid gap-3">
+                        <a asp-controller="Auth" asp-action="ExternalLogin" asp-route-provider="Google" class="wf-btn-secondary justify-content-center">
+                            <i class="bi bi-google"></i> Ti·∫øp t·ª•c v·ªõi Google
+                        </a>
+                        <a asp-controller="Auth" asp-action="ExternalLogin" asp-route-provider="Facebook" class="wf-btn-secondary justify-content-center">
+                            <i class="bi bi-facebook"></i> Ti·∫øp t·ª•c v·ªõi Facebook
+                        </a>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
 
-</body>
-            <script>
-                document.addEventListener("DOMContentLoaded", function () {
-                const searchInput = document.getElementById('searchInput');
-                const suggestionBox = document.getElementById('searchSuggestions');
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchInput = document.getElementById("searchInput");
+            const suggestionBox = document.getElementById("searchSuggestions");
+            const toggle = document.getElementById("mobileNavToggle");
+            const mobileMenu = document.getElementById("mobileMenu");
+            let suggestController;
 
-                searchInput.addEventListener('input', function () {
+            toggle?.addEventListener("click", function () {
+                mobileMenu?.classList.toggle("is-open");
+            });
+
+            function renderSuggestionState(icon, message, keepOpen = true) {
+                if (!suggestionBox) return;
+                suggestionBox.innerHTML = `
+                    <div class="wf-suggestion-state">
+                        <i class="bi ${icon}"></i>
+                        <span>${message}</span>
+                    </div>
+                `;
+                suggestionBox.classList.toggle("is-open", keepOpen);
+            }
+
+            searchInput?.addEventListener("input", function () {
                 const term = this.value.trim();
-
                 if (term.length < 2) {
-                suggestionBox.classList.add('d-none');
-                return;
+                    suggestionBox.classList.remove("is-open");
+                    suggestionBox.innerHTML = "";
+                    return;
                 }
 
-                fetch(`/Home/Suggest?term=${encodeURIComponent(term)}`)
-                .then(response => response.json())
-                .then(data => {
-                if (data.length > 0) {
-                let html = '';
-                data.forEach(movie => {
-                html += `
-                <a href="/movies/details/${movie.slug}" class="suggestion-item">
-                <img src="${movie.poster}" alt="${movie.title}">
-                <div class="suggestion-info">
-                <span class="s-title">${movie.title}</span>
-                <span class="s-year">${movie.year}</span>
-                </div>
-                </a>`;
-                });
-                suggestionBox.innerHTML = html;
-                suggestionBox.classList.remove('d-none');
-                } else {
-                suggestionBox.classList.add('d-none');
-                }
-                });
-                });
+                suggestController?.abort();
+                suggestController = new AbortController();
 
-                // –Ûng b?ng k?t qu? khi click ra ngo‡i
-                document.addEventListener('click', function (e) {
-                if (!searchInput.contains(e.target) && !suggestionBox.contains(e.target)) {
-                suggestionBox.classList.add('d-none');
-                }
-                });
-                });
-            </script>
+                renderSuggestionState("bi-arrow-repeat", "ƒêang t√¨m g·ª£i √Ω ph√π h·ª£p...");
 
+                fetch(`/Home/Suggest?term=${encodeURIComponent(term)}`, { signal: suggestController.signal })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (!data.length) {
+                            renderSuggestionState("bi-search", "Kh√¥ng t√¨m th·∫•y phim ph√π h·ª£p.", true);
+                            return;
+                        }
+
+                        suggestionBox.innerHTML = data.map(movie => `
+                            <a href="/Home/Details?id=${movie.id ?? ''}" class="wf-suggestion-item">
+                                <img src="${movie.poster || '/images/no-poster.jpg'}" alt="${movie.title}" onerror="this.onerror=null;this.src='/images/no-poster.jpg';">
+                                <div>
+                                    <div class="fw-bold">${movie.title}</div>
+                                    <div class="text-secondary small">${movie.year ?? 'ƒêang c·∫≠p nh·∫≠t'}</div>
+                                </div>
+                            </a>
+                        `).join('');
+                        suggestionBox.classList.add("is-open");
+                    })
+                    .catch(error => {
+                        if (error.name === "AbortError") {
+                            return;
+                        }
+
+                        renderSuggestionState("bi-exclamation-circle", "Kh√¥ng th·ªÉ t·∫£i g·ª£i √Ω t√¨m ki·∫øm. Vui l√≤ng th·ª≠ l·∫°i.");
+                    });
+            });
+
+            document.addEventListener("click", function (event) {
+                if (!searchInput?.contains(event.target) && !suggestionBox?.contains(event.target)) {
+                    suggestionBox?.classList.remove("is-open");
+                }
+            });
+        });
+    </script>
+</body>
 </html>

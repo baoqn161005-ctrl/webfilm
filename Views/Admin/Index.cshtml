@@ -20,6 +20,9 @@
 }
 
 <div class="container-fluid p-0">
+    <form id="adminAntiForgeryForm" class="d-none">
+        @Html.AntiForgeryToken()
+    </form>
     <div class="row g-0">
         <nav class="col-md-3 col-lg-2 sidebar shadow-sm">
             <div class="sidebar-heading"><i class="bi bi-film me-2 text-warning"></i>WebFilm Admin</div>
@@ -83,6 +86,10 @@
         });
     }
 
+    function getAntiForgeryToken() {
+        return $('#adminAntiForgeryForm input[name="__RequestVerificationToken"]').val();
+    }
+
     function submitCreateForm(e) {
         if (e) e.preventDefault(); // CHẶN trang web không bị load lại (quan trọng nhất!)
 
@@ -144,10 +151,99 @@
             confirmButtonText: 'Xóa ngay'
         }).then((result) => {
             if (result.isConfirmed) {
-                $.post('/Admin/DeleteMovie/' + id, function (res) {
+                $.post('/Admin/DeleteMovie/' + id, {
+                    __RequestVerificationToken: getAntiForgeryToken()
+                }, function (res) {
                     if (res.success) loadAction('/Admin/ManageMovies');
                 });
             }
         });
     }
+
+    function submitGenreForm(e, reloadUrl) {
+        e.preventDefault();
+        var form = e.target;
+
+        $.ajax({
+            url: form.action,
+            type: 'POST',
+            data: new FormData(form),
+            processData: false,
+            contentType: false,
+            success: function (res) {
+                if (res.success) {
+                    Swal.fire('Thành công', res.message, 'success');
+                    loadAction(reloadUrl);
+                } else {
+                    Swal.fire('Lỗi', res.message, 'error');
+                }
+            }
+        });
+    }
+
+    function submitUserForm(e, reloadUrl) {
+        e.preventDefault();
+        var form = e.target;
+
+        $.ajax({
+            url: form.action,
+            type: 'POST',
+            data: new FormData(form),
+            processData: false,
+            contentType: false,
+            success: function (res) {
+                if (res.success) {
+                    Swal.fire('Thành công', res.message, 'success');
+                    loadAction(reloadUrl);
+                } else {
+                    Swal.fire('Lỗi', res.message, 'error');
+                }
+            }
+        });
+    }
+
+    function deleteGenre(id, name) {
+        Swal.fire({
+            title: 'Xóa thể loại?',
+            text: "Xóa '" + name + "' không thể hoàn tác!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Xóa ngay'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.post('/Admin/DeleteGenre/' + id, {
+                    __RequestVerificationToken: getAntiForgeryToken()
+                }, function (res) {
+                    if (res.success) {
+                        loadAction('/Admin/ManageGenres');
+                    } else {
+                        Swal.fire('Lỗi', res.message, 'error');
+                    }
+                });
+            }
+        });
+    }
+
+    function deleteUser(id, name) {
+        Swal.fire({
+            title: 'Xóa người dùng?',
+            text: "Xóa '" + name + "' không thể hoàn tác!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Xóa ngay'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.post('/Admin/DeleteUser/' + id, {
+                    __RequestVerificationToken: getAntiForgeryToken()
+                }, function (res) {
+                    if (res.success) {
+                        loadAction('/Admin/ManageUsers');
+                    } else {
+                        Swal.fire('Lỗi', res.message, 'error');
+                    }
+                });
+            }
+        });
+    }
 </script>
+

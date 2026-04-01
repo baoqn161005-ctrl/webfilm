@@ -22,15 +22,15 @@ public class ReviewService : IReviewService
         {
             if (string.IsNullOrEmpty(_currentUserService.GetEmail()))
             {
-                return new ReviewSubmissionResult(false, "Báº¡n cáº§n Ä‘Äƒng nháº­p Ä‘á»ƒ Ä‘Ã¡nh giÃ¡");
+                return new ReviewSubmissionResult(false, "Bạn cần đăng nhập để đánh giá");
             }
 
-            return new ReviewSubmissionResult(false, "TÃ i khoáº£n cá»§a báº¡n chÆ°a Ä‘Æ°á»£c Ä‘á»“ng bá»™ há»‡ thá»‘ng!");
+            return new ReviewSubmissionResult(false, "Tài khoản của bạn chưa được đồng bộ hệ thống!");
         }
 
         if (rating < 1 || rating > 5)
         {
-            return new ReviewSubmissionResult(false, "Vui lÃ²ng chá»n sá»‘ sao");
+            return new ReviewSubmissionResult(false, "Vui lòng chọn số sao");
         }
 
         var review = new Review
@@ -61,6 +61,6 @@ public class ReviewService : IReviewService
             await _context.SaveChangesAsync();
         }
 
-        return new ReviewSubmissionResult(true, "ÄÃ£ gá»­i Ä‘Ã¡nh giÃ¡ thÃ nh cÃ´ng!");
+        return new ReviewSubmissionResult(true, "Đã gửi đánh giá thành công!");
     }
 }

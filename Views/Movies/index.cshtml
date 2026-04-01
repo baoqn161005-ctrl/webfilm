@@ -8,7 +8,7 @@
     <hr />
     <div class="row">
         <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="text-primary">🎬 Kho Phim Hệ Thống</h1>
+            <h1 class="text-primary">?? Kho Phim H? Th?ng</h1>
             <a asp-action="Create" class="btn btn-success btn-add-movie">
                 <i class="bi bi-plus-lg me-2"></i> Thêm Phim Mới
             </a>
@@ -24,18 +24,18 @@
                                 </button>
                                 <div class="dropdown-menu p-3 bg-dark border-secondary" style="width: 200px;">
                                     @{
-                                        // Ép kiểu an toàn để tránh lỗi Null ban đầu
+                                        // �p ki?u an to�n d? tr�nh l?i Null ban d?u
                                         var selectedTypes = (ViewBag.SelectedTypes as List<string>) ?? new List<string>();
                                     }
                                     <div class="form-check mb-2">
                                         <input class="form-check-input" type="checkbox" name="types" value="phim-bo" id="typeBo"
                                             @(selectedTypes.Contains("phim-bo") ? "checked" : "")>
-                                        <label class="form-check-label text-white" for="typeBo">Phim bộ</label>
+                                        <label class="form-check-label text-white" for="typeBo">Phim b?</label>
                                     </div>
                                     <div class="form-check mb-2">
                                         <input class="form-check-input" type="checkbox" name="types" value="phim-le" id="typeLe"
                                             @(selectedTypes.Contains("phim-le") ? "checked" : "")>
-                                        <label class="form-check-label text-white" for="typeLe">Phim lẻ</label>
+                                        <label class="form-check-label text-white" for="typeLe">Phim l?</label>
                                     </div>
                                     <div class="form-check">
                                         <input class="form-check-input" type="checkbox" name="types" value="phim-chieu-rap" id="typeRap"
@@ -147,7 +147,7 @@
                         </div>
                         <div class="card-body d-flex flex-column">
                             <h5 class="card-title text-danger fw-bold" title="@item.Title">@item.Title</h5>
-                            <p class="card-text text-muted small">Năm: <strong>@item.Year</strong></p>
+                            <p class="card-text text-muted small">Nam: <strong>@item.Year</strong></p>
                             
                             <div class="mt-auto">
                                 <div class="d-flex justify-content-between btn-group-sm">
@@ -172,13 +172,13 @@
 </div>
 
 <style>
-    /* Thu gọn toàn bộ Container */
+    /* Thu g?n to�n b? Container */
     .container { max-width: 1400px !important; }
 
-    /* Tiêu đề gọn gàng hơn */
+    /* Ti�u d? g?n g�ng hon */
     h1.text-primary { font-size: 1.5rem !important; font-weight: 700 !important; }
 
-    /* Ép kích thước Card nhỏ lại */
+    /* �p k�ch thu?c Card nh? l?i */
     .movie-card {
         transition: transform 0.2s;
         border: 1px solid #ddd !important;
@@ -191,20 +191,20 @@
         box-shadow: 0 10px 20px rgba(0,0,0,0.2) !important;
     }
 
-    /* Khung ảnh: Quan trọng nhất để nhìn đồng bộ */
+    /* Khung ?nh: Quan tr?ng nh?t d? nh�n d?ng b? */
     .poster-wrapper {
-        height: 220px !important; /* Giảm từ 350px xuống 220px */
+        height: 220px !important; /* Gi?m t? 350px xu?ng 220px */
         background-color: #f0f0f0;
     }
 
-    /* Căn chỉnh lại card body cho thoáng */
+    /* Can ch?nh l?i card body cho tho�ng */
     .card-body {
         padding: 12px !important;
     }
 
     .card-title {
         font-size: 0.9rem !important;
-        height: 40px; /* Cố định chiều cao để không lệch hàng */
+        height: 40px; /* C? d?nh chi?u cao d? kh�ng l?ch h�ng */
         overflow: hidden;
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -217,51 +217,51 @@
         margin-bottom: 8px !important;
     }
 
-    /* Nút "Thêm Phim Mới" ở trên đầu */
+    /* N�t "Thêm Phim Mới" ? tr�n d?u */
     .btn-add-movie {
         padding: 10px 25px !important;
         font-weight: bold !important;
         font-size: 1rem !important;
-        border-radius: 30px !important; /* Bo tròn cho sang */
+        border-radius: 30px !important; /* Bo tr�n cho sang */
         box-shadow: 0 4px 15px rgba(25, 135, 84, 0.3);
     }
 
-    /* Các nút trong Card */
+    /* C�c n�t trong Card */
     .movie-actions {
         display: flex;
-        gap: 8px; /* Khoảng cách giữa các nút */
+        gap: 8px; /* Kho?ng c�ch gi?a c�c n�t */
         margin-top: 10px;
     }
     .movie-actions .btn {
-        font-size: 14px !important; /* Chữ to hơn tí */
-        padding: 8px 5px !important; /* Tăng độ cao (8px) */
+        font-size: 14px !important; /* Ch? to hon t� */
+        padding: 8px 5px !important; /* Tang d? cao (8px) */
         font-weight: 600 !important;
-        flex: 1; /* Ép 3 nút chia đều 100% chiều rộng card */
+        flex: 1; /* �p 3 n�t chia d?u 100% chi?u r?ng card */
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 6px; /* Khoảng cách giữa Icon và Chữ */
+        gap: 6px; /* Kho?ng c�ch gi?a Icon v� Ch? */
         border-radius: 8px !important;
         transition: all 0.3s ease;
-        min-width: 0; /* Tránh tràn khung trên màn hình nhỏ */
+        min-width: 0; /* Tr�nh tr�n khung tr�n m�n h�nh nh? */
     }
 
-    /* Hiệu ứng hover cho nút */
+    /* Hiệu ứng hover cho n�t */
     .movie-actions .btn:hover {
         transform: scale(1.05);
         transition: 0.2s;
     }
 
-    /* Thanh lọc phim */
-    /* Tổng thể thanh lọc */
+    /* Thanh l?c phim */
+    /* Tổng th? thanh l?c */
     .filter-section {
         position: relative;
         z-index: 1050;
-        background-color: #0f0f0f; /* Nền tối sâu */
+        background-color: #0f0f0f; /* Nền t?i s�u */
     }
 
     .filter-wrapper {
-        background: rgba(255, 255, 255, 0.05); /* Hiệu ứng kính */
+        background: rgba(255, 255, 255, 0.05); /* Hiệu ứng k�nh */
         backdrop-filter: blur(10px);
         border: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 12px;
@@ -271,7 +271,7 @@
         z-index: 1051;
     }
 
-    /* Tùy chỉnh các nút Dropdown */
+    /* T�y ch?nh c�c n�t Dropdown */
     .btn-filter-toggle {
         background: #1a1a1a;
         color: #ddd;
@@ -287,12 +287,12 @@
     }
 
     .btn-filter-toggle:hover, .btn-filter-toggle:focus {
-        border-color: #e50914; /* Màu đỏ thương hiệu */
+        border-color: #e50914; /* M�u d? thuong hi?u */
         color: #fff;
         background: #222;
     }
 
-    /* Menu xổ xuống */
+    /* Menu x? xu?ng */
     .dropdown-menu {
         background-color: #1a1a1a !important;
         border: 1px solid #333 !important;
@@ -314,7 +314,7 @@
         font-weight: bold;
     }
 
-    /* Tùy chỉnh Checkbox kiểu PhimPro */
+    /* T�y ch?nh Checkbox ki?u PhimPro */
     .form-check-input {
         background-color: #333;
         border-color: #444;
@@ -326,7 +326,7 @@
         border-color: #e50914;
     }
 
-    /* Nút Lọc (Apply) */
+    /* N�t L?c (Apply) */
     .btn-apply-filter {
         background: #e50914;
         color: white;
@@ -345,7 +345,7 @@
         box-shadow: 0 5px 15px rgba(229, 9, 20, 0.4);
     }
 
-    /* Nút Reset (Làm mới) */
+    /* N�t Reset (L�m m?i) */
     .btn-reset-filter {
         background: #333;
         color: white;
@@ -363,7 +363,7 @@
         color: #e50914;
     }
 
-    /* Thanh cuộn cho danh sách dài (Năm, Thể loại) */
+    /* Thanh cu?n cho danh s�ch d�i (Nam, Thể loại) */
     .filter-scroll-container::-webkit-scrollbar {
         width: 5px;
     }
@@ -376,7 +376,7 @@
         background: #333;
         border-radius: 10px;
     }
-    /* Tùy chỉnh checkbox đẹp hơn kiểu custom */
+    /* T�y ch?nh checkbox d?p hon ki?u custom */
     .filter-checkbox {
         display: block;
         position: relative;

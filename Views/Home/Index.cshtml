@@ -1,638 +1,282 @@
 ﻿@model IEnumerable<webfilm.Models.Movie>
 @{
-    bool isFiltering = (bool)(ViewData["IsFilterng"] ?? false);
+    ViewData["Title"] = "Trang chủ";
+    var movies = Model?.ToList() ?? new List<webfilm.Models.Movie>();
+    var heroMovie = ViewBag.HotMovies is List<webfilm.Models.Movie> hotList && hotList.Any()
+        ? hotList.First()
+        : movies.FirstOrDefault();
+    var hotMovies = ViewBag.HotMovies as List<webfilm.Models.Movie> ?? movies.Take(8).ToList();
+    var seriesMovies = movies.Where(m => m.IsSeries).Take(10).ToList();
+    var singleMovies = movies.Where(m => !m.IsSeries).Take(10).ToList();
+    var cinemaMovies = movies.Where(m => m.IsCinema).Take(10).ToList();
+    var animationMovies = movies.Where(m => m.IsAnimation).Take(10).ToList();
 }
 
-<div class="slider-container">
-    <h4 class="text-uppercase fw-bold m-0" style="color: #ff4500;">
-        <i class="bi bi-fire me-2"></i>Phim Hot Trong Tuần
-    </h4>
-    <button class="nav-btn prev-btn"><i class="bi bi-chevron-left"></i></button>
-
-    <div class="movie-slider-content" id="hotMovieSlider">
-        @if (ViewBag.HotMovies != null)
-        {
-            @foreach (var item in (List<webfilm.Models.Movie>)ViewBag.HotMovies)
-            {
-                <div class="movie-item">
-                    @await Html.PartialAsync("_MovieCard", item)
+<div class="wf-home">
+    @if (heroMovie != null)
+    {
+        <section class="wf-hero">
+            <div class="wf-hero-backdrop" style="background-image: linear-gradient(90deg, rgba(7, 17, 31, 0.92), rgba(7, 17, 31, 0.58)), url('@(string.IsNullOrWhiteSpace(heroMovie.PosterUrl) ? "/images/no-poster.jpg" : heroMovie.PosterUrl)');"></div>
+            <div class="wf-shell wf-hero-inner">
+                <div class="wf-hero-copy">
+                    <span class="wf-kicker"><i class="bi bi-fire"></i> Spotlight tuần này</span>
+                    <h1 class="wf-title wf-hero-title">@heroMovie.Title</h1>
+                    <p class="wf-subtitle wf-hero-summary">
+                        @(string.IsNullOrWhiteSpace(heroMovie.Description)
+                            ? "Khám phá kho phim tuyển chọn với poster đẹp, nhịp nội dung rõ ràng và trải nghiệm xem mượt hơn trên mọi thiết bị."
+                            : heroMovie.Description)
+                    </p>
+                    <div class="wf-hero-meta">
+                        @if (heroMovie.Year.HasValue)
+                        {
+                            <span class="wf-chip"><i class="bi bi-calendar-event"></i> @heroMovie.Year</span>
+                        }
+                        <span class="wf-chip"><i class="bi bi-camera-reels"></i> @(heroMovie.IsSeries ? "Phim bộ" : "Phim lẻ")</span>
+                        <span class="wf-chip"><i class="bi bi-star-fill"></i> @(heroMovie.AverageRating?.ToString("0.0") ?? "0.0")</span>
+                    </div>
+                    <div class="wf-hero-actions">
+                        <a asp-controller="Home" asp-action="Watch" asp-route-id="@heroMovie.Id" class="wf-btn-primary">
+                            <i class="bi bi-play-circle-fill"></i> Xem ngay
+                        </a>
+                        <a asp-controller="Home" asp-action="Details" asp-route-id="@heroMovie.Id" class="wf-btn-secondary">
+                            <i class="bi bi-info-circle"></i> Chi tiết phim
+                        </a>
+                    </div>
                 </div>
-            }
+            </div>
+        </section>
+    }
+
+    <section class="wf-section">
+        <div class="wf-section-head">
+            <div>
+                <span class="wf-kicker"><i class="bi bi-stars"></i> Cập nhật nhanh</span>
+                <h2 class="wf-title-sm">Phim hot trong tuần</h2>
+                <p class="wf-subtitle">Những tựa phim được xem nhiều, đánh giá tốt và đang được cộng đồng quan tâm nhất.</p>
+            </div>
+            <a asp-controller="Home" asp-action="Category" class="wf-link">Xem toàn bộ <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        @if (hotMovies.Any())
+        {
+            <div class="wf-grid-4">
+                @foreach (var item in hotMovies.Take(8))
+                {
+                    @await Html.PartialAsync("_MovieCard", item)
+                }
+            </div>
         }
         else
         {
-            <p class="text-white">Đang tải phim hot...</p>
+            <div class="wf-empty">
+                <i class="bi bi-film"></i>
+                <h3>Danh sách hot đang được cập nhật</h3>
+                <p>Phim nổi bật sẽ xuất hiện ở đây ngay khi hệ thống có dữ liệu mới.</p>
+            </div>
         }
-    </div>
+    </section>
 
-    <button class="nav-btn next-btn"><i class="bi bi-chevron-right"></i></button>
-</div>
-
-<div class="container my-5">
-    <div class="row">
-        <div class="col-lg-9">
-            <div class="d-flex justify-content-between align-items-center mb-3 border-bottom border-secondary pb-2">
-                <a href="/phim-bo" class="text-decoration-none">
-                    <h4 class="text-uppercase fw-bold m-0 text-warning"><i class="bi bi-collection-play-fill me-2"></i>Phim
-                        Bộ Mới
-                    </h4>
-                </a>
-                <a href="/phim-bo" class="text-decoration-none text-muted small">XEM TẤT CẢ ></a>
+    <section class="wf-section">
+        <div class="wf-section-head">
+            <div>
+                <span class="wf-kicker"><i class="bi bi-collection-play"></i> TV Series</span>
+                <h2 class="wf-title-sm">Phim bộ mới cập nhật</h2>
+                <p class="wf-subtitle">Theo dõi các series đang ra tập đều, trạng thái rõ ràng và card thống nhất toàn site.</p>
             </div>
-            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3">
-                @{
-                    var seriesList = Model.Where(m => m.IsSeries).Take(15);
-                }
-
-                @if (seriesList.Any())
-                {
-                    @foreach (var item in seriesList)
-                    {
-                        <div class="col">
-                            @await Html.PartialAsync("_MovieCard", item)
-                        </div>
-                    }
-                }
-                else
-                {
-                    <div class="col-12 text-center py-4">
-                        <p class="text-muted italic">Đang cập nhật phim bộ mới nhất...</p>
-                    </div>
-                }
-            </div>
+            <a asp-controller="Home" asp-action="Category" asp-route-types="phim-bo" class="wf-link">Đi tới phim bộ <i class="bi bi-arrow-right"></i></a>
         </div>
-        
-
-        <div class="col-lg-3 mt-4 mt-lg-0">
-            <h4 class="section-title-sidebar mb-3">HOT TRONG TUẦN</h4>
-            <div class="sidebar-list bg-dark rounded-3 p-2 shadow">
-                @if (ViewBag.HotMovies != null)
-                {
-                    int rank = 1;
-                    @foreach (var hot in (List<webfilm.Models.Movie>)ViewBag.HotMovies)
-                    {
-                        <a asp-action="Details" asp-route-id="@hot.Id"
-                            class="sidebar-item d-flex align-items-center text-decoration-none py-2 border-bottom border-secondary border-opacity-25">
-                            <span class="rank-number me-3 fw-bold @(rank <= 3 ? "text-warning fs-5" : "text-white-50")">
-                                @rank.ToString("D2")
-                            </span>
-
-                            <img src="@(hot.PosterUrl ?? "/images/no-poster.jpg")" class="rounded me-2 shadow-sm"
-                                width="45" height="60" style="object-fit:cover; border: 1px solid rgba(255,255,255,0.1);">
-
-                            <div class="sidebar-info overflow-hidden">
-                                <div class="text-white small text-truncate fw-bold">@hot.Title</div>
-                                <div class="text-white-50 mt-1" style="font-size: 0.75rem;">
-                                    <i class="bi bi-eye-fill me-1 text-warning"></i> 
-                                    <span class="fw-bold">@((hot.ViewCount ?? 0).ToString("N0"))</span> lượt xem
-                                </div>
-                            </div>
-                        </a>
-                        rank++;
-                    }
-                }
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="container my-5">
-    <div class="row">
-        <div class="col-lg-9">
-            <div class="d-flex justify-content-between align-items-center mb-3 border-bottom border-secondary pb-2">
-                <a href="/phim-le" class="text-decoration-none">
-                    <h4 class="text-uppercase fw-bold m-0 text-info"><i class="bi bi-film me-2"></i>Phim Lẻ Mới</h4>
-                </a>
-                <a href="/phim-le" class="text-decoration-none text-muted small">Xem tất cả ></a>
-            </div>
-            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3">
-                @foreach (var item in Model.Where(m => !m.IsSeries).Take(10))
-                {
-                    <div class="col">
-                        @await Html.PartialAsync("_MovieCard", item)
-                    </div>
-                }
-            </div>
-        </div>
-
-        <div class="col-lg-3 mt-4 mt-lg-0">
-            <h4 class="section-title-sidebar mb-3">ĐÁNH GIÁ CAO</h4>
-                @await Component.InvokeAsync("TopRated")
-        </div>
-    </div>
-</div>
-
-<div class="container my-5">
-    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom border-secondary pb-2">
-        <a href="/phim-chieu-rap" class="text-decoration-none">
-            <h4 class="text-uppercase fw-bold m-0 text-danger"><i class="bi bi-ticket-perforated-fill me-2"></i>Phim Chiếu
-                Rạp
-            </h4>
-        </a>
-        <a href="/phim-chieu-rap" class="text-decoration-none text-muted small">Xem tất cả ></a>
-    </div>
-    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3">
-        @* Giả sử ông có flag IsCinema trong DB *@
-        @foreach (var item in Model.Where(m => m.IsCinema).Take(10))
+        @if (seriesMovies.Any())
         {
-            <div class="col">
-                @await Html.PartialAsync("_MovieCard", item)
+            <div class="wf-grid-5">
+                @foreach (var item in seriesMovies)
+                {
+                    @await Html.PartialAsync("_MovieCard", item)
+                }
             </div>
         }
-    </div>
-</div>
+        else
+        {
+            <div class="wf-empty">
+                <i class="bi bi-collection-play"></i>
+                <h3>Chưa có phim bộ mới</h3>
+                <p>Danh mục phim bộ sẽ tự làm mới khi có nội dung vừa được thêm vào.</p>
+            </div>
+        }
+    </section>
 
-    <div class="container my-5">
-        <div class="d-flex justify-content-between align-items-center mb-3 border-bottom border-secondary pb-2">
-            <a href="/phim-hoat-hinh" class="text-decoration-none">
-                <h4 class="text-uppercase fw-bold m-0 text-success"><i class="bi bi-tencent-qq me-2"></i>Phim Hoạt Hình</h4>
-            </a>    
-            <a href="/phim-hoat-hinh" class="text-decoration-none text-muted small">Xem tất cả ></a>
+    <section class="wf-section">
+        <div class="wf-section-head">
+            <div>
+                <span class="wf-kicker"><i class="bi bi-film"></i> Feature Films</span>
+                <h2 class="wf-title-sm">Phim lẻ chọn lọc</h2>
+                <p class="wf-subtitle">Một nhịp hiển thị gọn hơn để người xem chọn phim nhanh theo rating, lượt xem và loại phim.</p>
+            </div>
+            <a asp-controller="Home" asp-action="Category" asp-route-types="phim-le" class="wf-link">Đi tới phim lẻ <i class="bi bi-arrow-right"></i></a>
         </div>
-
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3">
-            @* Filter theo thể loại Hoạt hình *@
-            @foreach (var item in Model.Where(m => m.IsAnimation).Take(10))
-            {
-                <div class="col">
+        @if (singleMovies.Any())
+        {
+            <div class="wf-grid-5">
+                @foreach (var item in singleMovies)
+                {
                     @await Html.PartialAsync("_MovieCard", item)
+                }
+            </div>
+        }
+        else
+        {
+            <div class="wf-empty">
+                <i class="bi bi-camera-reels"></i>
+                <h3>Kho phim lẻ đang được làm mới</h3>
+                <p>Quay lại sau để xem thêm các phim lẻ vừa được cập nhật.</p>
+            </div>
+        }
+    </section>
+
+    <section class="wf-section wf-grid-2 wf-stack-panels">
+        <div class="wf-panel wf-side-panel">
+            <div class="wf-section-head">
+                <div>
+                    <span class="wf-kicker"><i class="bi bi-ticket-perforated"></i> Cinema</span>
+                    <h2 class="wf-title-sm">Phim chiếu rạp</h2>
+                </div>
+                <a asp-controller="Home" asp-action="Category" asp-route-types="phim-chieu-rap" class="wf-link">Xem thêm</a>
+            </div>
+            @if (cinemaMovies.Any())
+            {
+                <div class="wf-grid-2 wf-compact-grid">
+                    @foreach (var item in cinemaMovies.Take(4))
+                    {
+                        @await Html.PartialAsync("_MovieCard", item)
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="wf-empty wf-empty-sm">
+                    <i class="bi bi-ticket-perforated"></i>
+                    <h3>Chưa có lịch chiếu nổi bật</h3>
+                    <p>Các tựa chiếu rạp sẽ xuất hiện tại đây khi có dữ liệu.</p>
                 </div>
             }
         </div>
-    </div>
 
-        <style>
-            /* Styling cho phần Header */
-            .section-header h4 {
-                font-size: 1.25rem;
-                color: #fff;
-                position: relative;
+        <div class="wf-panel wf-side-panel">
+            <div class="wf-section-head">
+                <div>
+                    <span class="wf-kicker"><i class="bi bi-magic"></i> Animation</span>
+                    <h2 class="wf-title-sm">Phim hoạt hình</h2>
+                </div>
+                <a asp-controller="Home" asp-action="Category" asp-route-types="phim-hoat-hinh" class="wf-link">Xem thêm</a>
+            </div>
+            @if (animationMovies.Any())
+            {
+                <div class="wf-grid-2 wf-compact-grid">
+                    @foreach (var item in animationMovies.Take(4))
+                    {
+                        @await Html.PartialAsync("_MovieCard", item)
+                    }
+                </div>
             }
-
-            .category-icon-box {
-                background: linear-gradient(135deg, #ff9800, #f44336);
-                color: white;
-                width: 35px;
-                height: 35px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                border-radius: 8px;
-                font-size: 1.1rem;
-                box-shadow: 0 4px 10px rgba(255, 152, 0, 0.3);
+            else
+            {
+                <div class="wf-empty wf-empty-sm">
+                    <i class="bi bi-magic"></i>
+                    <h3>Danh mục hoạt hình đang cập nhật</h3>
+                    <p>Những bộ hoạt hình nổi bật sẽ được đưa lên đây sớm.</p>
+                </div>
             }
+        </div>
+    </section>
+</div>
 
-            .view-all-link {
-                color: #bbb;
-                text-decoration: none;
-                font-size: 0.85rem;
-                font-weight: 500;
-                transition: all 0.3s;
-                padding: 5px 12px;
-                border-radius: 20px;
-                background: rgba(255, 255, 255, 0.05);
-            }
+<style>
+    .wf-home {
+        padding-bottom: 1rem;
+    }
 
-            .view-all-link:hover {
-                color: #ff9800;
-                background: rgba(255, 152, 0, 0.1);
-                transform: translateX(5px);
-            }
+    .wf-hero {
+        position: relative;
+        min-height: calc(100svh - 84px);
+        display: flex;
+        align-items: end;
+        overflow: hidden;
+        margin-bottom: 3rem;
+    }
 
-            a.text-muted.small {
-                color: #ffffff !important;
-                transition: 0.3s;
-                font-weight: bold;
-                font-size: 20px;
-            }
-            a.text-muted.small:hover {
-                color: #ff9800 !important;
-            }
+    .wf-hero-backdrop {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        filter: saturate(1.05);
+    }
 
-            /* Tinh chỉnh khoảng cách grid */
-            .g-4 {
-                --bs-gutter-x: 1.5rem;
-                --bs-gutter-y: 1.5rem;
-            }
-            .section-title {
-                color: #ff9800;
-                font-size: 1.5rem;
-                font-weight: bold;
-                margin-bottom: 20px;
-                border-left: 4px solid #ff9800;
-                padding-left: 10px;
-            }
-            .section-title-sidebar {
-                font-size: 1rem;
-                font-weight: 700;
-                color: #fff;
-                border-left: 4px solid #ff9800;
-                padding-left: 10px;
-                text-transform: uppercase;
-            }
-            .sidebar-item:hover {
-                background: #222;
-            }
+    .wf-hero-inner {
+        position: relative;
+        width: 100%;
+        padding: 5rem 0 4rem;
+    }
 
-            .rank-number {
-                font-size: 1.2rem;
-                font-weight: 900;
-                color: #555;
-                min-width: 25px;
-            }
-            .sidebar-item:nth-child(1) .rank-number { color: #ff4500; }
-            .sidebar-item:nth-child(2) .rank-number { color: #ff8c00; }
-            .sidebar-item:nth-child(3) .rank-number { color: #ffd700; }
+    .wf-hero-copy {
+        max-width: 620px;
+    }
 
-            /* Đảm bảo ảnh card phim luôn đẹp */
-            .movie-poster {
-                position: relative;
-                aspect-ratio: 2/3; /* Giữ khung hình chuẩn poster phim */
-                overflow: hidden;
-            }
-            .movie-poster img {
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-                transition: transform 0.5s ease;
-            }
+    .wf-hero-title {
+        max-width: 10ch;
+        margin-top: 1rem;
+        font-size: clamp(3rem, 2rem + 3vw, 5.4rem);
+    }
 
-            /* Khung chứa slider để đặt nút bấm đè lên */
-            .slider-container {
-                position: relative;
-                padding: 0 40px; /* Chừa chỗ cho 2 cái nút */
-                min-height: 250px;/* Để hiện nút điều hướng nếu nó lòi ra ngoài */
-                margin-left: 100px;
-                margin-right: 100px;
-                margin-top: 40px;
-                margin-bottom: 40px;
-                max-width: 1320px;
-            }
+    .wf-hero-summary {
+        margin-top: 1.1rem;
+        font-size: 1.03rem;
+    }
 
-            .movie-slider-content {
-                display: flex; /* Xếp các phim nằm ngang */
-                gap: 20px;
-                overflow-x: auto; /* Cho phép cuộn ngang */
-                padding: 15px 0;
-                scrollbar-width: none;
-            }
+    .wf-hero-meta,
+    .wf-hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.85rem;
+        margin-top: 1.5rem;
+    }
 
-            .movie-slider-content::-webkit-scrollbar {
-                display: none;
-            }
+    .wf-stack-panels {
+        align-items: start;
+    }
 
-            .movie-item {
-                flex: 0 0 calc(20% - 15px);
-                min-width: 180px;
-                transition: transform 0.3s ease;
-            }
-            .movie-item:hover {
-            transform: scale(1.05);
-            z-index: 10;
-            }
+    .wf-side-panel {
+        padding: 1.5rem;
+    }
 
-            /* Card Phim */
-            .movie-card {
-                position: relative;
-                background: #1a1a1a;
-                border-radius: 8px;
-                overflow: hidden;
-                box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-            }
-            .movie-card-link {
-                text-decoration: none;
-                display: block;
-                transition: transform 0.3s ease;
-            }
-            .movie-card-link:hover {
-                transform: translateY(-5px);
-            }
+    .wf-compact-grid {
+        gap: 1rem;
+    }
 
-            .movie-card:hover {
-                transform: scale(1.03);
-            }
+    .wf-empty-sm {
+        padding: 2.5rem 1rem;
+    }
 
-            .movie-poster {
-                position: relative;
-                aspect-ratio: 2/3;
-            }
-
-            .movie-poster img {
-                width: 100%;
-                height: auto;
-                object-fit: cover;
-                aspect-ratio: 2/3; /* Giữ tỷ lệ poster phim chuẩn */
-                display: block;
-                border-radius: 8px;
-            }
-
-            .movie-card-link:hover .movie-poster img {
-                transform: scale(1.1);
-                filter: brightness(0.6);
-            }
-
-            /* Badge màu cam (Góc trên trái) */
-            .badge-top {
-                top: 8px;
-                left: 8px;
-                background: rgba(229, 9, 20, 0.9); /* Màu đỏ Netflix */
-                color: white;
-                position: absolute;
-                padding: 3px 8px;
-                font-size: 0.75rem;
-                font-weight: bold;
-                border-radius: 4px;
-                z-index: 2;
-            }
-
-            /* Badge màu tím (Dưới badge cam hoặc góc dưới trái) */
-            .badge-bottom {
-                bottom: 45px; /* Nằm trên Title bar một chút */
-                right: 8px;
-                background: rgba(0, 0, 0, 0.7);
-                color: #ff9800;
-                border: 1px solid #ff9800;
-                position: absolute;
-                padding: 3px 8px;
-                font-size: 0.75rem;
-                font-weight: bold;
-              border-radius: 4px;
-                z-index: 2;
-            }
-
-            /* Thanh đen mờ chứa tên phim */
-            .movie-title-bar {
-                position: absolute;
-                bottom: 0;
-                left: 0;
-                right: 0;
-                background: linear-gradient(transparent, rgba(0,0,0,0.9));
-                padding: 15px 10px 8px;
-                color: white;
-                font-weight: 500;
-                display: flex;
-                flex-direction: column;
-            }
-
-            .movie-title-bar span {
-                color: #fff;
-                font-size: 13px;
-                font-weight: 400;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                display: block;
-            }
-
-            .play-icon {
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                font-size: 3rem;
-                color: rgba(255, 255, 255, 0.8);
-                opacity: 0;
-                transition: opacity 0.3s ease;
-                z-index: 3;
-            }
-
-            .movie-card-link:hover .play-icon {
-                opacity: 1;
-            }
-
-            /* Nút lướt đè lên ảnh */
-            .nav-btn {
-                position: absolute;
-                top: 50%;
-                transform: translateY(-50%);
-                background: rgba(0, 0, 0, 0.6);
-                color: white;
-                border: none;
-                width: 40px;
-                height: 80px;
-                z-index: 10;
-                transition: 0.3s;
-            }
-
-            .nav-btn:hover {
-                background: rgba(0, 0, 0, 0.9);
-            }
-
-            .prev-btn {
-                left: 0;
-            }
-
-            .next-btn {
-                right: 0;
-            }
-
-            /* Filter Section */
-            .filter-section {
-                max-width: 900px;
-                margin: 0 auto;
-            }
-
-            .search-form {
-                background: rgba(30, 30, 30, 0.9);
-                padding: 8px 15px;
-                border-radius: 15px;
-                border: 1px solid #444;
-                backdrop-filter: blur(10px);
-            }
-
-            .search-wrapper {
-                display: flex;
-                flex-wrap: wrap;
-                align-items: center;
-                gap: 15px;
-            }
-
-            .search-group {
-                position: relative;
-                flex: 3;
-                display: flex;
-                align-items: center;
-            }
-
-            .search-icon {
-                position: absolute;
-                left: 20px;
-                color: #888;
-            }
-
-            .search-input {
-                width: 100%;
-                background: transparent;
-                border: none;
-                color: white;
-                padding: 12px 20px 12px 40px;
-                outline: none;
-                font-size: 0.95rem;
-                min-width: 300px;
-            }
-
-            .select-group {
-                flex: 1;
-                border-left: 1px solid #444;
-                padding-left: 10px;
-            }
-
-            .filter-select {
-                width: 100%;
-                background: transparent;
-                border: none;
-                color: #ccc;
-                outline: none;
-                cursor: pointer;
-                font-size: 0.95rem;
-            }
-
-            .filter-select option {
-                background: #1a1a1a;
-                color: white;
-            }
-
-            /* Nút Lọc màu cam đặc trưng */
-            .btn-filter {
-                background: #ff9800;
-                color: black;
-                border: none;
-                padding: 10px 30px;
-                border-radius: 40px;
-                font-weight: bold;
-                font-size: 0.85rem;
-                transition: 0.3s;
-                white-space: nowrap;
-            }
-
-            .btn-filter:hover {
-                background: #e68a00;
-                box-shadow: 0 0 15px rgba(255, 152, 0, 0.4);
-            }
-
-            .btn-reset {
-                color: #888;
-                text-decoration: none;
-                padding: 10px;
-                transition: 0.3s;
-            }
-
-            .btn-reset:hover {
-                color: #ff9800;
-            }
-
-            .sidebar-item:hover .bi-eye-fill {
-                transform: scale(1.2);
-                transition: transform 0.2s ease;
-            }
-
-            /* Hiệu ứng di chuột vào cả hàng */
-            .sidebar-item:hover {
-                background: rgba(255, 193, 7, 0.05) !important;
-                transform: translateX(3px);
-            }
-
-            /* Mobile */
-            @@media (max-width: 768px) {
-                .movie-item {
-                    flex: 0 0 calc(50% - 5px);
-                }
-
-                .nav-btn {
-                    display: none;
-                }
-
-                /* Mobile thì vuốt tay nên ẩn nút */
-                .search-form {
-                    border-radius: 15px;
-                }
-
-                .search-wrapper {
-                    flex-direction: column;
-                    align-items: stretch;
-                }
-
-                .select-group {
-                    border-left: none;
-                    border-top: 1px solid #444;
-                    padding: 10px 0;
-                }
-            }
-        </style>
-
-        @section Scripts {
-            <script>
-                    document.querySelectorAll('.movie-slider-section').forEach(section => {
-                        const content = section.querySelector('.movie-slider-content');
-                        const nextBtn = section.querySelector('.next-btn');
-                        const prevBtn = section.querySelector('.prev-btn');
-
-                        nextBtn.onclick = () => content.scrollLeft += 400;
-                        prevBtn.onclick = () => content.scrollLeft -= 400;
-                    });
-                    document.addEventListener("DOMContentLoaded", function () {
-                        const slider = document.getElementById('hotMovieSlider');
-                        const nextBtn = document.querySelector('.next-btn');
-                        const prevBtn = document.querySelector('.prev-btn');
-
-                        if (!slider) return;
-
-                        // 1. Nhân đôi dữ liệu để lướt vô tận
-                        const originalContent = slider.innerHTML;
-                        slider.innerHTML = originalContent + originalContent;
-
-                        // 2. Hàm tính toán độ rộng của 1 phim (Card + Gap)
-                        function getStepWidth() {
-                            const firstItem = slider.querySelector('.movie-item');
-                            const gap = parseInt(window.getComputedStyle(slider).gap) || 0;
-                            return firstItem.offsetWidth + gap;
-                        }
-
-                        // 3. Hàm lướt tới (Chính xác 1 phim)
-                        function moveNext() {
-                            const step = getStepWidth();
-                            
-                            // Nếu lướt gần hết danh sách gốc, nhảy về đầu ngay lập tức (không hiệu ứng) để tạo vòng lặp
-                            if (slider.scrollLeft >= slider.scrollWidth / 2) {
-                                slider.style.scrollBehavior = 'auto'; // Tắt mượt để nhảy lẹ
-                                slider.scrollLeft = 0;
-                                // Sau khi nhảy về đầu, đợi 1 tẹo rồi mới lướt tiếp
-                                setTimeout(() => {
-                                    slider.style.scrollBehavior = 'smooth';
-                                    slider.scrollLeft += step;
-                                }, 50);
-                            } else {
-                                slider.style.scrollBehavior = 'smooth';
-                                slider.scrollLeft += step;
-                            }
-                        }
-
-                        // 4. Hàm lướt lùi
-                        function movePrev() {
-                            const step = getStepWidth();
-                            if (slider.scrollLeft <= 0) {
-                                slider.style.scrollBehavior = 'auto';
-                                slider.scrollLeft = slider.scrollWidth / 2;
-                                setTimeout(() => {
-                                    slider.style.scrollBehavior = 'smooth';
-                                    slider.scrollLeft -= step;
-                                }, 50);
-                            } else {
-                                slider.style.scrollBehavior = 'smooth';
-                                slider.scrollLeft -= step;
-                            }
-                        }
-
-                        // Gán sự kiện
-                        nextBtn.addEventListener('click', moveNext);
-                        prevBtn.addEventListener('click', movePrev);
-
-                        // 5. Tự động lướt sau mỗi 3 giây
-                        let autoPlay = setInterval(moveNext, 3000);
-
-                        // Dừng khi hover
-                        slider.parentElement.addEventListener('mouseenter', () => clearInterval(autoPlay));
-                        slider.parentElement.addEventListener('mouseleave', () => autoPlay = setInterval(moveNext, 3000));
-                    });
-            </script>
+    @@media (max-width: 991px) {
+        .wf-hero {
+            min-height: auto;
         }
+
+        .wf-hero-inner {
+            padding: 4rem 0 3rem;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .wf-hero {
+            margin-bottom: 2.4rem;
+        }
+
+        .wf-hero-inner {
+            padding: 3.25rem 0 2.5rem;
+        }
+
+        .wf-hero-title {
+            max-width: 100%;
+        }
+    }
+</style>

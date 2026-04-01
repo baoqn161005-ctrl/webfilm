@@ -1,6 +1,6 @@
 @model webfilm.ViewModels.Movies.MovieFormViewModel
 @{
-    // Nếu là AJAX thì không dùng Layout để tránh bị lặp Header/Footer
+    // N?u l� AJAX th� kh�ng d�ng Layout d? tr�nh b? l?p Header/Footer
     if (Context.Request.Headers["X-Requested-With"] == "XMLHttpRequest") { Layout = null; }
 }
 
@@ -27,7 +27,7 @@
                 <div class="admin-form-section mb-4">
                     <h6 class="section-label text-uppercase text-muted fw-bold mb-3" style="font-size: 0.75rem; letter-spacing: 1px;">
                         <i class="bi bi-info-circle me-1 text-primary"></i> 
-                        <span class="text-dark">1. Thông tin định danh</span>
+                        <span class="text-dark">1. Thông tin d?nh danh</span>
                     </h6>
                     <div class="row g-3">
                         <div class="col-md-9">
@@ -168,7 +168,7 @@
                 <div class="card-footer bg-white border-top-0 d-flex justify-content-end gap-2 pt-3">
                     <a asp-controller="Admin" asp-action="Index" class="btn btn-secondary">Hủy bỏ</a>
                     <button type="submit" class="btn btn-primary btn-sm px-5 shadow-sm fw-bold">
-                        <i class="bi bi-cloud-check-fill me-1"></i> LƯU PHIM NGAY
+                        <i class="bi bi-cloud-check-fill me-1"></i> LUU PHIM NGAY
                     </button>
                 </div>
             </form>
@@ -177,9 +177,9 @@
 </div>
 
 <style>
-    /* 1. Tổng thể vùng chứa */
+    /* 1. Tổng th? v�ng ch?a */
     .main-content-inner {
-        animation: fadeIn 0.4s ease-out; /* Hiệu ứng hiện hình nhẹ nhàng */
+        animation: fadeIn 0.4s ease-out; /* Hiệu ứng hi?n h�nh nh? nh�ng */
     }
 
     /* 2. Style cho Card Admin */
@@ -201,7 +201,7 @@
         font-size: 1.15rem;
     }
 
-    /* 3. Phân chia các Section (Khối thông tin) */
+    /* 3. Ph�n chia c�c Section (Kh?i th�ng tin) */
     .admin-form-section {
         background: #fdfdfd;
         padding: 1.5rem;
@@ -224,7 +224,7 @@
         border-radius: 4px;
     }
 
-    /* 4. Tinh chỉnh Input & Label */
+    /* 4. Tinh ch?nh Input & Label */
     .form-label {
         color: #495057;
         margin-bottom: 0.4rem;
@@ -243,7 +243,7 @@
         background-color: #fff;
     }
 
-    /* 5. Đặc trị cho Genre Tags (Những nhãn thể loại) */
+    /* 5. �?c tr? cho Genre Tags (Nh?ng nh�n thể loại) */
     #selectedTags .badge-tag {
         display: inline-flex;
         align-items: center;
@@ -275,7 +275,7 @@
         border-color: #198754;
     }
 
-    /* 7. Nút bấm Footer */
+    /* 7. N�t b?m Footer */
     .card-footer {
         background-color: #f8f9fa;
         border-radius: 0 0 12px 12px !important;
@@ -296,8 +296,8 @@
     }
 
     .custom-blue-tag {
-        background-color: #007bff !important; /* ĐÂY LÀ MÃ MÀU XANH CŨ (Có thể thay đổi) */
-        color: white !important; /* Chữ trắng */
+        background-color: #007bff !important; /* ��Y L� M� M�U XANH CU (C� th? thay d?i) */
+        color: white !important; /* Ch? tr?ng */
         font-size: 0.8rem;
         font-weight: bold;
         padding: 4px 8px;
@@ -308,13 +308,13 @@
         transition: all 0.2s ease;
     }
 
-    /* Hiệu ứng nhẹ khi hover vào tag */
+    /* Hiệu ứng nh? khi hover v�o tag */
     .custom-blue-tag:hover {
-        background-color: #0069d9 !important; /* Màu đậm hơn một chút khi di chuột */
+        background-color: #0069d9 !important; /* M�u d?m hon m?t ch�t khi di chu?t */
         transform: translateY(-1px);
     }
 
-    /* Hiệu ứng FadeIn cho mượt */
+    /* Hiệu ứng FadeIn cho mu?t */
     @@keyframes fadeIn {
         from { opacity: 0; transform: translateY(10px); }
         to { opacity: 1; transform: translateY(0); }
@@ -324,16 +324,16 @@
 
 <script>
     $(document).ready(function() {
-        // 1. Hàm vẽ Tag (Viết thành hàm riêng để tái sử dụng)
+        // 1. H�m v? Tag (Vi?t th�nh h�m ri�ng d? t�i s? d?ng)
         function addTag(id, name) {
             const $realSelect = $('#realSelect');
             const $container = $('#selectedTags');
 
-            // Kiểm tra trùng
+            // Ki?m tra tr�ng
             const isSelected = $realSelect.find(`option[value="${id}"]`).is(':selected');
             if (isSelected) return;
 
-            // Tạo tag HTML
+            // T?o tag HTML
             const tagHtml = `
                 <div class="custom-blue-tag">
                     ${name}
@@ -342,12 +342,12 @@
             
             $container.append(tagHtml);
 
-            // Cập nhật Select thật
+            // C?p nh?t Select th?t
             $realSelect.find(`option[value="${id}"]`).prop('selected', true);
         }
 
-        // 2. Xử lý click chọn (Dùng Event Delegation - Gắn vào document)
-        // Cách này giúp lần sau mở form nó vẫn nhận sự kiện
+        // 2. X? l� click ch?n (D�ng Event Delegation - G?n v�o document)
+        // C�ch n�y gi�p l?n sau m? form n� v?n nh?n s? ki?n
         $(document).on('click', '.genre-option', function(e) {
             e.preventDefault();
             const id = $(this).data('id');
@@ -355,17 +355,17 @@
             addTag(id, name);
         });
 
-        // 3. Xử lý xóa Tag
+        // 3. X? l� x�a Tag
         $(document).on('click', '.remove-tag', function() {
             const id = $(this).data('id');
             $(this).closest('.custom-blue-tag').remove();
 
-            // Bỏ chọn ở Select thật
+            // B? ch?n ? Select th?t
             $('#realSelect').find(`option[value="${id}"]`).prop('selected', false);
         });
 
-        // 4. Xử lý ẩn hiện ô số tập phim
-        // Hàm này nên được gọi ngay lập tức để check trạng thái ban đầu
+        // 4. X? l� ?n hi?n � số tập phim
+        // H�m n�y n�n du?c g?i ngay l?p t?c d? check tr?ng th�i ban d?u
         function toggleEpisodeField() {
             const isSeries = $('input[name="IsSeries"]:checked').val() === 'true';
             if (isSeries) {
@@ -376,10 +376,10 @@
             }
         }
 
-        // Lắng nghe sự kiện (Dùng delegation luôn cho chắc)
+        // L?ng nghe s? ki?n (D�ng delegation lu�n cho ch?c)
         $(document).on('change', 'input[name="IsSeries"]', toggleEpisodeField);
 
-        // Chạy kiểm tra ngay khi load form
+        // Ch?y ki?m tra ngay khi load form
         toggleEpisodeField();
     });
 </script>

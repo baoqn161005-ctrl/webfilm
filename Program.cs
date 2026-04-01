@@ -13,6 +13,7 @@ using webfilm.Services.Genres;
 using webfilm.Services.Interfaces;
 using webfilm.Services.Movies;
 using webfilm.Services.Reviews;
+using webfilm.Services.Storage;
 using webfilm.Services.Users;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -44,6 +45,7 @@ builder.Services.AddScoped<IBookmarkService, BookmarkService>();
 builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 builder.Services.AddScoped<IEmailSender, EmailSender>();
 builder.Services.AddScoped<IEpisodeAdminService, EpisodeAdminService>();
+builder.Services.AddScoped<IFileStorageService, LocalFileStorageService>();
 builder.Services.AddScoped<IGenreAdminService, GenreAdminService>();
 builder.Services.AddScoped<IMagicLinkService, MagicLinkService>();
 builder.Services.AddScoped<IMovieAdminService, MovieAdminService>();

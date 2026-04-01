@@ -1,4 +1,4 @@
-@model webfilm.Models.Movie
+﻿@model webfilm.Models.Movie
 @{
     ViewData["Title"] = "Đang xem: " + Model.Title;
     var currentEp = ViewBag.CurrentEpisode as webfilm.Models.Episode;
@@ -6,217 +6,179 @@
     var episodes = ViewBag.Episodes as List<webfilm.Models.Episode> ?? new List<webfilm.Models.Episode>();
 }
 
-<div class="container py-4">
-    <div class="main-content-wrapper mx-auto">
-        
-        <nav aria-label="breadcrumb" class="mb-3">
-            <ol class="breadcrumb bg-transparent p-0 m-0">
-                <li class="breadcrumb-item">
-                    <a asp-action="Index" class="text-warning text-decoration-none fw-bold">PHIMPRO</a>
-                </li>
-                <li class="breadcrumb-item">
-                    <a asp-action="Index" asp-route-isSeries="@Model.IsSeries" class="text-secondary text-decoration-none">
-                        @(Model.IsSeries == true ? "Phim bộ" : "Phim lẻ")
-                    </a>
-                </li>
-                <li class="breadcrumb-item">
-                    <a asp-action="Details" asp-route-id="@Model.Id" class="text-secondary text-decoration-none">
-                        @Model.Title
-                    </a>
-                </li>
-                <li class="breadcrumb-item active text-white-50">
-                    @(Model.IsSeries == true ? $"Tập {epNum}" : "Full HD")
-                </li>
-            </ol>
-        </nav>
+<div class="wf-section wf-watch-shell">
+    <div id="watchFeedback" class="wf-inline-feedback" hidden></div>
+    <nav aria-label="breadcrumb" class="wf-breadcrumb">
+        <a asp-action="Index">Trang chủ</a>
+        <span>/</span>
+        <a asp-action="Details" asp-route-id="@Model.Id">@Model.Title</a>
+        <span>/</span>
+        <strong>@(Model.IsSeries ? $"Tập {epNum}" : "Full HD")</strong>
+    </nav>
 
-        <div class="video-wrapper shadow-2xl rounded-3 overflow-hidden bg-black mb-4">
-            <div class="video-container">
-                @{
-                    // Ưu tiên Episode.VideoUrl, fallback TrailerUrl
-                    string videoSrc = currentEp?.VideoUrl ?? Model.TrailerUrl ?? "";
-                }
-                @if (!string.IsNullOrEmpty(videoSrc))
-                {
-                    @* Sanitize: chỉ cho phép embed từ YouTube/Vimeo *@
-                    var iframeMatch = System.Text.RegularExpressions.Regex.Match(videoSrc, @"src=[""']([^""']+)[""']");
-                    var embedUrl = iframeMatch.Success ? iframeMatch.Groups[1].Value : videoSrc;
+    <div class="wf-watch-layout">
+        <section class="wf-watch-main">
+            <div class="wf-panel wf-player-shell">
+                <div class="wf-player-frame">
+                    @{
+                        string videoSrc = currentEp?.VideoUrl ?? Model.TrailerUrl ?? string.Empty;
+                    }
+                    @if (!string.IsNullOrEmpty(videoSrc))
+                    {
+                        var iframeMatch = System.Text.RegularExpressions.Regex.Match(videoSrc, @"src=[""']([^""']+)[""']");
+                        var embedUrl = iframeMatch.Success ? iframeMatch.Groups[1].Value : videoSrc;
 
-                    if (embedUrl.Contains("youtube.com") || embedUrl.Contains("youtu.be") || embedUrl.Contains("vimeo.com") || embedUrl.Contains("/embed/"))
-                    {
-                        <iframe src="@embedUrl" class="w-100 h-100" frameborder="0" allowfullscreen
-                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+                        if (embedUrl.Contains("youtube.com") || embedUrl.Contains("youtu.be") || embedUrl.Contains("vimeo.com") || embedUrl.Contains("/embed/"))
+                        {
+                            <iframe src="@embedUrl" class="w-100 h-100" frameborder="0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+                        }
+                        else if (embedUrl.StartsWith("http") || embedUrl.StartsWith("/"))
+                        {
+                            <video controls autoplay class="w-100 h-100">
+                                <source src="@embedUrl" type="video/mp4">
+                            </video>
+                        }
                     }
-                    else if (embedUrl.StartsWith("http") || embedUrl.StartsWith("/"))
+                    else
                     {
-                        <video controls autoplay class="w-100 h-100">
-                            <source src="@embedUrl" type="video/mp4">
-                        </video>
+                        <div class="wf-player-empty">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <h3>Nguồn phát đang tạm lỗi</h3>
+                            <p>Hãy thử lại sau hoặc chuyển sang tập khác nếu có sẵn.</p>
+                        </div>
                     }
-                }
-                else
-                {
-                    <div class="p-5 text-center text-secondary d-flex flex-column justify-content-center h-100">
-                        <i class="bi bi-exclamation-triangle fs-1 text-warning"></i>
-                        <p class="mt-2">Link phim đang bị lỗi, vui lòng thử lại sau!</p>
+                </div>
+            </div>
+
+            <div class="wf-panel wf-watch-meta">
+                <div class="wf-watch-head">
+                    <div>
+                        <span class="wf-kicker"><i class="bi bi-play-btn"></i> Player</span>
+                        <h1 class="wf-title-sm">@Model.Title</h1>
+                        <p class="wf-subtitle">@(Model.IsSeries ? $"Bạn đang xem tập {epNum}." : "Bạn đang xem bản Full HD.")</p>
                     </div>
-                }
-            </div>
-        </div>
-
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1 class="h4 fw-bold text-white m-0">
-                @Model.Title - @(Model.IsSeries == true ? $"Tập {epNum}" : "Full HD")
-            </h1>
-            <div class="video-actions d-flex gap-2">
-                <button class="btn btn-sm btn-dark text-secondary" id="btnBookmark" onclick="toggleBookmark(@Model.Id)">
-                    <i class="bi bi-bookmark"></i> Lưu phim
-                </button>
-                <button class="btn btn-sm btn-dark text-secondary"><i class="bi bi-flag"></i> Báo lỗi</button>
-            </div>
-        </div>
-
-        <div class="episodes-container p-4 rounded-3 shadow-lg">
-            <div class="d-flex align-items-center mb-3">
-                <h5 class="text-uppercase text-warning fw-bold m-0 fs-6">
-                    <i class="bi bi-collection-play-fill me-2"></i> Chọn tập phim
-                </h5>
+                    <div class="wf-watch-actions">
+                        <button type="button" class="wf-btn-secondary border-0" id="btnBookmark" onclick="toggleBookmark(@Model.Id)">
+                            <i class="bi bi-bookmark"></i> Lưu phim
+                        </button>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="wf-btn-ghost">
+                            <i class="bi bi-info-circle"></i> Chi tiết
+                        </a>
+                    </div>
+                </div>
             </div>
 
-            <div class="episode-list">
-                @if (Model.IsSeries == true)
+            <section class="wf-panel wf-review-panel">
+                <div class="wf-section-head mb-0">
+                    <div>
+                        <span class="wf-kicker"><i class="bi bi-chat-left-text"></i> Reviews</span>
+                        <h2 class="wf-title-sm">Đánh giá và bình luận</h2>
+                    </div>
+                </div>
+
+                <form id="reviewForm" method="post" class="wf-review-form">
+                    <input type="hidden" name="movieId" value="@Model.Id" />
+                    <label class="wf-filter-label">Trải nghiệm của bạn</label>
+                    <div class="star-rating d-flex flex-row-reverse justify-content-end gap-1 mb-3">
+                        <input type="radio" id="star5" name="rating" value="5" /><label for="star5">★</label>
+                        <input type="radio" id="star4" name="rating" value="4" /><label for="star4">★</label>
+                        <input type="radio" id="star3" name="rating" value="3" /><label for="star3">★</label>
+                        <input type="radio" id="star2" name="rating" value="2" /><label for="star2">★</label>
+                        <input type="radio" id="star1" name="rating" value="1" checked /><label for="star1">★</label>
+                    </div>
+                    <textarea name="content" class="form-control wf-review-input" rows="4" placeholder="Nội dung, hình ảnh, nhịp phim có khiến bạn muốn xem tiếp không?" required></textarea>
+                    <div class="wf-review-actions">
+                        <div id="reviewMessage" class="small fw-bold"></div>
+                        <button type="submit" class="wf-btn-primary border-0">Gửi đánh giá</button>
+                    </div>
+                </form>
+
+                <div class="wf-comment-list">
+                    @if (Model.Reviews != null && Model.Reviews.Any())
+                    {
+                        @foreach (var review in Model.Reviews.OrderByDescending(x => x.CreatedAt))
+                        {
+                            <article class="wf-comment-item">
+                                <div class="wf-comment-head">
+                                    <strong>@(review.User?.FullName ?? "Người dùng")</strong>
+                                    <span class="wf-chip"><i class="bi bi-star-fill"></i> @review.Rating</span>
+                                </div>
+                                <p>@review.Content</p>
+                                <span class="wf-comment-date">@review.CreatedAt.ToString("HH:mm - dd/MM/yyyy")</span>
+                            </article>
+                        }
+                    }
+                    else
+                    {
+                        <div class="wf-empty wf-empty-sm">
+                            <i class="bi bi-chat-dots"></i>
+                            <h3>Chưa có bình luận nào</h3>
+                            <p>Hãy là người đầu tiên để lại cảm nhận cho bộ phim này.</p>
+                        </div>
+                    }
+                </div>
+            </section>
+        </section>
+
+        <aside class="wf-panel wf-watch-sidebar">
+            <div class="wf-section-head mb-0">
+                <div>
+                    <span class="wf-kicker"><i class="bi bi-collection-play"></i> Playlist</span>
+                    <h2 class="wf-title-sm">Danh sách tập</h2>
+                    <p class="wf-subtitle">Tập đang xem được highlight rõ để chuyển tập nhanh hơn.</p>
+                </div>
+            </div>
+
+            <div class="wf-episode-list">
+                @if (Model.IsSeries)
                 {
                     @for (int i = 1; i <= (Model.TotalEpisodes ?? episodes.Count); i++)
                     {
-                        <a asp-action="Watch" asp-route-id="@Model.Id" asp-route-ep="@i" 
-                           class="ep-item @(epNum == i ? "active" : "")">
-                            Tập @i
+                        <a asp-action="Watch" asp-route-id="@Model.Id" asp-route-ep="@i" class="wf-episode-line @(epNum == i ? "is-active" : string.Empty)">
+                            <span>Tập @i</span>
+                            <i class="bi @(epNum == i ? "bi-play-circle-fill" : "bi-play-circle")"></i>
                         </a>
                     }
                 }
                 else
                 {
-                    <a href="#" class="ep-item active">Full HD</a>
-                }
-            </div>
-        </div>
-
-        <div class="review-wrapper mt-5 p-4 rounded-3 shadow-lg bg-dark text-white">
-            <div class="d-flex align-items-center mb-4 border-bottom border-secondary pb-3">
-                <h5 class="text-uppercase text-warning fw-bold m-0 fs-6">
-                    <i class="bi bi-chat-left-text-fill me-2"></i> Đánh giá & Bình luận
-                </h5>
-            </div>
-
-            <div class="row mb-5">
-                <div class="col-md-12">
-                    <form id="reviewForm" method="post" class="bg-secondary bg-opacity-10 p-4 rounded-3 border border-secondary border-opacity-25">
-                        <input type="hidden" name="movieId" value="@Model.Id" />
-                        
-                        <div class="mb-4">
-                            <label class="form-label d-block small fw-bold text-uppercase text-warning mb-3" style="letter-spacing: 1px;">
-                                <i class="bi bi-star-half me-2"></i> Trải nghiệm của bạn
-                            </label>
-                            <div class="star-rating d-flex flex-row-reverse justify-content-end gap-1">
-                                <input type="radio" id="star5" name="rating" value="5" /><label for="star5">★</label>
-                                <input type="radio" id="star4" name="rating" value="4" /><label for="star4">★</label>
-                                <input type="radio" id="star3" name="rating" value="3" /><label for="star3">★</label>
-                                <input type="radio" id="star2" name="rating" value="2" /><label for="star2">★</label>
-                                <input type="radio" id="star1" name="rating" value="1" checked /><label for="star1">★</label>
-                            </div>
-                        </div>
-
-                        <div class="mb-4">
-                            <textarea name="content" class="form-control" 
-                                    rows="4" placeholder="Bạn thấy nội dung phim thế nào? Hình ảnh, âm thanh có tốt không..." required></textarea>
-                        </div>
-
-                        <div class="d-flex align-items-center justify-content-between">
-                            <div id="reviewMessage" class="small fw-bold"></div>
-                            
-                            <button type="submit" class="btn btn-warning fw-bold px-5 py-2 rounded-pill shadow-sm">
-                                Gửi đánh giá <i class="bi bi-arrow-right-short ms-1"></i>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
-
-            <hr class="border-secondary my-4">
-            <div class="comment-list" id="commentList">
-                <h5 class="mb-4 text-warning fw-bold text-uppercase" style="letter-spacing: 1px;">
-                    <i class="bi bi-chat-square-dots-fill me-2"></i> Bình luận từ người xem (@(Model.Reviews?.Count ?? 0))
-                </h5>
-        
-                @if (Model.Reviews != null && Model.Reviews.Any())
-                {
-                    @foreach (var r in Model.Reviews.OrderByDescending(x => x.CreatedAt))
-                    {
-                        <div class="review-item d-flex mb-4 pb-3">
-                            <div class="flex-shrink-0">
-                                <img src="/images/default-user.png" class="rounded-circle avatar-border" width="50" height="50">
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <div class="fw-bold user-name">
-                                        @r.User?.FullName 
-                                        <span class="rating-badge ms-2">@r.Rating <i class="bi bi-star-fill"></i></span>
-                                    </div>
-                                    <div class="comment-date">
-                                        <i class="bi bi-clock-history me-1"></i> @r.CreatedAt.ToString("HH:mm - dd/MM/yyyy")
-                                    </div>
-                                </div>
-                                <div class="comment-content text-white">@r.Content</div>
-                            </div>
-                        </div>
-                    }
-                }
-                else
-                {
-                    <div class="empty-comment text-center py-5">
-                        <i class="bi bi-chat-dots fs-1 d-block mb-3 text-secondary"></i>
-                        <p class="text-secondary italic">Chưa có bình luận nào. Hãy là người đầu tiên đánh giá phim này!</p>
+                    <div class="wf-episode-line is-active">
+                        <span>Full HD</span>
+                        <i class="bi bi-play-circle-fill"></i>
                     </div>
                 }
             </div>
-        </div>
+        </aside>
     </div>
 </div>
 
 @section Scripts {
     <script>
-        $(document).ready(function() {
-            // Xử lý gửi Review qua AJAX
-            $('#reviewForm').on('submit',function(e) {
+        $(document).ready(function () {
+            $('#reviewForm').on('submit', function (e) {
                 e.preventDefault();
 
-                var $msg = $('#reviewMessage');
+                const $msg = $('#reviewMessage');
                 $msg.hide().removeClass('text-danger text-success text-warning');
-                
+
                 $.ajax({
-                    url: '/Reviews/PostReview', // Đường dẫn đến hàm ông giáo vừa tạo ở ReviewsController
+                    url: '/Reviews/PostReview',
                     type: 'POST',
                     data: $(this).serialize(),
-                    success: function(res) {
+                    success: function (res) {
                         if (res.success) {
                             $msg.addClass('text-success').text(res.message).fadeIn();
-                            setTimeout(function() {
-                                location.reload();
-                            }, 2000);
+                            showWatchFeedback(res.message, 'success');
+                            setTimeout(function () { location.reload(); }, 1200);
                         } else {
                             $msg.addClass('text-warning').text(res.message).fadeIn();
+                            showWatchFeedback(res.message, 'warning');
                         }
                     },
-                    error: function() {
-                        // Lỗi hệ thống hoặc chưa đăng nhập (401 Unauthorized)
-                        $msg.addClass('text-danger')
-                            .text("⚠️ Bạn cần đăng nhập để thực hiện chức năng này!")
-                            .fadeIn();
-                        
-                        // Tự động ẩn thông báo lỗi sau 5 giây
-                        setTimeout(function() {
-                            $msg.fadeOut();
-                        }, 5000);
+                    error: function () {
+                        const message = 'Bạn cần đăng nhập để thực hiện chức năng này.';
+                        $msg.addClass('text-danger').text(message).fadeIn();
+                        showWatchFeedback(message, 'error');
                     }
                 });
             });
@@ -230,165 +192,228 @@
             })
             .then(r => r.json())
             .then(data => {
+                const btn = document.getElementById('btnBookmark');
+                if (!btn) return;
                 if (data.success) {
-                    var btn = document.getElementById('btnBookmark');
-                    if (data.bookmarked) {
-                        btn.innerHTML = '<i class="bi bi-bookmark-fill text-warning"></i> Đã lưu';
-                    } else {
-                        btn.innerHTML = '<i class="bi bi-bookmark"></i> Lưu phim';
-                    }
+                    btn.innerHTML = data.bookmarked
+                        ? '<i class="bi bi-bookmark-fill text-warning"></i> Đã lưu'
+                        : '<i class="bi bi-bookmark"></i> Lưu phim';
+                    showWatchFeedback(data.message || (data.bookmarked ? 'Đã thêm vào watchlist.' : 'Đã bỏ khỏi watchlist.'), 'success');
                 } else {
-                    alert(data.message || 'Vui lòng đăng nhập để lưu phim');
+                    showWatchFeedback(data.message || 'Vui lòng đăng nhập để lưu phim', 'error');
                 }
-            });
+            })
+            .catch(() => showWatchFeedback('Không thể cập nhật watchlist lúc này. Vui lòng thử lại sau.', 'error'));
         }
-        // Check bookmark status on load
+
         fetch('/Home/IsBookmarked?movieId=@Model.Id')
             .then(r => r.json())
             .then(data => {
                 if (data.bookmarked) {
-                    document.getElementById('btnBookmark').innerHTML = '<i class="bi bi-bookmark-fill text-warning"></i> Đã lưu';
+                    const btn = document.getElementById('btnBookmark');
+                    if (btn) {
+                        btn.innerHTML = '<i class="bi bi-bookmark-fill text-warning"></i> Đã lưu';
+                    }
                 }
             });
 
-        
+        function showWatchFeedback(message, type) {
+            const box = document.getElementById('watchFeedback');
+            if (!box) return;
+
+            box.hidden = false;
+            box.textContent = message;
+            box.className = `wf-inline-feedback is-${type}`;
+
+            window.clearTimeout(box._hideTimer);
+            box._hideTimer = window.setTimeout(() => {
+                box.hidden = true;
+            }, 3200);
+        }
     </script>
 }
 
 <style>
-    .main-content-wrapper { max-width: 950px; width: 100%; }
-    .video-container { position: relative; padding-bottom: 45%; height: 0; background: #000; }
-    .video-container iframe, .video-container video { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
-    .episodes-container { background: #161616; border: 1px solid #2a2a2a; }
-    .episode-list { display: flex; flex-wrap: wrap; gap: 10px; }
-    .ep-item { background: #222; color: #ccc; text-decoration: none; padding: 8px 15px; min-width: 70px; text-align: center; border-radius: 4px; font-size: 0.85rem; transition: 0.3s; border: 1px solid transparent; }
-    .ep-item:hover { background: #333; color: #fff; }
-    .ep-item.active { background: #e50914; color: #fff; font-weight: bold; box-shadow: 0 0 10px rgba(229, 9, 20, 0.4); }
-    .breadcrumb-item + .breadcrumb-item::before { color: #444; content: "/"; }
-
-        /* Css cho comment và rating */
-    #reviewForm {
-        background: rgba(255, 255, 255, 0.03) !important; /* Hiệu ứng Glassmorphism nhẹ */
-        backdrop-filter: blur(5px);
-        border: 1px solid rgba(255, 255, 255, 0.1) !important;
-        transition: all 0.3s ease;
-    }
-    #reviewForm:hover {
-        border-color: rgba(255, 193, 7, 0.3) !important;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    .wf-watch-shell {
+        padding-top: 2rem;
     }
 
-    /* Tinh chỉnh ngôi sao */
+    .wf-watch-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    .wf-player-shell,
+    .wf-watch-meta,
+    .wf-review-panel,
+    .wf-watch-sidebar {
+        padding: 1.3rem;
+    }
+
+    .wf-inline-feedback {
+        margin-bottom: 1rem;
+        padding: 0.95rem 1rem;
+        border-radius: 16px;
+        border: 1px solid var(--wf-border);
+        font-weight: 600;
+    }
+
+    .wf-inline-feedback.is-success {
+        color: #fff;
+        background: rgba(70, 199, 136, 0.18);
+        border-color: rgba(70, 199, 136, 0.38);
+    }
+
+    .wf-inline-feedback.is-warning {
+        color: #fff;
+        background: rgba(255, 209, 102, 0.16);
+        border-color: rgba(255, 209, 102, 0.3);
+    }
+
+    .wf-inline-feedback.is-error {
+        color: #fff;
+        background: rgba(245, 93, 62, 0.16);
+        border-color: rgba(245, 93, 62, 0.34);
+    }
+
+    .wf-player-frame {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border-radius: 22px;
+        background: #000;
+    }
+
+    .wf-player-frame iframe,
+    .wf-player-frame video {
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+
+    .wf-player-empty {
+        height: 100%;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 2rem;
+        color: var(--wf-text-soft);
+    }
+
+    .wf-player-empty i {
+        font-size: 2.6rem;
+        color: var(--wf-accent);
+        margin-bottom: 0.8rem;
+    }
+
+    .wf-watch-head,
+    .wf-review-actions,
+    .wf-comment-head,
+    .wf-episode-line {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .wf-watch-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
+
+    .wf-review-panel {
+        margin-top: 1.5rem;
+    }
+
+    .wf-review-form {
+        margin-top: 1.2rem;
+        display: grid;
+        gap: 0.9rem;
+    }
+
+    .wf-review-input {
+        min-height: 140px;
+        border-radius: 18px;
+        border-color: var(--wf-border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--wf-text);
+    }
+
+    .wf-comment-list {
+        display: grid;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    .wf-comment-item {
+        padding: 1rem 1.1rem;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--wf-border);
+    }
+
+    .wf-comment-item p {
+        margin: 0.75rem 0;
+        color: var(--wf-text);
+    }
+
+    .wf-comment-date {
+        color: var(--wf-text-soft);
+        font-size: 0.84rem;
+    }
+
+    .wf-episode-list {
+        display: grid;
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+
+    .wf-episode-line {
+        padding: 0.95rem 1rem;
+        border-radius: 18px;
+        border: 1px solid var(--wf-border);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--wf-text-soft);
+        text-decoration: none;
+    }
+
+    .wf-episode-line.is-active {
+        color: #fff;
+        border-color: rgba(255, 123, 73, 0.38);
+        background: linear-gradient(135deg, rgba(245, 93, 62, 0.22), rgba(255, 123, 73, 0.12));
+    }
+
+    .star-rating input {
+        display: none;
+    }
+
     .star-rating label {
-        color: #444;
-        font-size: 2.2rem; /* To hơn tí cho dễ bấm */
         cursor: pointer;
-        transition: all 0.2s ease;
-        padding: 0 2px;
+        color: rgba(255, 255, 255, 0.25);
+        font-size: 2rem;
+        transition: transform 0.2s ease, color 0.2s ease;
     }
-    /* Hiệu ứng khi di chuột qua sao */
+
     .star-rating label:hover,
     .star-rating label:hover ~ label,
     .star-rating input:checked ~ label {
-        color: #ffc107;
-        text-shadow: 0 0 15px rgba(255, 193, 7, 0.5);
-        transform: scale(1.1);
+        color: var(--wf-accent);
+        transform: scale(1.04);
     }
 
-    /* Ô nhập nội dung */
-    #reviewForm textarea {
-        background-color: #eee !important;
-        border: 1px solid #333 !important;
-        color: #333 !important;
-        border-radius: 10px;
-        padding: 12px;
-        transition: all 0.3s ease;
-        resize: none; /* Chặn kéo dãn làm vỡ khung */
-    }
-    /* Khi click vào ô nhập thì viền sáng lên màu vàng */
-    #reviewForm textarea:focus {
-        border-color: #ffc107 !important;
-        box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.15) !important;
-        outline: none;
+    @@media (max-width: 991px) {
+        .wf-watch-layout {
+            grid-template-columns: 1fr;
+        }
     }
 
-    /* Nút gửi đánh giá */
-    .btn-warning {
-        background-color: #ffc107;
-        border: none;
-        color: #000;
-        transition: all 0.3s transform;
-    }
-    .btn-warning:hover {
-        background-color: #e5af06;
-        transform: translateY(-2px); /* Bay nhẹ lên trên */
-        box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
-    }
-    .btn-warning:active {
-        transform: translateY(0);
-    }
-
-    /* Thông báo lỗi/thành công mượt mà */
-    #reviewMessage {
-        transition: all 0.4s ease;
-        padding: 8px;
-        border-radius: 5px;
-    }
-    .review-wrapper { background-color: #1a1a1a !important; }
-
-    .review-item {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        transition: background 0.3s;
-    }
-    .review-item:hover {
-        background: rgba(255, 255, 255, 0.02);
-    }
-
-    /* Ảnh đại diện */
-    .avatar-border {
-        border: 2px solid rgba(255, 193, 7, 0.3);
-        padding: 2px;
-        object-fit: cover;
-    }
-
-    /* Tên người dùng */
-    .user-name {
-        color: #ffc107; /* Màu vàng Gold đặc trưng */
-        font-size: 1.05rem;
-        text-shadow: 0 0 5px rgba(255, 193, 7, 0.2);
-    }
-
-    /* Badge số sao */
-    .rating-badge {
-        background: rgba(255, 193, 7, 0.15);
-        color: #ffc107;
-        padding: 2px 8px;
-        border-radius: 12px;
-        font-size: 0.8rem;
-        font-weight: normal;
-    }
-
-    /* NGÀY GIỜ: Làm sáng và đổi màu sang trắng sữa để nổi bật */
-    .comment-date {
-        color: #e0e0e0 !important; /* Trắng sữa, cực sáng trên nền tối */
-        font-size: 0.85rem;
-        font-weight: 500;
-        background: rgba(255, 255, 255, 0.05);
-        padding: 3px 10px;
-        border-radius: 6px;
-    }
-
-    /* Nội dung bình luận */
-    .comment-content {
-        color: #ffffff !important; /* Trắng tinh khiết */
-        line-height: 1.6;
-        font-size: 0.95rem;
-        opacity: 0.9;
-    }
-
-    /* Hiệu ứng cho icon */
-    .bi-star-fill {
-        font-size: 0.7rem;
-        vertical-align: middle;
+    @@media (max-width: 767px) {
+        .wf-watch-head {
+            flex-direction: column;
+            align-items: start;
+        }
     }
 </style>

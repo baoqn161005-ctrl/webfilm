@@ -1,357 +1,334 @@
-@model webfilm.Models.Movie
+﻿@model webfilm.Models.Movie
 @{
-    ViewData["Title"] = "Đang xem: " + Model.Title;
-    // Giả sử ông đang lấy tập 1 mặc định, sau này mình sẽ truyền số tập qua URL
-    var currentEpisode = ViewContext.HttpContext.Request.Query["ep"].ToString();
-    if (string.IsNullOrEmpty(currentEpisode)) currentEpisode = "1";
+    ViewData["Title"] = Model.Title;
+    var episodes = ViewBag.Episodes as List<webfilm.Models.Episode> ?? new List<webfilm.Models.Episode>();
+    var relatedMovies = ViewBag.RelatedMovies as List<webfilm.Models.Movie> ?? new List<webfilm.Models.Movie>();
+    var recommendedMovies = ViewBag.RecommendedMovies as List<webfilm.Models.Movie> ?? new List<webfilm.Models.Movie>();
+    var currentStatus = string.IsNullOrWhiteSpace(Model.CurrentStatus)
+        ? (Model.IsSeries ? "Tập mới" : "Full HD")
+        : Model.CurrentStatus;
 }
 
+<section class="wf-detail-shell">
+    <div class="wf-detail-backdrop" style="background-image: linear-gradient(180deg, rgba(7, 17, 31, 0.12), rgba(7, 17, 31, 0.94)), url('@(string.IsNullOrWhiteSpace(Model.PosterUrl) ? "/images/no-poster.jpg" : Model.PosterUrl)');"></div>
+    <div class="wf-detail-glow"></div>
+    <div class="wf-section wf-detail-content">
+        <nav aria-label="breadcrumb" class="wf-breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+            <span>/</span>
+            <a asp-controller="Home" asp-action="Category" asp-route-types="@(Model.IsSeries ? "phim-bo" : "phim-le")">@(Model.IsSeries ? "Phim bộ" : "Phim lẻ")</a>
+            <span>/</span>
+            <strong>@Model.Title</strong>
+        </nav>
 
-<div class="container py-5">
-    <div class="main-content-wrapper mx-auto">
-        <div class="breadcrumb-container mb-4">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb bg-transparent p-0 m-0">
-                    <li class="breadcrumb-item">
-                        <a asp-controller="Home" asp-action="Index" class="text-warning text-decoration-none fw-bold">PHIMPRO</a>
-                    </li>
+        <div class="wf-detail-grid">
+            <aside class="wf-detail-poster">
+                <img src="@(string.IsNullOrWhiteSpace(Model.PosterUrl) ? "/images/no-poster.jpg" : Model.PosterUrl)" alt="@Model.Title" onerror="this.onerror=null;this.src='/images/no-poster.jpg';">
+                <div class="wf-detail-actions">
+                    <a asp-action="Watch" asp-route-id="@Model.Id" class="wf-btn-primary wf-watch-cta">
+                        <i class="bi bi-play-circle-fill"></i> Xem ngay
+                    </a>
+                    <a asp-action="Category" asp-controller="Home" class="wf-btn-secondary">
+                        <i class="bi bi-grid"></i> Xem thêm phim
+                    </a>
+                </div>
+            </aside>
 
-                    <li class="breadcrumb-item">
-                        <a asp-controller="Home" asp-action="Index" asp-route-isSeries="@Model.IsSeries" class="text-secondary text-decoration-none">
-                            @(Model.IsSeries == true ? "Phim bộ" : "Phim lẻ")
-                        </a>
-                    </li>
+            <div class="wf-panel wf-detail-panel">
+                <span class="wf-kicker"><i class="bi bi-stars"></i> Cinematic detail</span>
+                <h1 class="wf-title">@Model.Title</h1>
+                <p class="wf-subtitle">@(string.IsNullOrWhiteSpace(Model.Description) ? "Thông tin phim đang được cập nhật." : Model.Description)</p>
 
-                    <li class="breadcrumb-item active text-white" aria-current="page">
-                        @Model.Title
-                    </li>
-                </ol>
-            </nav>
-        </div>
-        
-            <div class="row info-wrapper p-4 rounded-4 shadow-lg bg-dark text-white">
-                <div class="col-md-4 text-center">
-                    <img src="@Model.PosterUrl" class="img-fluid rounded-3 border border-secondary shadow" style="max-height: 450px;">
-                    <div class="mt-3">
-                        <a asp-action="Watch" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger btn-watch-small d-inline-flex align-items-center justify-content-center fw-bold rounded-pill">
-                            <i class="bi bi-play-fill fs-3"></i> XEM PHIM NGAY
-                        </a>
+                <div class="wf-detail-meta">
+                    <span class="wf-chip"><i class="bi bi-badge-hd"></i> @currentStatus</span>
+                    @if (Model.Year.HasValue)
+                    {
+                        <span class="wf-chip"><i class="bi bi-calendar-event"></i> @Model.Year</span>
+                    }
+                    <span class="wf-chip"><i class="bi bi-star-fill"></i> @(Model.AverageRating?.ToString("0.0") ?? "0.0")</span>
+                    <span class="wf-chip"><i class="bi bi-eye"></i> @((Model.ViewCount ?? 0).ToString("N0")) lượt xem</span>
+                </div>
+
+                <div class="wf-detail-facts">
+                    <div>
+                        <span>Năm phát hành</span>
+                        <strong>@(Model.Year?.ToString() ?? "Đang cập nhật")</strong>
+                    </div>
+                    <div>
+                        <span>Đạo diễn</span>
+                        <strong>@(string.IsNullOrWhiteSpace(Model.Director) ? "Đang cập nhật" : Model.Director)</strong>
+                    </div>
+                    <div>
+                        <span>Diễn viên</span>
+                        <strong>@(string.IsNullOrWhiteSpace(Model.Actors) ? "Đang cập nhật" : Model.Actors)</strong>
+                    </div>
+                    <div>
+                        <span>Thời lượng</span>
+                        <strong>@(Model.Duration > 0 ? $"{Model.Duration} phút" : "Đang cập nhật")</strong>
+                    </div>
+                    <div>
+                        <span>Quốc gia</span>
+                        <strong>@(string.IsNullOrWhiteSpace(Model.Country) ? "Đang cập nhật" : Model.Country)</strong>
+                    </div>
+                    <div>
+                        <span>Số tập</span>
+                        <strong>@(Model.IsSeries ? $"{(Model.TotalEpisodes ?? episodes.Count)} tập" : "1 tập")</strong>
+                    </div>
+                    <div class="wf-detail-facts-wide">
+                        <span>Thể loại</span>
+                        <strong>@(Model.Genres != null && Model.Genres.Any() ? string.Join(", ", Model.Genres.Select(g => g.Name)) : "Đang cập nhật")</strong>
                     </div>
                 </div>
 
-                <div class="col-md-8 d-flex flex-column">
-                    <h1 class="display-4 fw-bold text-warning">@Model.Title</h1>
-                    <div class="text-secondary fs-5">Năm: @Model.CreatedAt?.Year | @(Model.IsSeries == true ? "Phim Bộ" : "Phim Lẻ")</div>
-                    
-                    <div class="movie-info-wrap flex-grow-1">
-                        <div class="info-grid mb-4">
-                            <div class="info-row">
-                                <span class="info-label text-secondary">Trạng thái:</span>
-                                <span class="info-value text-danger fw-bold">
-                                    @(string.IsNullOrEmpty(Model.CurrentStatus) ? "Đang cập nhật" : Model.CurrentStatus)
-                                </span>
+                @if (episodes.Any())
+                {
+                    <div class="wf-detail-episodes">
+                        <div class="wf-section-head mb-0">
+                            <div>
+                                <h2 class="wf-title-sm">Danh sách tập</h2>
+                                <p class="wf-subtitle">Chuyển nhanh tới tập muốn xem với trạng thái phim đang được hiển thị rõ ràng.</p>
                             </div>
-
-                            <div class="info-row">
-                                <span class="info-label text-secondary">Đạo diễn:</span>
-                                <span class="info-value">@(Model.Director ?? "Đang cập nhật")</span>
-                            </div>
-
-                            <div class="info-row">
-                                <span class="info-label text-secondary">Thời lượng:</span>
-                                <span class="info-value">
-                                    @Model.Duration phút @(Model.IsSeries == true ? "/ tập" : "")
-                                </span>
-                            </div>
-
-                            <div class="info-row">
-                                <span class="info-label text-secondary">Số tập:</span>
-                                <span class="info-value">
-                                    @(Model.IsSeries == true ? (Model.TotalEpisodes + " tập") : "1 tập")
-                                </span>
-                            </div>
-
-                            <div class="info-row">
-                                <span class="info-label text-secondary">Quốc gia:</span>
-                                <span class="info-value">@(Model.Country ?? "Đang cập nhật")</span>
-                            </div>
-
-                            <div class="info-row">
-                                <span class="info-label text-secondary">Thể loại:</span>
-                                <span class="info-value text-info">
-                                    @if (Model.Genres != null && Model.Genres.Any())
-                                    {
-                                        // Lấy tên của tất cả thể loại, nối chúng lại bằng dấu phẩy
-                                        @string.Join(", ", Model.Genres.Select(g => g.Name))
-                                    }
-                                    else
-                                    {
-                                        <span>Đang cập nhật</span>
-                                    }
-                                </span>
-                            </div>
-
-                            <div class="info-row">
-                                <span class="info-label text-secondary">Diễn viên:</span>
-                                <span class="info-value">@(Model.Actors ?? "Đang cập nhật")</span>
-                            </div>
-
-                            <div class="info-row">
-                                <span class="info-label text-secondary">Đánh giá:</span>
-                                <span class="info-value text-warning fw-bold">
-                                    @(Model.AverageRating?.ToString("0.0") ?? "0.0") <i class="bi bi-star-fill small"></i>
-                                </span>
-                            </div>
-
-                            <div class="info-row">
-                                <span class="info-label text-secondary">Lượt xem:</span>
-                                <span class="info-value">@(Model.ViewCount?.ToString("N0") ?? "0") lượt</span>
-                            </div>
-
                         </div>
-                    </div>
-                </div>
-
-                <div class="episodes-container mt-4 p-4 rounded-3 shadow-lg">
-                    <div class="d-flex align-items-center mb-3">
-                        <h5 class="text-uppercase text-warning fw-bold m-0 fs-6">
-                            <i class="bi bi-collection-play-fill me-2"></i> Danh sách tập phim
-                        </h5>
-                        @* <span class="ms-3 text-secondary small">(@(Model.IsSeries == true ? "12/12 tập" : "Full HD"))</span> *@
-                    </div>
-
-                    <div class="episode-list">
-                        @if (Model.IsSeries == true)
-                        {
-                            @for (int i = 1; i <= Model.TotalEpisodes; i++)
+                        <div class="wf-episode-grid">
+                            @for (int index = 0; index < episodes.Count; index++)
                             {
-                                <a asp-action="Watch" asp-route-id="@Model.Id" asp-route-ep="@i" 
-                                class="ep-item @(currentEpisode == i.ToString() ? "active" : "")">
-                                    Tập @i
+                                <a asp-action="Watch" asp-route-id="@Model.Id" asp-route-ep="@episodes[index].OrderNum" class="wf-episode-pill">
+                                    Tập @(episodes[index].OrderNum ?? (index + 1))
                                 </a>
                             }
-                        }
-                        else
-                        {
-                            <a href="#" class="ep-item active">Full HD</a>
-                        }
+                        </div>
                     </div>
-                </div>
-
-                <div class="movie-content-box mt-4 p-4 rounded-3 shadow-lg">
-                    <div class="content-header mb-3 border-start border-danger border-4 ps-3">
-                        <h5 class="text-uppercase fw-bold m-0 fs-6">Nội dung phim</h5>
-                    </div>
-                    
-                    <div class="content-body">
-                        <p class="movie-full-desc text-secondary mb-0">
-                            @Model.Description
-                        </p>
-                    </div>
-                </div>
-
+                }
             </div>
-    </div>    
-</div>
+        </div>
 
+        @if (relatedMovies.Any())
+        {
+            <section class="wf-panel wf-detail-strip">
+                <div class="wf-section-head">
+                    <div>
+                        <span class="wf-kicker"><i class="bi bi-diagram-3"></i> Liên quan</span>
+                        <h2 class="wf-title-sm">Phim liên quan</h2>
+                        <p class="wf-subtitle">Các tựa phim có cùng màu sắc nội dung, thể loại hoặc nhịp xem gần với bộ phim bạn đang mở.</p>
+                    </div>
+                </div>
+                <div class="wf-grid-5">
+                    @foreach (var item in relatedMovies)
+                    {
+                        @await Html.PartialAsync("_MovieCard", item)
+                    }
+                </div>
+            </section>
+        }
+
+        @if (recommendedMovies.Any())
+        {
+            <section class="wf-panel wf-detail-strip">
+                <div class="wf-section-head">
+                    <div>
+                        <span class="wf-kicker"><i class="bi bi-sparkles"></i> Gợi ý</span>
+                        <h2 class="wf-title-sm">Đề xuất cho bạn</h2>
+                        <p class="wf-subtitle">Những lựa chọn nổi bật tiếp theo để giữ mạch xem liền và khám phá thêm phim phù hợp.</p>
+                    </div>
+                </div>
+                <div class="wf-grid-5">
+                    @foreach (var item in recommendedMovies)
+                    {
+                        @await Html.PartialAsync("_MovieCard", item)
+                    }
+                </div>
+            </section>
+        }
+    </div>
+</section>
 
 <style>
-    .btn-danger { background: #ff9800; transition: 0.3s; } /* Màu đỏ Netflix */
-    .btn-danger:hover { transform: scale(1.05); background: #ff1f1f; }
-    .btn-watch-small {
-        padding: 4px 50px; /* Giảm padding xuống nhỏ gọn hơn */
-        font-size: 0.8rem; /* Giảm kích thước chữ */
-        border-width: 1px; /* Viền mỏng */
-        border-color: #ff9800; /* Màu đỏ thương hiệu */
-        color: #ff9800;
-        transition: 0.3s;
-        gap: 5px; /* Khoảng cách giữa icon và chữ */
-        min-width: 120px; /* Đảm bảo nút không quá nhỏ */
-    }
-    .btn-watch-small:hover {
-        background: #ff1f1f !important; /* Khi hover thì hiện nền màu đỏ */
-        color: white !important;
-        transform: scale(1.03); /* Phóng to nhẹ khi hover */
-    }
-    .text-secondary {
-        color: #ccc !important; /* Màu xám sáng hơn cho dễ đọc trên nền tối */
-        font-weight: 500;
-    }
-
-    .main-content-wrapper {
-        max-width: 950px;
-        width: 100%;
-    }
-    /* Vùng chi tiết phim */
-    .info-wrapper {
-        background: #555454; /* Màu nền tối nhẹ hơn nền web một tí */
-        border: 1px solid #2a2a2a;
-    }
-    .info-wrapper.row {
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        padding: 24px !important;
-    }
-    .breadcrumb-item {
-    font-size: 0.85rem;
-    }
-    /* Tùy chỉnh thanh Breadcrumb */
-    .breadcrumb-container {
-        padding: 0;
-        width: 100%;
-    }
-    nav[aria-label="breadcrumb"] {
-        padding-top: 12px;
-        padding-bottom: 12px;
-        padding-left: 10px;
-        background: #343232;
-        border-radius: 5px;
-    }
-    .breadcrumb-item + .breadcrumb-item::before {
-        content: "/"; /* Đổi dấu phân cách */
-        color: #555; /* Màu dấu xẹt nhẹ nhàng */
-        padding: 0 10px;
-    }
-    .breadcrumb-item.active {
-        color: red !important; /* Màu đỏ nổi bật cho tên phim */
-        font-weight: 500;
-    }
-    .movie-desc {
-        display: -webkit-box;
-        -webkit-line-clamp: 8; /* Giới hạn số dòng hiển thị nếu quá dài */
-        -webkit-box-orient: vertical;
+    .wf-detail-shell {
+        position: relative;
         overflow: hidden;
+        padding-top: 1rem;
     }
 
-    .breadcrumb-item a {
-        transition: 0.3s;
-        font-size: 0.9rem;
+    .wf-detail-backdrop {
+        position: absolute;
+        inset: 0 0 auto;
+        min-height: 720px;
+        background-size: cover;
+        background-position: center 12%;
+        opacity: 0.95;
+        transform: scale(1.08);
     }
 
-    .breadcrumb-item a:hover {
-        color: #ff9800 !important; /* Di chuột vào hiện màu cam */
+    .wf-detail-glow {
+        position: absolute;
+        inset: 0 auto auto 50%;
+        width: 68vw;
+        height: 620px;
+        transform: translateX(-50%);
+        background: radial-gradient(circle, rgba(255, 123, 73, 0.2), transparent 64%);
+        pointer-events: none;
     }
 
-    .breadcrumb-item.active {
-        font-size: 0.9rem;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        max-width: 300px; /* Tránh tên phim quá dài làm tràn dòng */
+    .wf-detail-content {
+        position: relative;
+        padding-top: 2rem;
     }
 
-    /* Danh sách ô tập phim */
-    .episode-list {
+    .wf-breadcrumb {
         display: flex;
-        flex-wrap: wrap; /* Tự động xuống dòng khi hết chỗ */
-        gap: 10px;       /* Khoảng cách giữa các ô */
-    }
-    .episodes-container {
-        background: #2f2f2f;
-        border: 1px solid #5e5d5d;
-    }
-    /* Từng ô tập phim lẻ */
-    .ep-item {
-        display: inline-block;
-        background: #8d8b8b;
-        color: #ccc;
-        text-decoration: none;
-        padding: 8px 15px;
-        min-width: 80px;  /* Đảm bảo các ô có độ rộng tối thiểu bằng nhau */
-        text-align: center;
-        border-radius: 4px;
-        font-size: 0.85rem;
-        font-weight: 500;
-        border: 1px solid transparent;
-        transition: all 0.2s ease;
-    }
-    /* Khi di chuột vào tập phim */
-    .ep-item:hover {
-        background: #333;
-        color: #fff;
-        border-color: #ed4951; /* Hiện viền đỏ nhẹ */
-    }
-
-    /* Tập phim đang được chọn (Active) */
-    .ep-item.active {
-        background: #e3424a; /* Nền đỏ nổi bật */
-        color: #fff;
-        font-weight: bold;
-        box-shadow: 0 0 10px rgba(229, 9, 20, 0.4);
-    }
-
-    /* Container chính của cụm thông tin */
-    .movie-info-wrap {
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-bottom: 1.25rem;
+        color: var(--wf-text-soft);
         font-size: 0.9rem;
-        background: #2f2f2f;
-        padding-top: 5px;
-        padding-left: 10px;
-        border-radius: 10px;
-        border: 1px solid #5e5d5d;
-        margin-top: 10px;
     }
-    /* Chia 2 cột: Cột nhãn cố định 110px, cột giá trị chiếm hết phần còn lại */
-    .info-row {
+
+    .wf-breadcrumb a {
+        text-decoration: none;
+    }
+
+    .wf-detail-grid {
         display: grid;
-        grid-template-columns: 110px 1fr;
-        margin-bottom: 8px; /* Khoảng cách giữa các dòng */
-        align-items: baseline;
+        grid-template-columns: 320px minmax(0, 1fr);
+        gap: 1.5rem;
+        align-items: start;
     }
 
-    .info-label {
-        font: italic;
-        font-weight: 500;
-        color: rgb(206, 197, 185) !important; /* Màu xám nhạt cho nhãn */
+    .wf-detail-poster {
+        position: sticky;
+        top: 112px;
     }
 
-    .info-value {
-        color: #fff; /* Màu trắng xám cho dễ đọc */
-        
+    .wf-detail-poster img {
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        object-fit: cover;
+        border-radius: 28px;
+        border: 1px solid var(--wf-border-strong);
+        box-shadow: var(--wf-shadow-card);
     }
 
-    /* Màu riêng cho thể loại */
-    .text-info {
-        color: #47bcd6 !important;
-        font-weight: bold;
+    .wf-detail-actions {
+        display: grid;
+        gap: 0.8rem;
+        margin-top: 1rem;
     }
 
-    /* Làm mờ đường kẻ ngăn cách */
-    .border-top {
-        border-color: rgba(255, 255, 255, 0.1) !important;
+    .wf-watch-cta {
+        min-height: 54px;
+        font-size: 1rem;
     }
 
-    /* Khối bao ngoài nội dung */
-    .movie-content-box {
-        background: #161616; /* Cùng màu với các box trên cho đồng bộ */
-        border: 1px solid #2a2a2a;
-    }
-    /* Header có gạch đỏ bên trái cho chuyên nghiệp */
-    .content-header {
-        line-height: 1;
-    }
-    .content-header h5 {
-        color: #ff9800 !important;
-
+    .wf-detail-panel {
+        padding: 1.6rem;
     }
 
-    /* Phần chữ mô tả */
-    .movie-full-desc {
-        font-size: 0.95rem;
-        line-height: 1.8; /* Khoảng cách dòng rộng rãi cho dễ đọc */
-        text-align: justify; /* Căn đều hai bên cho đẹp */
-        white-space: pre-line; /* Giữ nguyên các dấu xuống dòng từ database */
-        color: #eee8e8 !important; /* Màu xám sáng vừa phải */
+    .wf-detail-panel .wf-title {
+        font-size: clamp(2.4rem, 1.6rem + 2vw, 4rem);
     }
 
-    /* Hiệu ứng khi chọn văn bản (nếu thích) */
-    .movie-full-desc::selection {
-        background: #e50914;
+    .wf-detail-panel .wf-subtitle {
+        max-width: 66ch;
+        font-size: 1rem;
+        line-height: 1.85;
+    }
+
+    .wf-detail-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin: 1.25rem 0 1.4rem;
+    }
+
+    .wf-detail-facts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .wf-detail-facts div {
+        padding: 1rem;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--wf-border);
+    }
+
+    .wf-detail-facts span {
+        display: block;
+        margin-bottom: 0.35rem;
+        color: var(--wf-text-soft);
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+    }
+
+    .wf-detail-facts strong {
+        font-weight: 600;
+        line-height: 1.6;
+        font-size: 1.02rem;
+    }
+
+    .wf-detail-facts-wide {
+        grid-column: 1 / -1;
+    }
+
+    .wf-detail-episodes {
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--wf-border);
+    }
+
+    .wf-detail-strip {
+        position: relative;
+        margin-top: 1.5rem;
+        padding: 1.5rem;
+    }
+
+    .wf-episode-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1rem;
+    }
+
+    .wf-episode-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 90px;
+        padding: 0.75rem 1rem;
+        border-radius: 999px;
+        text-decoration: none;
+        color: var(--wf-text-soft);
+        border: 1px solid var(--wf-border);
+        background: rgba(255, 255, 255, 0.04);
+        transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .wf-episode-pill:hover {
         color: #fff;
+        background: rgba(255, 123, 73, 0.12);
+        transform: translateY(-1px);
     }
-    /* Responsive cho mobile */
-    @@media (max-width: 768px) {
-        .main-content-wrapper {
-            padding: 0 10px;
+
+    @@media (max-width: 991px) {
+        .wf-detail-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .wf-detail-poster {
+            position: static;
+            max-width: 320px;
+        }
+
+        .wf-detail-backdrop {
+            min-height: 560px;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .wf-detail-facts {
+            grid-template-columns: 1fr;
         }
     }
 </style>

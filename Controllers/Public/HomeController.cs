@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -62,7 +62,7 @@ public class HomeController : Controller
 
         if (isSeries.HasValue)
         {
-            ViewData["CategoryName"] = isSeries.Value ? "Phim Bộ Mới" : "Phim Lẻ Mới";
+            ViewData["CategoryName"] = isSeries.Value ? "Phim bộ mới" : "Phim lẻ mới";
         }
 
         if (!string.IsNullOrEmpty(genre))
@@ -81,7 +81,7 @@ public class HomeController : Controller
         else
             moviesQuery = moviesQuery.OrderByDescending(m => m.CreatedAt);
 
-        if (ViewData["CategoryName"] == null) ViewData["CategoryName"] = "Tất Cả Phim";
+        if (ViewData["CategoryName"] == null) ViewData["CategoryName"] = "Tất cả phim";
 
         ViewBag.HotMovies = await _movieDiscoveryService.GetHotMoviesAsync();
         ViewBag.TopRatedMovies = await _movieDiscoveryService.GetTopRatedMoviesAsync();
@@ -109,7 +109,11 @@ public class HomeController : Controller
 
     public async Task<IActionResult> Watch(int id, int? ep)
     {
-        var movie = await _context.Movies.Include(m => m.Reviews).ThenInclude(r => r.User).FirstOrDefaultAsync(m => m.Id == id);
+        var movie = await _context.Movies
+            .Include(m => m.Genres)
+            .Include(m => m.Reviews)
+            .ThenInclude(r => r.User)
+            .FirstOrDefaultAsync(m => m.Id == id);
         if (movie == null) return NotFound();
 
         movie.ViewCount = (movie.ViewCount ?? 0) + 1;
@@ -130,6 +134,8 @@ public class HomeController : Controller
 
         ViewBag.CurrentEpisode = currentEp;
         ViewBag.CurrentEpNum = epNum;
+        ViewBag.RelatedMovies = await _movieDiscoveryService.GetRelatedMoviesAsync(movie);
+        ViewBag.RecommendedMovies = await _movieDiscoveryService.GetRecommendedMoviesAsync(movie);
 
         return View(movie);
     }
@@ -143,6 +149,8 @@ public class HomeController : Controller
 
         var episodes = await _context.Episodes.Where(e => e.MovieId == id).ToListAsync();
         ViewBag.Episodes = episodes;
+        ViewBag.RelatedMovies = await _movieDiscoveryService.GetRelatedMoviesAsync(movie);
+        ViewBag.RecommendedMovies = await _movieDiscoveryService.GetRecommendedMoviesAsync(movie);
 
         return View(movie);
     }
@@ -231,16 +239,16 @@ public class HomeController : Controller
         switch (type)
         {
             case "phim-bo":
-                ViewBag.CategoryName = "Phim Bộ Mới";
+                ViewBag.CategoryName = "Phim bộ mới";
                 break;
             case "phim-le":
-                ViewBag.CategoryName = "Phim Lẻ Mới";
+                ViewBag.CategoryName = "Phim lẻ mới";
                 break;
             case "phim-chieu-rap":
-                ViewBag.CategoryName = "Phim Chiếu Rạp";
+                ViewBag.CategoryName = "Phim chiếu rạp";
                 break;
             case "phim-hoat-hinh":
-                ViewBag.CategoryName = "Phim Hoạt Hình";
+                ViewBag.CategoryName = "Phim hoạt hình";
                 break;
         }
 
@@ -255,7 +263,9 @@ public class HomeController : Controller
         var movies = await _context.Movies
             .Where(m => m.Title.Contains(term) && m.IsActive)
             .Take(5)
-            .Select(m => new {
+            .Select(m => new
+            {
+                id = m.Id,
                 title = m.Title,
                 slug = m.Slug,
                 poster = m.PosterUrl,
@@ -287,7 +297,7 @@ public class HomeController : Controller
         if (result.RequiresLogin)
             return RedirectToAction("Login", "Auth");
 
-        ViewBag.CategoryName = "Phim Đã Lưu Của Tôi";
+        ViewBag.CategoryName = "Phim đã lưu của tôi";
         return View("Category", result.Movies);
     }
 

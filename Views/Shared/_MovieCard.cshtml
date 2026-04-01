@@ -1,40 +1,48 @@
-@model webfilm.Models.Movie
+﻿@model webfilm.Models.Movie
+@{
+    var status = string.IsNullOrWhiteSpace(Model.CurrentStatus)
+        ? (Model.IsSeries ? "Tập mới" : "Full HD")
+        : Model.CurrentStatus;
 
-<div class="movie-card">
+    var typeLabel = Model.IsAnimation ? "Hoạt hình" : (Model.IsSeries ? "Phim bộ" : "Phim lẻ");
+    var hotScore = (Model.ViewCount ?? 0) > 1000;
+}
+
+<article class="movie-card">
     <a asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id" class="movie-card-link">
         <div class="movie-poster">
-            @if (!string.IsNullOrEmpty(Model.PosterUrl))
-            {
-                <img src="@Model.PosterUrl" alt="@Model.Title" loading="lazy">
-            }
-            else
-            {
-                <img src="/images/no-poster.jpg" alt="No Poster">
-            }
+            <img src="@(string.IsNullOrWhiteSpace(Model.PosterUrl) ? "/images/no-poster.jpg" : Model.PosterUrl)"
+                 alt="@Model.Title"
+                 loading="lazy"
+                 onerror="this.onerror=null;this.src='/images/no-poster.jpg';">
 
-            @* Badge hiển thị trạng thái phim (Tập mới, Full, HD...) *@
-            @if (!string.IsNullOrEmpty(Model.CurrentStatus))
-            {
-                <div class="badge-top">@Model.CurrentStatus</div>
-            }
-
-            @* Badge hiển thị loại phim *@
-            <div class="badge-bottom">
-                @(Model.IsAnimation ? "Phim Hoạt Hình" : (Model.IsSeries ? "Phim Bộ" : "Phim Lẻ"))
+            <div class="movie-badge-row">
+                <span class="badge-top">@status</span>
+                <span class="badge-bottom">@typeLabel</span>
             </div>
 
-            <div class="movie-title-bar">
-                <span class="text-truncate">@Model.Title</span>
-                @if (Model.Year > 0)
+            <div class="movie-meta-bar">
+                @if (hotScore)
                 {
-                    <small class="text-warning">(@Model.Year)</small>
+                    <span class="movie-hot-pill"><i class="bi bi-fire"></i> Hot</span>
+                }
+                @if (Model.Year.HasValue)
+                {
+                    <span class="movie-year-pill">@Model.Year</span>
                 }
             </div>
 
-            @* Hiệu ứng Play khi Hover *@
             <div class="play-icon">
                 <i class="bi bi-play-circle-fill"></i>
             </div>
+
+            <div class="movie-title-bar">
+                <h3 class="movie-title">@Model.Title</h3>
+                <div class="movie-submeta">
+                    <span><i class="bi bi-star-fill text-warning"></i> @(Model.AverageRating?.ToString("0.0") ?? "0.0")</span>
+                    <span>@((Model.ViewCount ?? 0).ToString("N0")) lượt xem</span>
+                </div>
+            </div>
         </div>
     </a>
-</div>
+</article>
