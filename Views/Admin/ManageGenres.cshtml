@@ -1,172 +1,64 @@
-@model IEnumerable<webfilm.Models.Genre>
+﻿@model IEnumerable<webfilm.Models.Genre>
 
-<div class="admin-card">
-    <div class="admin-card-header">
-        <h5 class="admin-card-title"><i class="bi bi-tags-fill me-2"></i>QUẢN LÝ THỂ LOẠI</h5>
-        <button class="btn btn-primary btn-admin-add" onclick="loadAction('/Admin/CreateGenre')">
-            <i class="bi bi-plus-circle me-1"></i> Thêm thể loại mới
+<div class="wf-admin-grid">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="wf-kicker"><i class="bi bi-tags"></i> Taxonomy</span>
+            <h3 class="wf-title-sm mt-3">Quản lý thể loại</h3>
+            <p class="wf-subtitle">Giữ tên gọi, slug và các nhánh nội dung nhất quán trên toàn bộ kho phim.</p>
+        </div>
+        <button class="wf-btn-primary border-0" type="button" onclick="loadAction('/Admin/CreateGenre')">
+            <i class="bi bi-plus-circle"></i> Thêm thể loại
         </button>
     </div>
-    <div class="admin-card-body">
-        <div class="table-responsive">
-            <table class="table admin-table table-hover">
-                <thead>
+
+    <div class="wf-admin-table-wrap">
+        <table class="wf-admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tên thể loại</th>
+                    <th>Slug</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
                     <tr>
-                        <th style="width: 80px;">ID</th>
-                        <th>Tên thể loại</th>
-                        <th>Slug (Đường dẫn)</th>
-                        <th class="text-center" style="width: 150px;">Thao tác</th>
+                        <td><span class="wf-chip">#@item.Id</span></td>
+                        <td><strong>@item.Name</strong></td>
+                        <td><span class="wf-chip wf-chip-filter">@item.Slug</span></td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <button type="button" class="wf-btn-ghost" onclick="loadAction('/Admin/EditGenre/@item.Id')">
+                                    <i class="bi bi-pencil-square"></i> Sửa
+                                </button>
+                                <button type="button" class="wf-btn-secondary border-0" onclick="deleteGenre(@item.Id, '@item.Name')">
+                                    <i class="bi bi-trash"></i> Xóa
+                                </button>
+                            </div>
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
-                    {
-                        <tr>
-                            <td><span class="id-badge">#@item.Id</span></td>
-                            <td class="fw-bold" style="color: #2d3436;">@item.Name</td>
-                            <td><span class="slug-chip">@item.Slug</span></td>
-                            <td class="text-center">
-                                <button onclick="loadAction('/Admin/EditGenre/@item.Id')" 
-                                        class="btn btn-action btn-edit me-1" title="Sửa">
-                                    <i class="bi bi-pencil-square"></i>
-                                </button>
-                                <button onclick="deleteGenre(@item.Id, '@item.Name')" 
-                                        class="btn btn-action btn-delete" title="Xóa">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+                }
+            </tbody>
+        </table>
     </div>
 </div>
 
-
-<style>
-    /* 1. Tinh chỉnh Card */
-    .admin-card {
-        border: none;
-        border-radius: 12px;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.05); /* Bóng đổ mềm hơn */
-        background: #fff;
-        transition: all 0.3s ease;
-    }
-
-    .admin-card-header {
-        background: transparent;
-        border-bottom: 1px solid #f0f0f0;
-        padding: 1.25rem 1.5rem;
-    }
-
-    .admin-card-title {
-        color: #2d3436;
-        font-weight: 700;
-        letter-spacing: -0.5px;
-    }
-
-    /* 2. Style cho Bảng tinh tế hơn */
-    .admin-table thead th {
-        background-color: #f8f9fa;
-        color: #636e72;
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 1px;
-        border: none;
-        padding: 1rem;
-    }
-
-    .admin-table tbody td {
-        padding: 1.1rem 1rem;
-        vertical-align: middle;
-        border-color: #f1f3f5;
-        font-size: 0.9rem;
-    }
-
-    .admin-table tbody tr {
-        transition: all 0.2s ease;
-    }
-
-    /* Hiệu ứng highlight dòng khi hover */
-    .admin-table tbody tr:hover {
-        background-color: #f8fbff !important;
-        transform: scale(1.002);
-    }
-
-    /* 3. Style cho ID & Slug */
-    .id-badge {
-        background: #e9ecef;
-        color: #495057;
-        font-weight: 600;
-        padding: 4px 8px;
-        border-radius: 6px;
-        font-family: 'Monaco', monospace;
-    }
-
-    .slug-chip {
-        background-color: #e3f2fd;
-        color: #0d6efd;
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        font-weight: 500;
-        border: 1px solid #bbdefb;
-    }
-
-    /* 4. Action Buttons xịn hơn */
-    .btn-action {
-        width: 32px;
-        height: 32px;
-        padding: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 8px;
-        transition: all 0.2s;
-    }
-
-    .btn-edit { color: #0dcaf0; border: 1px solid #0dcaf0; }
-    .btn-edit:hover { background: #0dcaf0; color: #fff; box-shadow: 0 4px 10px rgba(13,202,240,0.3); }
-
-    .btn-delete { color: #ff6b6b; border: 1px solid #ff6b6b; }
-    .btn-delete:hover { background: #ff6b6b; color: #fff; box-shadow: 0 4px 10px rgba(255,107,107,0.3); }
-
-    /* Nút thêm mới */
-    .btn-admin-add {
-        background: linear-gradient(135deg, #0d6efd, #0056b3);
-        border: none;
-        padding: 8px 20px;
-        border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(13,110,253,0.2);
-    }
-    .btn-admin-add:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 6px 15px rgba(13,110,253,0.3);
-    }
-</style>
-
 <script>
-    // Hàm biến chữ có dấu thành slug không dấu
     function generateSlug(text) {
         return text.toString().toLowerCase()
-            .replace(/á|à|ả|ạ|ã|ă|ắ|ằ|ẳ|ẵ|ặ|â|ấ|ầ|ẩ|ẫ|ậ/g, 'a')
-            .replace(/é|è|ẻ|ẽ|ẹ|ê|ế|ề|ể|ễ|ệ/g, 'e')
-            .replace(/i|í|ì|ỉ|ĩ|ị/g, 'i')
-            .replace(/ó|ò|ỏ|õ|ọ|ô|ố|ồ|ổ|ỗ|ộ|ơ|ớ|ờ|ở|ỡ|ợ/g, 'o')
-            .replace(/ú|ù|ủ|ũ|ụ|ư|ứ|ừ|ử|ữ|ự/g, 'u')
-            .replace(/ý|ỳ|ỷ|ỹ|ỵ/g, 'y')
+            .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
             .replace(/đ/g, 'd')
-            .replace(/\s+/g, '-')           // Thay khoảng trắng bằng gạch ngang
-            .replace(/[^\w\-]+/g, '')       // Xóa ký tự đặc biệt
-            .replace(/\-\-+/g, '-')         // Thay nhiều gạch ngang liên tiếp bằng 1 gạch
-            .replace(/^-+/, '')             // Xóa gạch ngang ở đầu
-            .replace(/-+$/, '');            // Xóa gạch ngang ở cuối
+            .replace(/\s+/g, '-')
+            .replace(/[^\w\-]+/g, '')
+            .replace(/\-\-+/g, '-')
+            .replace(/^-+/, '')
+            .replace(/-+$/, '');
     }
 
-    // Lắng nghe sự kiện gõ tên thể loại
-    $(document).on('keyup', '#GenreName', function() {
-        var slug = generateSlug($(this).val());
-        $('#GenreSlug').val(slug);
+    $(document).on('keyup', '#GenreName', function () {
+        $('#GenreSlug').val(generateSlug($(this).val()));
     });
 </script>

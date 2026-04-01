@@ -1,120 +1,68 @@
-@{
-    // Nếu là AJAX gọi đến thì KHÔNG dùng Layout tổng
-    Layout = null; 
+﻿@{
+    Layout = null;
 }
-<style>
-    /* Container tổng của thanh search */
-    .search-container {
-        max-width: 400px;
-        transition: all 0.3s ease;
-    }
 
-    /* Chỉnh toàn bộ group: Bo tròn kiểu "Pill" (hình viên thuốc) nhìn rất hiện đại */
-    .search-container .input-group {
-        border-radius: 50px;
-        overflow: hidden; /* Để bo góc ăn vào cả icon và input */
-        background-color: #f8f9fa;
-        border: 1px solid #dee2e6;
-        transition: all 0.3s ease;
-    }
-
-    /* Icon search */
-    .search-container .input-group-text {
-        background-color: transparent !important;
-        border: none !important;
-        padding-left: 15px;
-        color: #adb5bd !important;
-    }
-
-    /* Ô Input */
-    .search-container .form-control {
-        border: none !important;
-        background-color: transparent !important;
-        box-shadow: none !important; /* Tắt cái viền xanh mặc định của Bootstrap */
-        padding: 10px 15px 10px 5px;
-        font-size: 0.9rem;
-    }
-
-    /* HIỆU ỨNG KHI CLICK VÀO (FOCUS) */
-    .search-container:focus-within .input-group {
-        background-color: #fff;
-        border-color: #0d6efd; /* Màu xanh thương hiệu */
-        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.15); /* Đổ bóng xanh nhẹ */
-        transform: translateY(-1px); /* Hơi nổi lên một chút */
-    }
-
-    /* Đổi màu icon khi đang gõ */
-    .search-container:focus-within .bi-search {
-        color: #0d6efd !important;
-    }
-</style>
-<div class="card admin-card border-0 shadow-sm">
-    <div class="card-header bg-white py-3">
-        <div class="row align-items-center">
-            <div class="col-md-4">
-                <h5 class="m-0 fw-bold text-dark">
-                    <i class="bi bi-collection-play-fill me-2 text-primary"></i>QUẢN LÝ PHIM
-                </h5>
-            </div>
-            
-            <div class="col-md-5">
-                <div class="search-container"> <div class="input-group">
-                        <span class="input-group-text"><i class="bi bi-search"></i></span>
-                        <input type="text" id="movieSearchInput" class="form-control" 
-                            placeholder="Tìm tên phim, đạo diễn..." onkeyup="searchMovie(this.value)">
-                    </div>
+<div class="wf-admin-grid">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="wf-kicker"><i class="bi bi-camera-reels"></i> Movie library</span>
+            <h3 class="wf-title-sm mt-3">Quản lý phim</h3>
+            <p class="wf-subtitle">Tìm kiếm nhanh, quét bảng rõ hơn và thao tác CRUD trực tiếp trong cùng một khối nội dung.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <div class="wf-search" style="max-width: 360px;">
+                <div class="wf-search-form">
+                    <i class="bi bi-search text-secondary"></i>
+                    <input type="text" id="movieSearchInput" placeholder="Tìm tên phim, đạo diễn..." onkeyup="searchMovie(this.value)">
                 </div>
             </div>
+            <button class="wf-btn-primary border-0" type="button" onclick="loadAction('/Movies/Create')">
+                <i class="bi bi-plus-circle"></i> Thêm phim
+            </button>
+        </div>
+    </div>
 
-            <div class="col-md-3 text-end">
-                <button class="btn btn-primary btn-sm rounded-pill px-3 shadow-sm" onclick="loadAction('/Movies/Create')">
-                    <i class="bi bi-plus-circle me-1"></i> Thêm mới
-                </button>
+    <section class="wf-admin-card">
+        <div id="movieTableWrapper">
+            <div class="wf-skeleton-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem;">
+                <div class="wf-skeleton-card"></div>
+                <div class="wf-skeleton-card"></div>
             </div>
         </div>
-    </div>
-    
-    <div id="movieTableWrapper">
-        <div class="text-center py-5">
-            <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
-            <span class="ms-2 text-muted small">Đang nạp dữ liệu...</span>
-        </div>
-    </div>
+    </section>
 </div>
 
 <script>
-    // Hàm này chỉ nhắm vào cái "hố" #movieTableWrapper
+    function renderTableSkeleton() {
+        return `
+            <div class="wf-skeleton-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem;">
+                <div class="wf-skeleton-card"></div>
+                <div class="wf-skeleton-card"></div>
+            </div>`;
+    }
+
     function loadTable(search = '', page = 1) {
-        // Hiệu ứng chờ nhẹ trong lúc tải bảng
-        $("#movieTableWrapper").html('<div class="text-center py-4"><div class="spinner-border spinner-border-sm text-secondary"></div></div>');
+        $('#movieTableWrapper').html(renderTableSkeleton());
 
-        // Gọi đến hàm GetMovieListTable trong Controller mà anh em mình vừa bàn
-        let url = `/Admin/GetMovieListTable?search=${encodeURIComponent(search)}&page=${page}`;
-
-        $.get(url)
+        $.get(`/Admin/GetMovieListTable?search=${encodeURIComponent(search)}&page=${page}`)
             .done(function (data) {
-                $("#movieTableWrapper").html(data);
+                $('#movieTableWrapper').html(data);
             })
             .fail(function () {
-                $("#movieTableWrapper").html('<div class="text-danger p-3">Lỗi nạp bảng dữ liệu!</div>');
+                $('#movieTableWrapper').html('<div class="wf-empty"><i class="bi bi-database-x"></i><h3>Không thể tải bảng phim</h3><p>Vui lòng thử lại sau khi hệ thống phản hồi ổn định hơn.</p></div>');
+                showToast('Không thể tải bảng phim.', 'error', 'Lỗi dữ liệu');
             });
     }
-    // Hàm này sẽ tự chạy ngay khi cái khung này được load vào Dashboard
+
     $(document).ready(function () {
-        // Nạp cái "Ruột" (Partial View) vào cái "Hố"
-        if (typeof loadTable === "function") {
-            loadTable(); 
-        } else {
-            $("#movieTableWrapper").load('/Admin/GetMovieListTable');
-        }
+        loadTable();
     });
 
-    // Hàm tìm kiếm (Gõ đến đâu load đến đó)
     window.searchTimer = window.searchTimer || null;
     function searchMovie(query) {
         clearTimeout(searchTimer);
         searchTimer = setTimeout(function () {
-            $("#movieTableWrapper").load('/Admin/GetMovieListTable?search=' + encodeURIComponent(query));
-        }, 500); // Đợi 0.5s sau khi ngừng gõ mới gọi Server (tránh bị giật)
+            loadTable(query, 1);
+        }, 300);
     }
 </script>

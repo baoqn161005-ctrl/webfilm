@@ -1,36 +1,26 @@
 ﻿@model webfilm.ViewModels.Admin.GenreFormViewModel
 
-<div class="admin-card admin-card-create shadow-sm">
-    <div class="admin-card-header">
-        <h5 class="mb-0 fw-bold text-dark d-flex align-items-center">
-            <span class="bg-primary bg-opacity-10 p-2 rounded-3 me-3">
-                <i class="bi bi-plus-circle-fill text-primary"></i>
-            </span>
-            THÊM THỂ LOẠI MỚI
-        </h5>
+<div class="wf-admin-grid wf-page-enter">
+    <div>
+        <span class="wf-kicker"><i class="bi bi-plus-circle"></i> Genre form</span>
+        <h3 class="wf-title-sm mt-3">Thêm thể loại mới</h3>
     </div>
-
-    <div class="admin-card-body p-4">
-        <form action="/Admin/CreateGenre" onsubmit="submitGenreForm(event, '/Admin/ManageGenres')" id="formCreateGenre" method="post">
+    <div class="wf-admin-card">
+        <form action="/Admin/CreateGenre" onsubmit="submitGenreForm(event, '/Admin/ManageGenres')" id="formCreateGenre" method="post" class="wf-admin-form">
             @Html.AntiForgeryToken()
-            <div class="row g-4">
-                <div class="col-md-6">
-                    <label class="form-label-custom d-block">Tên thể loại</label>
-                    <input asp-for="Name" id="GenreName" class="form-control form-control-custom" placeholder="Ví dụ: Phim Hành Động" required />
+            <div class="wf-admin-form-grid">
+                <div class="wf-admin-field">
+                    <label asp-for="Name">Tên thể loại</label>
+                    <input asp-for="Name" id="GenreName" class="wf-admin-input" placeholder="Ví dụ: Hành động" required />
                 </div>
-
-                <div class="col-md-6">
-                    <label class="form-label-custom d-block">Slug (Đường dẫn)</label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light border-end-0" style="border-radius: 10px 0 0 10px;">the-loai</span>
-                        <input asp-for="Slug" id="GenreSlug" class="form-control form-control-custom" style="border-radius: 0 10px 10px 0 !important;" placeholder="hanh-dong" required />
-                    </div>
+                <div class="wf-admin-field">
+                    <label asp-for="Slug">Slug</label>
+                    <input asp-for="Slug" id="GenreSlug" class="wf-admin-input" placeholder="hanh-dong" required />
                 </div>
             </div>
-
-            <div class="d-flex justify-content-end gap-3 mt-5">
-                <button type="button" onclick="loadAction('/Admin/ManageGenres')" class="btn btn-custom btn-cancel">Hủy bỏ</button>
-                <button type="submit" class="btn btn-custom btn-create-genre"><i class="bi bi-check-lg me-2"></i>XÁC NHẬN TẠO</button>
+            <div class="wf-admin-actions">
+                <button type="button" class="wf-btn-ghost" onclick="loadAction('/Admin/ManageGenres')">Hủy</button>
+                <button type="submit" class="wf-btn-primary border-0">Tạo thể loại</button>
             </div>
         </form>
     </div>

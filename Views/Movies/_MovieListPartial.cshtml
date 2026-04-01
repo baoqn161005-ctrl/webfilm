@@ -1,70 +1,69 @@
-@model IEnumerable<webfilm.Models.Movie>
-
+﻿@model IEnumerable<webfilm.Models.Movie>
 @{
-    // Nếu là AJAX gọi đến thì KHÔNG dùng Layout tổng
-    Layout = null; 
+    Layout = null;
 }
 
 @if (Model == null || !Model.Any())
 {
-    <div class="text-center py-5">
-        <i class="bi bi-inbox text-muted" style="font-size: 3rem;"></i>
-        <p class="text-muted mt-2">Không tìm thấy bộ phim nào phù hợp, ông giáo ạ!</p>
+    <div class="wf-empty">
+        <i class="bi bi-inbox"></i>
+        <h3>Chưa có phim phù hợp</h3>
+        <p>Thử tìm lại với từ khóa khác hoặc thêm phim mới để làm giàu thư viện quản trị.</p>
     </div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table admin-table align-middle table-hover mb-0">
-            <thead class="bg-light">
+    <div class="wf-admin-table-wrap">
+        <table class="wf-admin-table">
+            <thead>
                 <tr>
-                    <th class="ps-4">ID</th>
+                    <th>ID</th>
                     <th>Poster</th>
-                    <th>Tên Phim</th>
-                    <th>Thể Loại</th> @* Thêm lại cột này *@
+                    <th>Tên phim</th>
+                    <th>Thể loại</th>
                     <th>Năm</th>
                     <th>Trạng thái</th>
-                    <th class="text-end pe-4">Thao tác</th>
+                    <th class="text-end">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var item in Model)
                 {
                     <tr>
-                        <td class="ps-4">@item.Id</td>
+                        <td><span class="wf-chip">#@item.Id</span></td>
                         <td>
-                            @if (!string.IsNullOrEmpty(item.PosterUrl))
+                            <img src="@(string.IsNullOrWhiteSpace(item.PosterUrl) ? "/images/no-poster.jpg" : item.PosterUrl)" alt="@item.Title" style="width: 54px; height: 76px; object-fit: cover; border-radius: 12px;" onerror="this.onerror=null;this.src='/images/no-poster.jpg';">
+                        </td>
+                        <td>
+                            <strong>@item.Title</strong>
+                            <div class="small text-secondary-emphasis">@(item.Country ?? "Đang cập nhật")</div>
+                        </td>
+                        <td>
+                            @if (item.MovieGenres != null && item.MovieGenres.Any())
                             {
-                                <img src="@item.PosterUrl" class="poster-thumbnail" style="width: 45px; height: 65px; object-fit: cover; border-radius: 4px;">
+                                <div class="d-flex flex-wrap gap-2">
+                                    @foreach (var genre in item.MovieGenres.Take(3))
+                                    {
+                                        <span class="wf-chip">@genre.Genre?.Name</span>
+                                    }
+                                </div>
                             }
                             else
                             {
-                                <div class="poster-null" style="width: 45px; height: 65px; background: #eee; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #999; border-radius: 4px;">NULL</div>
+                                <span class="wf-chip">Chưa gán</span>
                             }
                         </td>
-                        <td>
-                            <div class="fw-bold text-dark">@item.Title</div>
-                            <small class="text-muted">@(item.Country ?? "N/A")</small>
-                        </td>
-                        <td>
-                            @* Hiển thị danh sách thể loại (Nếu ông giáo đã làm bảng trung gian MovieGenres) *@
-                            @if (item.MovieGenres != null && item.MovieGenres.Any())
-                            {
-                                foreach (var mg in item.MovieGenres.Take(2)) // Hiện tối đa 2 cái cho gọn
-                                {
-                                    <span class="badge bg-light text-dark border fw-normal" style="font-size: 0.7rem;">@mg.Genre?.Name</span>
-                                }
-                            }
-                        </td>
-                        <td>@item.Year</td>
-                        <td><span class="badge bg-info-subtle text-info border-info border">@item.CurrentStatus</span></td>
-                        <td class="text-end pe-4">
-                            <button class="btn btn-outline-primary btn-sm me-1" onclick="loadAction('/Movies/Edit/@item.Id')" title="Sửa">
-                                <i class="bi bi-pencil"></i>
-                            </button>
-                            <button class="btn btn-outline-danger btn-sm" onclick="deleteMovie(@item.Id, '@item.Title')" title="Xóa">
-                                <i class="bi bi-trash"></i>
-                            </button>
+                        <td>@(item.Year?.ToString() ?? "-")</td>
+                        <td><span class="wf-chip wf-chip-filter">@(item.CurrentStatus ?? "Đang cập nhật")</span></td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <button type="button" class="wf-btn-ghost" onclick="loadAction('/Movies/Edit/@item.Id')">
+                                    <i class="bi bi-pencil-square"></i> Sửa
+                                </button>
+                                <button type="button" class="wf-btn-secondary border-0" onclick="deleteMovie(@item.Id, '@item.Title')">
+                                    <i class="bi bi-trash"></i> Xóa
+                                </button>
+                            </div>
                         </td>
                     </tr>
                 }
@@ -72,17 +71,14 @@ else
         </table>
     </div>
 
-    <div class="py-3 border-top bg-light-subtle">
-        <nav aria-label="Page navigation">
-            <ul class="pagination pagination-sm justify-content-center m-0">
-                @for (int i = 1; i <= ViewBag.TotalPages; i++)
-                {
-                    <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
-                        @* Quan trọng: loadAction ở đây sẽ nạp lại chính cái Partial này vào vùng chứa *@
-                        <a class="page-link" href="javascript:void(0)" onclick="loadTable('@ViewBag.SearchQuery', @i)">@i</a>
-                    </li>
-                }
-            </ul>
-        </nav>
+    <div class="d-flex justify-content-center pt-3">
+        <ul class="pagination wf-pagination mb-0">
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                    <a class="page-link" href="javascript:void(0)" onclick="loadTable('@ViewBag.SearchQuery', @i)">@i</a>
+                </li>
+            }
+        </ul>
     </div>
 }

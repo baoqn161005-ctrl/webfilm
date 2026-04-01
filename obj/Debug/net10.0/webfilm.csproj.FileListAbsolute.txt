@@ -219,7 +219,6 @@ D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.genruntimeconfig.ca
 D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\ref\webfilm.dll
 D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\compressed\ke7is91b1p-{0}-3in94152s5-3in94152s5.gz
 D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\compressed\5a404qsk4x-{0}-3in94152s5-3in94152s5.gz
-D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\compressed\tayfnyzgqf-{0}-1pxjsgp1cn-1pxjsgp1cn.gz
 D:\Project_WebPhim\webfilm\webfilm\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.Facebook.dll
 D:\Project_WebPhim\webfilm\webfilm\bin\Debug\net10.0\Microsoft.AspNetCore.Authentication.Google.dll
 D:\Project_WebPhim\webfilm\webfilm\bin\Debug\net10.0\BouncyCastle.Cryptography.dll
@@ -229,3 +228,5 @@ D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.sourcelink.json
 D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.AssemblyInfoInputs.cache
 D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.AssemblyInfo.cs
 D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\webfilm.MvcApplicationPartsAssemblyInfo.cache
+D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\compressed\tayfnyzgqf-{0}-k5wxemsjz9-k5wxemsjz9.gz
+D:\Project_WebPhim\webfilm\webfilm\obj\Debug\net10.0\compressed\5nhbctzq38-{0}-xd145dt865-xd145dt865.gz

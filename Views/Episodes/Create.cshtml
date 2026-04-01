@@ -1,44 +1,40 @@
 ﻿@model webfilm.ViewModels.Admin.EpisodeFormViewModel
 
-<div class="container mt-4">
-    <div class="card shadow border-info">
-        <div class="card-header bg-info text-white">
-            <h4>Thêm Link Phim / Tập Phim</h4>
-        </div>
-        <div class="card-body">
-            <form asp-action="Create" method="post">
-                @Html.AntiForgeryToken()
-                <input asp-for="MovieId" type="hidden" />
-
-                <div class="mb-3">
-                    <label class="form-label">Tên tập / Tên Server</label>
-                    <input asp-for="Title" class="form-control" placeholder="Ví dụ: Tập 1, Full HD, Server VIP..." required />
+<div class="wf-admin-grid wf-page-enter">
+    <div>
+        <span class="wf-kicker"><i class="bi bi-collection-play"></i> Episode form</span>
+        <h3 class="wf-title-sm mt-3">Thêm tập / link phim</h3>
+    </div>
+    <div class="wf-admin-card">
+        <form asp-action="Create" method="post" onsubmit="submitEpisodeForm(event, '/Admin/ManageMovies')" class="wf-admin-form">
+            @Html.AntiForgeryToken()
+            <input asp-for="MovieId" type="hidden" />
+            <div class="wf-admin-form-grid">
+                <div class="wf-admin-field">
+                    <label asp-for="Title">Tên tập / server</label>
+                    <input asp-for="Title" class="wf-admin-input" placeholder="Ví dụ: Tập 1, Full HD..." required />
                 </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Đường dẫn Video</label>
-                    <textarea asp-for="VideoUrl" class="form-control" rows="3" placeholder="Dán link YouTube hoặc link trực tiếp vào đây..."></textarea>
-                    <small class="text-muted">Hệ thống tự hỗ trợ link YouTube thường và link Embed.</small>
+                <div class="wf-admin-field">
+                    <label asp-for="OrderNum">Thứ tự hiển thị</label>
+                    <input asp-for="OrderNum" class="wf-admin-input" type="number" />
                 </div>
-
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Thứ tự hiển thị</label>
-                        <input asp-for="OrderNum" class="form-control" type="number" />
-                    </div>
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label">Loại Server</label>
-                        <select asp-for="ServerName" class="form-control">
-                            <option value="YouTube">YouTube</option>
-                            <option value="Dailymotion">Dailymotion</option>
-                            <option value="Embed">Embed Khác</option>
-                        </select>
-                    </div>
+                <div class="wf-admin-field" style="grid-column: 1 / -1;">
+                    <label asp-for="VideoUrl">Đường dẫn video</label>
+                    <textarea asp-for="VideoUrl" class="wf-admin-textarea" rows="4" placeholder="Dán link YouTube, embed hoặc mp4 trực tiếp"></textarea>
                 </div>
-
-                <button type="submit" class="btn btn-primary">Lưu Link</button>
-                <a asp-controller="Movies" asp-action="Details" asp-route-id="@Model.MovieId" class="btn btn-secondary">Hủy</a>
-            </form>
-        </div>
+                <div class="wf-admin-field">
+                    <label asp-for="ServerName">Loại server</label>
+                    <select asp-for="ServerName" class="wf-admin-select">
+                        <option value="YouTube">YouTube</option>
+                        <option value="Dailymotion">Dailymotion</option>
+                        <option value="Embed">Embed khác</option>
+                    </select>
+                </div>
+            </div>
+            <div class="wf-admin-actions">
+                <a asp-controller="Movies" asp-action="Details" asp-route-id="@Model.MovieId" class="wf-btn-ghost">Hủy</a>
+                <button type="submit" class="wf-btn-primary border-0">Lưu tập phim</button>
+            </div>
+        </form>
     </div>
 </div>

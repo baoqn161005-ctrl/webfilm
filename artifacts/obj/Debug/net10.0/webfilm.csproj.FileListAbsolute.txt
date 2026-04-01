@@ -152,7 +152,6 @@ D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\scopedcss\Views\S
 D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\scopedcss\bundle\webfilm.styles.css
 D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\scopedcss\projectbundle\webfilm.bundle.scp.css
 D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\compressed\tayfnyzgqf-{0}-k5wxemsjz9-k5wxemsjz9.gz
-D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\compressed\5nhbctzq38-{0}-ey3ica6psh-ey3ica6psh.gz
 D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\compressed\fwqgaanmv0-{0}-61n19gt1b8-61n19gt1b8.gz
 D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\compressed\6k3m6lpgrj-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
 D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\compressed\fo54bw8cku-{0}-bqjiyaj88i-bqjiyaj88i.gz
@@ -227,3 +226,4 @@ D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\refint\webfilm.dl
 D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\webfilm.pdb
 D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\webfilm.genruntimeconfig.cache
 D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\ref\webfilm.dll
+D:\Project_WebPhim\webfilm\webfilm\artifacts\obj\Debug\net10.0\compressed\5nhbctzq38-{0}-xd145dt865-xd145dt865.gz

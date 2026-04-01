@@ -15,7 +15,7 @@
 <div class="wf-home">
     @if (heroMovie != null)
     {
-        <section class="wf-hero">
+        <section class="wf-hero wf-texture" data-reveal>
             <div class="wf-hero-backdrop" style="background-image: linear-gradient(90deg, rgba(7, 17, 31, 0.92), rgba(7, 17, 31, 0.58)), url('@(string.IsNullOrWhiteSpace(heroMovie.PosterUrl) ? "/images/no-poster.jpg" : heroMovie.PosterUrl)');"></div>
             <div class="wf-shell wf-hero-inner">
                 <div class="wf-hero-copy">
@@ -47,7 +47,18 @@
         </section>
     }
 
-    <section class="wf-section">
+    <section class="wf-section" id="continueWatchingSection" data-reveal hidden>
+        <div class="wf-section-head">
+            <div>
+                <span class="wf-kicker"><i class="bi bi-play-circle"></i> Continue watching</span>
+                <h2 class="wf-title-sm">Xem tiếp từ nơi bạn dừng</h2>
+                <p class="wf-subtitle">Lưu cục bộ trên thiết bị hiện tại để bạn quay lại đúng bộ phim và tập đang theo dõi.</p>
+            </div>
+        </div>
+        <div class="wf-grid-4" id="continueWatchingGrid"></div>
+    </section>
+
+    <section class="wf-section" data-reveal>
         <div class="wf-section-head">
             <div>
                 <span class="wf-kicker"><i class="bi bi-stars"></i> Cập nhật nhanh</span>
@@ -76,7 +87,7 @@
         }
     </section>
 
-    <section class="wf-section">
+    <section class="wf-section" data-reveal>
         <div class="wf-section-head">
             <div>
                 <span class="wf-kicker"><i class="bi bi-collection-play"></i> TV Series</span>
@@ -104,7 +115,7 @@
         }
     </section>
 
-    <section class="wf-section">
+    <section class="wf-section" data-reveal>
         <div class="wf-section-head">
             <div>
                 <span class="wf-kicker"><i class="bi bi-film"></i> Feature Films</span>
@@ -132,7 +143,7 @@
         }
     </section>
 
-    <section class="wf-section wf-grid-2 wf-stack-panels">
+    <section class="wf-section wf-grid-2 wf-stack-panels" data-reveal>
         <div class="wf-panel wf-side-panel">
             <div class="wf-section-head">
                 <div>
@@ -252,6 +263,46 @@
         gap: 1rem;
     }
 
+    .wf-continue-card {
+        position: relative;
+        min-height: 250px;
+        overflow: hidden;
+        border-radius: 24px;
+        border: 1px solid var(--wf-border);
+        background: linear-gradient(180deg, rgba(10, 18, 31, 0.5), rgba(10, 18, 31, 0.95));
+    }
+
+    .wf-continue-card img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.34;
+    }
+
+    .wf-continue-body {
+        position: relative;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: end;
+        gap: 0.75rem;
+        padding: 1.25rem;
+    }
+
+    .wf-continue-body h3 {
+        margin: 0;
+        font-family: var(--wf-font-heading);
+        font-size: 1.25rem;
+    }
+
+    .wf-continue-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.7rem;
+    }
+
     .wf-empty-sm {
         padding: 2.5rem 1rem;
     }
@@ -278,5 +329,43 @@
         .wf-hero-title {
             max-width: 100%;
         }
+
+        .wf-side-panel {
+            padding: 1.1rem;
+        }
+
+        .wf-continue-body {
+            padding: 1rem;
+        }
     }
 </style>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const section = document.getElementById("continueWatchingSection");
+            const grid = document.getElementById("continueWatchingGrid");
+            const items = window.WFPlaybackStore?.recent(4) ?? [];
+
+            if (!section || !grid || !items.length) {
+                return;
+            }
+
+            grid.innerHTML = items.map(item => `
+                <article class="wf-continue-card">
+                    <img src="${item.posterUrl || '/images/no-poster.jpg'}" alt="${item.title}" onerror="this.onerror=null;this.src='/images/no-poster.jpg';">
+                    <div class="wf-continue-body">
+                        <div class="wf-continue-meta">
+                            <span class="wf-chip wf-chip-filter"><i class="bi bi-play-circle-fill"></i> ${item.episodeLabel}</span>
+                            <span class="wf-chip"><i class="bi bi-clock-history"></i> ${new Date(item.updatedAt).toLocaleDateString('vi-VN')}</span>
+                        </div>
+                        <h3>${item.title}</h3>
+                        <a href="/Home/Watch?id=${item.movieId}&ep=${item.episodeNumber || 1}" class="wf-btn-primary">Xem tiếp</a>
+                    </div>
+                </article>
+            `).join("");
+
+            section.hidden = false;
+        });
+    </script>
+}

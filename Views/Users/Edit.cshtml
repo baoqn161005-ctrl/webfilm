@@ -1,46 +1,39 @@
 ﻿@model webfilm.ViewModels.Admin.UserFormViewModel
 
-<div class="admin-card admin-card-create shadow-sm">
-    <div class="admin-card-header">
-        <h5 class="mb-0 fw-bold text-dark d-flex align-items-center">
-            <span class="bg-warning bg-opacity-10 p-2 rounded-3 me-3">
-                <i class="bi bi-person-gear text-warning"></i>
-            </span>
-            CẬP NHẬT NGƯỜI DÙNG
-        </h5>
+<div class="wf-admin-grid wf-page-enter">
+    <div>
+        <span class="wf-kicker"><i class="bi bi-person-gear"></i> User form</span>
+        <h3 class="wf-title-sm mt-3">Cập nhật người dùng</h3>
     </div>
-
-    <div class="admin-card-body p-4">
-        <form action="/Admin/EditUser/@Model.Id" onsubmit="submitUserForm(event, '/Admin/ManageUsers')" method="post">
+    <div class="wf-admin-card">
+        <form action="/Admin/EditUser/@Model.Id" onsubmit="submitUserForm(event, '/Admin/ManageUsers')" method="post" class="wf-admin-form">
             @Html.AntiForgeryToken()
             <input asp-for="Id" type="hidden" />
-            <div class="row g-4">
-                <div class="col-md-6">
-                    <label class="form-label-custom d-block">Họ tên</label>
-                    <input asp-for="FullName" class="form-control form-control-custom" required />
+            <div class="wf-admin-form-grid">
+                <div class="wf-admin-field">
+                    <label asp-for="FullName">Họ tên</label>
+                    <input asp-for="FullName" class="wf-admin-input" required />
                 </div>
-                <div class="col-md-6">
-                    <label class="form-label-custom d-block">Email</label>
-                    <input asp-for="Email" class="form-control form-control-custom" required />
+                <div class="wf-admin-field">
+                    <label asp-for="Email">Email</label>
+                    <input asp-for="Email" class="wf-admin-input" required />
                 </div>
-                <div class="col-md-6">
-                    <label class="form-label-custom d-block">Avatar URL</label>
-                    <input asp-for="Avatar" class="form-control form-control-custom" />
+                <div class="wf-admin-field">
+                    <label asp-for="Avatar">Avatar URL</label>
+                    <input asp-for="Avatar" class="wf-admin-input" />
                 </div>
-                <div class="col-md-6">
-                    <label class="form-label-custom d-block">Quyền hạn</label>
-                    <select asp-for="Role" class="form-select form-control-custom">
+                <div class="wf-admin-field">
+                    <label asp-for="Role">Vai trò</label>
+                    <select asp-for="Role" class="wf-admin-select">
                         <option value="Customer">Customer</option>
                         <option value="Editor">Editor</option>
                         <option value="Admin">Admin</option>
                     </select>
                 </div>
             </div>
-            <div class="d-flex justify-content-end gap-3 mt-5">
-                <button type="button" onclick="loadAction('/Admin/ManageUsers')" class="btn btn-custom btn-cancel">Hủy bỏ</button>
-                <button type="submit" class="btn btn-custom btn-create-genre">
-                    <i class="bi bi-check-lg me-2"></i>LƯU THAY ĐỔI
-                </button>
+            <div class="wf-admin-actions">
+                <button type="button" class="wf-btn-ghost" onclick="loadAction('/Admin/ManageUsers')">Hủy</button>
+                <button type="submit" class="wf-btn-primary border-0">Lưu thay đổi</button>
             </div>
         </form>
     </div>

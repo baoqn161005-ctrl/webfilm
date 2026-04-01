@@ -8,13 +8,14 @@
     var hotScore = (Model.ViewCount ?? 0) > 1000;
 }
 
-<article class="movie-card">
+<article class="movie-card is-loading">
     <a asp-controller="Home" asp-action="Details" asp-route-id="@Model.Id" class="movie-card-link">
         <div class="movie-poster">
             <img src="@(string.IsNullOrWhiteSpace(Model.PosterUrl) ? "/images/no-poster.jpg" : Model.PosterUrl)"
                  alt="@Model.Title"
                  loading="lazy"
-                 onerror="this.onerror=null;this.src='/images/no-poster.jpg';">
+                 onload="this.closest('.movie-card')?.classList.remove('is-loading')"
+                 onerror="this.onerror=null;this.src='/images/no-poster.jpg';this.closest('.movie-card')?.classList.remove('is-loading');">
 
             <div class="movie-badge-row">
                 <span class="badge-top">@status</span>

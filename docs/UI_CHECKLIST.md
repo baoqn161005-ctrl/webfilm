@@ -40,31 +40,31 @@ Nguyên tắc:
 - [x] Thêm backdrop lớn cho trang chi tiết phim
 - [x] Có section `phim liên quan`
 - [x] Có section `đề xuất cho bạn`
-- [ ] Có skeleton loading cho danh sách phim
+- [x] Có skeleton loading cho danh sách phim
 - [x] Có loading state cho tìm kiếm
 - [x] Có error state đẹp cho các thao tác AJAX
 - [x] Tối ưu dropdown thể loại/quốc gia
 - [x] Tối ưu layout footer
 - [x] Thêm icon đồng bộ toàn site
-- [ ] Đồng bộ các form admin/public
-- [ ] Làm dashboard admin rõ khối hơn
-- [ ] Làm table admin đẹp và dễ scan hơn
-- [ ] Chuẩn hóa toast/alert/success/error message
+- [x] Đồng bộ các form admin/public
+- [x] Làm dashboard admin rõ khối hơn
+- [x] Làm table admin đẹp và dễ scan hơn
+- [x] Chuẩn hóa toast/alert/success/error message
 - [x] Cải thiện typography cho title phim, mô tả, metadata
 - [x] Tối ưu tỷ lệ ảnh poster và fallback ảnh lỗi
 
 ## P2: Polish Cao Cấp
 
-- [ ] Thêm animation page-load nhẹ
-- [ ] Thêm stagger reveal cho section trang chủ
-- [ ] Thêm micro-interaction cho hover/click
-- [ ] Thêm transition cho dropdown và modal
-- [ ] Có glass/gradient/subtle texture hợp lý
-- [ ] Tối ưu cảm giác `cinema` cho trang detail/watch
-- [ ] Có continue watching UI
-- [ ] Có lịch sử xem giao diện đẹp
-- [ ] Có chip/filter tag đẹp hơn
-- [ ] Tối ưu toàn bộ mobile spacing thủ công từng màn
+- [x] Thêm animation page-load nhẹ
+- [x] Thêm stagger reveal cho section trang chủ
+- [x] Thêm micro-interaction cho hover/click
+- [x] Thêm transition cho dropdown và modal
+- [x] Có glass/gradient/subtle texture hợp lý
+- [x] Tối ưu cảm giác `cinema` cho trang detail/watch
+- [x] Có continue watching UI
+- [x] Có lịch sử xem giao diện đẹp
+- [x] Có chip/filter tag đẹp hơn
+- [x] Tối ưu toàn bộ mobile spacing thủ công từng màn
 
 ## Ưu Tiên
 

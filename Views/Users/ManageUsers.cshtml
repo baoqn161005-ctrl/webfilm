@@ -1,206 +1,57 @@
-@model IEnumerable<webfilm.Models.User>
+﻿@model IEnumerable<webfilm.Models.User>
 
-<div class="admin-card admin-card-users border-0 shadow-sm">
-    <div class="admin-card-header d-flex justify-content-between align-items-center">
-        <h5 class="admin-card-title mb-0 d-flex align-items-center">
-            <span class="p-2 bg-primary bg-opacity-10 rounded-3 me-3 text-primary">
-                <i class="bi bi-people-fill"></i>
-            </span>
-            QUẢN LÝ NGƯỜI DÙNG
-        </h5>
-        <button class="btn btn-primary btn-add-user" onclick="loadAction('/Admin/CreateUser')">
-            <i class="bi bi-person-plus-fill me-2"></i>Thêm thành viên
+<div class="wf-admin-grid">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="wf-kicker"><i class="bi bi-people"></i> Members</span>
+            <h3 class="wf-title-sm mt-3">Quản lý người dùng</h3>
+            <p class="wf-subtitle">Theo dõi tài khoản, vai trò và thao tác quản trị với bảng dễ scan hơn.</p>
+        </div>
+        <button class="wf-btn-primary border-0" type="button" onclick="loadAction('/Admin/CreateUser')">
+            <i class="bi bi-person-plus"></i> Thêm người dùng
         </button>
     </div>
-    
-    <div class="admin-card-body p-0">
-        <div class="table-responsive">
-            <table class="table admin-table mb-0">
-                <thead>
+
+    <div class="wf-admin-table-wrap">
+        <table class="wf-admin-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Thông tin</th>
+                    <th>Email</th>
+                    <th>Vai trò</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
                     <tr>
-                        <th class="text-center">ID</th>
-                        <th>Thông tin thành viên</th>
-                        <th>Email</th>
-                        <th>Quyền hạn</th>
-                        <th class="text-center">Thao tác</th>
+                        <td><span class="wf-chip">#@item.Id</span></td>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="wf-chip"><i class="bi bi-person-circle"></i></span>
+                                <div>
+                                    <strong>@item.FullName</strong>
+                                    <div class="small text-secondary-emphasis">@item.CreatedAt.ToString("dd/MM/yyyy")</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@item.Email</td>
+                        <td><span class="wf-chip wf-chip-filter">@(item.Role ?? "Customer")</span></td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <button type="button" class="wf-btn-ghost" onclick="loadAction('/Admin/EditUser/@item.Id')">
+                                    <i class="bi bi-pencil-square"></i> Sửa
+                                </button>
+                                <button type="button" class="wf-btn-secondary border-0" onclick="deleteUser(@item.Id, '@item.FullName')">
+                                    <i class="bi bi-trash"></i> Xóa
+                                </button>
+                            </div>
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
-                    {
-                        <tr>
-                            <td class="text-center"><span class="id-badge">#@item.Id</span></td>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <div class="user-avatar shadow-sm">
-                                        <i class="bi bi-person-circle"></i>
-                                    </div>
-                                    <div>
-                                        <div class="fw-bold text-dark">@item.FullName</div>
-                                        <small class="text-muted">ID: @item.FullName</small>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <i class="bi bi-envelope-at me-2 text-muted"></i>
-                                    <span class="text-muted">@item.Email</span>
-                                </div>
-                            </td>
-                            <td>
-                                @if (item.Role?.ToLower() == "admin")
-                                {
-                                    <span class="role-badge role-admin">ADMIN</span>
-                                }
-                                else if (item.Role?.ToLower() == "editor")
-                                {
-                                    <span class="role-badge role-editor">EDITOR</span>
-                                }
-                                else
-                                {
-                                    <span class="role-badge role-member">MEMBER</span>
-                                }
-                            </td>
-                            <td class="text-center">
-                                <button onclick="loadAction('/Admin/EditUser/@item.Id')" 
-                                        class="btn btn-action-user btn-lock me-1" 
-                                        title="Phân quyền & Khóa">
-                                    <i class="bi bi-shield-lock"></i>
-                                </button>
-                                <button onclick="deleteUser(@item.Id, '@item.FullName')" 
-                                        class="btn btn-action-user btn-delete-user" 
-                                        title="Xóa người dùng">
-                                    <i class="bi bi-trash3"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+                }
+            </tbody>
+        </table>
     </div>
 </div>
-
-<style>
-    
-    /* 1. Tổng thể Card */
-    #adminTabContent {
-        /* Thay vì 1000px, mình dùng 80% chiều cao màn hình trừ đi phần Header */
-        min-height: calc(100vh - 150px); 
-        transition: opacity 0.2s;
-        position: relative;
-        /* Đảm bảo nền của vùng nội dung luôn là màu sáng */
-        background-color: var(--admin-bg); 
-    }
-    /* Đảm bảo toàn bộ vùng Main Content cũng phủ kín màu nền */
-    .main-content {
-        padding: 2rem;
-        background-color: var(--admin-bg);
-        min-height: 100vh;
-    }
-    .admin-card-users {
-        border: none;
-        border-radius: 16px;
-        background: #ffffff;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
-        margin-top: 1rem;
-    }
-
-    .admin-card-header {
-        padding: 1.5rem;
-        background: transparent;
-        border-bottom: 1px solid #f1f3f5;
-    }
-
-    /* 2. Style Bảng chuyên nghiệp */
-    .admin-table thead th {
-        background: #f8f9fa;
-        color: #adb5bd;
-        font-size: 0.75rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        border: none;
-        padding: 1rem 1.5rem;
-    }
-
-    .admin-table tbody td {
-        padding: 1.25rem 1.5rem;
-        vertical-align: middle;
-        border-bottom: 1px solid #f8f9fa;
-        color: #495057;
-        font-size: 0.9rem;
-    }
-
-    .admin-table tbody tr {
-        transition: background-color 0.2s ease;
-    }
-
-    .admin-table tbody tr:hover {
-        background-color: #fcfdfe !important;
-    }
-
-    /* 3. Định dạng ID và Người dùng */
-    .id-badge {
-        font-family: 'JetBrains Mono', 'Consolas', monospace;
-        font-size: 0.8rem;
-        color: #6c757d;
-        background: #f1f3f5;
-        padding: 4px 8px;
-        border-radius: 6px;
-    }
-
-    .user-avatar {
-        width: 40px;
-        height: 40px;
-        background: #edf2ff;
-        color: #4c6ef5;
-        font-size: 1.2rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 12px;
-        margin-right: 12px;
-    }
-
-    /* 4. Tinh chỉnh Badge cho Quyền hạn */
-    .role-badge {
-        padding: 6px 12px;
-        border-radius: 8px;
-        font-weight: 600;
-        font-size: 0.75rem;
-        border-width: 1px;
-        border-style: solid;
-    }
-
-    .role-admin { background: #fff5f5; color: #fa5252; border-color: #ffe3e3; }
-    .role-editor { background: #e7f5ff; color: #228be6; border-color: #d0ebff; }
-    .role-member { background: #f8f9fa; color: #868e96; border-color: #e9ecef; }
-
-    /* 5. Nút Thao tác */
-    .btn-action-user {
-        width: 38px;
-        height: 38px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 10px;
-        transition: all 0.2s;
-        border: 1px solid #e9ecef;
-        background: #fff;
-    }
-
-    .btn-lock { color: #f59e0b; }
-    .btn-lock:hover { background: #fffbeb; border-color: #f59e0b; color: #d97706; }
-
-    .btn-delete-user { color: #ef4444; }
-    .btn-delete-user:hover { background: #fef2f2; border-color: #ef4444; color: #dc2626; }
-
-    /* Nút Thêm thành viên */
-    .btn-add-user {
-        border-radius: 12px;
-        padding: 10px 20px;
-        font-weight: 600;
-        box-shadow: 0 4px 12px rgba(13, 110, 253, 0.15);
-    }
-</style>

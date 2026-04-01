@@ -20,8 +20,8 @@
     int totalItems = (int)(ViewBag.TotalItems ?? movies.Count);
 }
 
-<div class="wf-section wf-category-shell">
-    <div class="wf-category-header">
+<div class="wf-section wf-category-shell wf-page-enter">
+    <div class="wf-category-header" data-reveal>
         <div>
             <span class="wf-kicker"><i class="bi bi-grid-1x2-fill"></i> Kho phim</span>
             <h1 class="wf-title">@(ViewBag.CategoryName ?? "Khám phá phim")</h1>
@@ -34,7 +34,7 @@
         </div>
     </div>
 
-    <form asp-action="Category" asp-controller="Home" method="get" class="wf-panel wf-filter-form">
+    <form asp-action="Category" asp-controller="Home" method="get" class="wf-panel wf-filter-form" data-reveal>
         <div class="wf-filter-grid">
             <div>
                 <label class="wf-filter-label">Loại phim</label>
@@ -111,24 +111,24 @@
         </div>
     </form>
 
-    <div class="wf-active-filters">
+    <div class="wf-active-filters" data-reveal>
         @if (selectedTypes.Any() || selectedGenres.Any() || selectedCountries.Any() || selectedYears.Any())
         {
             @foreach (var option in typeOptions.Where(x => selectedTypes.Contains(x.Value)))
             {
-                <span class="wf-chip wf-chip-active"><i class="bi bi-check2"></i> @option.Label</span>
+                <span class="wf-chip wf-chip-filter"><i class="bi bi-check2"></i> @option.Label</span>
             }
             @foreach (var genre in allGenres.Where(g => selectedGenres.Contains(g.Slug)))
             {
-                <span class="wf-chip wf-chip-active"><i class="bi bi-check2"></i> @genre.Name</span>
+                <span class="wf-chip wf-chip-filter"><i class="bi bi-check2"></i> @genre.Name</span>
             }
             @foreach (var country in selectedCountries)
             {
-                <span class="wf-chip wf-chip-active"><i class="bi bi-check2"></i> @country</span>
+                <span class="wf-chip wf-chip-filter"><i class="bi bi-check2"></i> @country</span>
             }
             @foreach (var year in selectedYears)
             {
-                <span class="wf-chip wf-chip-active"><i class="bi bi-check2"></i> @year</span>
+                <span class="wf-chip wf-chip-filter"><i class="bi bi-check2"></i> @year</span>
             }
         }
         else
@@ -139,7 +139,7 @@
 
     @if (movies.Any())
     {
-        <div class="wf-grid-5">
+        <div class="wf-grid-5" data-reveal>
             @foreach (var item in movies)
             {
                 @await Html.PartialAsync("_MovieCard", item)
@@ -148,7 +148,7 @@
     }
     else
     {
-        <div class="wf-empty wf-panel mt-4">
+        <div class="wf-empty wf-panel mt-4" data-reveal>
             <i class="bi bi-search-heart"></i>
             <h3>Chưa có phim phù hợp</h3>
             <p>Thử bỏ bớt điều kiện lọc hoặc quay về kho phim để khám phá thêm nội dung khác.</p>
@@ -160,7 +160,7 @@
 
     @if (totalPages > 1)
     {
-        <nav class="mt-4 d-flex flex-column align-items-center gap-3">
+        <nav class="mt-4 d-flex flex-column align-items-center gap-3" data-reveal>
             <ul class="pagination wf-pagination mb-0 flex-wrap justify-content-center">
                 <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
                     <a class="page-link"
@@ -335,12 +335,6 @@
         margin: 0 0 1.5rem;
     }
 
-    .wf-chip-active {
-        color: #fff;
-        border-color: rgba(255, 123, 73, 0.38);
-        background: rgba(255, 123, 73, 0.14);
-    }
-
     @@media (max-width: 991px) {
         .wf-category-header {
             flex-direction: column;
@@ -365,6 +359,14 @@
         .wf-check-grid,
         .wf-check-grid-compact {
             grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .wf-category-shell {
+            padding-top: 1.35rem;
+        }
+
+        .wf-active-filters {
+            gap: 0.55rem;
         }
     }
 </style>

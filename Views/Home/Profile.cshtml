@@ -5,7 +5,7 @@
 
 <div class="wf-section wf-profile-shell">
     <div class="wf-profile-grid">
-        <section class="wf-panel wf-profile-card">
+        <section class="wf-panel wf-profile-card" data-reveal>
             <div class="wf-profile-identity">
                 @if (!string.IsNullOrEmpty(Model.Avatar) && Model.Avatar != "/images/default-avatar.png")
                 {
@@ -42,7 +42,7 @@
             </div>
         </section>
 
-        <section class="wf-panel wf-profile-form-panel">
+        <section class="wf-panel wf-profile-form-panel" data-reveal>
             <span class="wf-kicker"><i class="bi bi-pencil-square"></i> Cập nhật hồ sơ</span>
             <h2 class="wf-title-sm mt-3">Thông tin hiển thị</h2>
             <p class="wf-subtitle">Giữ hồ sơ gọn và dễ nhận diện khi bạn đánh giá hoặc lưu phim yêu thích.</p>
@@ -58,6 +58,19 @@
             <div class="wf-profile-links">
                 <a asp-action="MyBookmarks" class="wf-btn-secondary"><i class="bi bi-bookmark-heart"></i> Xem watchlist</a>
                 <a asp-controller="Auth" asp-action="Logout" class="wf-btn-ghost"><i class="bi bi-box-arrow-right"></i> Đăng xuất</a>
+            </div>
+        </section>
+
+        <section class="wf-panel wf-profile-history" data-reveal>
+            <span class="wf-kicker"><i class="bi bi-clock-history"></i> Watching history</span>
+            <h2 class="wf-title-sm mt-3">Lịch sử xem gần đây</h2>
+            <p class="wf-subtitle">Danh sách được lưu cục bộ trên thiết bị để bạn quay lại bộ phim vừa xem nhanh hơn.</p>
+            <div id="watchHistoryList" class="wf-history-list">
+                <div class="wf-empty wf-empty-sm">
+                    <i class="bi bi-clock-history"></i>
+                    <h3>Chưa có lịch sử xem</h3>
+                    <p>Những lần xem gần đây sẽ xuất hiện ở đây sau khi bạn mở player.</p>
+                </div>
             </div>
         </section>
     </div>
@@ -142,6 +155,47 @@
         margin-top: 1.25rem;
     }
 
+    .wf-profile-history {
+        padding: 1.6rem;
+        grid-column: 1 / -1;
+    }
+
+    .wf-history-list {
+        display: grid;
+        gap: 0.85rem;
+        margin-top: 1.2rem;
+    }
+
+    .wf-history-item {
+        display: grid;
+        grid-template-columns: 88px minmax(0, 1fr) auto;
+        gap: 1rem;
+        padding: 0.9rem;
+        border-radius: 18px;
+        border: 1px solid var(--wf-border);
+        background: rgba(255, 255, 255, 0.03);
+        align-items: center;
+    }
+
+    .wf-history-item img {
+        width: 88px;
+        aspect-ratio: 2 / 3;
+        object-fit: cover;
+        border-radius: 14px;
+    }
+
+    .wf-history-item h3 {
+        margin: 0 0 0.25rem;
+        font-size: 1rem;
+        font-family: var(--wf-font-heading);
+    }
+
+    .wf-history-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+    }
+
     @@media (max-width: 991px) {
         .wf-profile-grid {
             grid-template-columns: 1fr;
@@ -157,5 +211,36 @@
         .wf-profile-stats {
             grid-template-columns: 1fr;
         }
+
+        .wf-history-item {
+            grid-template-columns: 1fr;
+        }
     }
 </style>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const historyList = document.getElementById("watchHistoryList");
+            const items = window.WFPlaybackStore?.all() ?? [];
+
+            if (!historyList || !items.length) {
+                return;
+            }
+
+            historyList.innerHTML = items.map(item => `
+                <article class="wf-history-item">
+                    <img src="${item.posterUrl || '/images/no-poster.jpg'}" alt="${item.title}" onerror="this.onerror=null;this.src='/images/no-poster.jpg';">
+                    <div>
+                        <h3>${item.title}</h3>
+                        <div class="wf-history-meta">
+                            <span class="wf-chip wf-chip-filter"><i class="bi bi-play-circle-fill"></i> ${item.episodeLabel}</span>
+                            <span class="wf-chip"><i class="bi bi-calendar-event"></i> ${new Date(item.updatedAt).toLocaleDateString('vi-VN')}</span>
+                        </div>
+                    </div>
+                    <a href="/Home/Watch?id=${item.movieId}&ep=${item.episodeNumber || 1}" class="wf-btn-secondary">Mở lại</a>
+                </article>
+            `).join("");
+        });
+    </script>
+}

@@ -6,7 +6,7 @@
     var episodes = ViewBag.Episodes as List<webfilm.Models.Episode> ?? new List<webfilm.Models.Episode>();
 }
 
-<div class="wf-section wf-watch-shell">
+<div class="wf-section wf-watch-shell wf-texture" data-reveal>
     <div id="watchFeedback" class="wf-inline-feedback" hidden></div>
     <nav aria-label="breadcrumb" class="wf-breadcrumb">
         <a asp-action="Index">Trang chủ</a>
@@ -68,7 +68,7 @@
                 </div>
             </div>
 
-            <section class="wf-panel wf-review-panel">
+            <section class="wf-panel wf-review-panel" data-reveal>
                 <div class="wf-section-head mb-0">
                     <div>
                         <span class="wf-kicker"><i class="bi bi-chat-left-text"></i> Reviews</span>
@@ -120,7 +120,7 @@
             </section>
         </section>
 
-        <aside class="wf-panel wf-watch-sidebar">
+        <aside class="wf-panel wf-watch-sidebar" data-reveal>
             <div class="wf-section-head mb-0">
                 <div>
                     <span class="wf-kicker"><i class="bi bi-collection-play"></i> Playlist</span>
@@ -217,6 +217,16 @@
                 }
             });
 
+        document.addEventListener('DOMContentLoaded', function () {
+            window.WFPlaybackStore?.save({
+                movieId: @Model.Id,
+                title: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Title)),
+                posterUrl: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(string.IsNullOrWhiteSpace(Model.PosterUrl) ? "/images/no-poster.jpg" : Model.PosterUrl)),
+                episodeNumber: @(Model.IsSeries ? epNum : 1),
+                episodeLabel: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.IsSeries ? $"Tập {epNum}" : "Full HD"))
+            });
+        });
+
         function showWatchFeedback(message, type) {
             const box = document.getElementById('watchFeedback');
             if (!box) return;
@@ -236,6 +246,16 @@
 <style>
     .wf-watch-shell {
         padding-top: 2rem;
+    }
+
+    .wf-watch-shell::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(circle at top right, rgba(255, 123, 73, 0.14), transparent 24%),
+            radial-gradient(circle at left center, rgba(95, 184, 255, 0.12), transparent 28%);
+        pointer-events: none;
     }
 
     .wf-watch-layout {
@@ -284,6 +304,7 @@
         overflow: hidden;
         border-radius: 22px;
         background: #000;
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06), 0 24px 50px rgba(0,0,0,0.32);
     }
 
     .wf-player-frame iframe,
@@ -411,9 +432,20 @@
     }
 
     @@media (max-width: 767px) {
+        .wf-watch-shell {
+            padding-top: 1rem;
+        }
+
         .wf-watch-head {
             flex-direction: column;
             align-items: start;
+        }
+
+        .wf-player-shell,
+        .wf-watch-meta,
+        .wf-review-panel,
+        .wf-watch-sidebar {
+            padding: 1rem;
         }
     }
 </style>
